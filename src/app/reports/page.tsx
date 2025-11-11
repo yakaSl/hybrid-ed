@@ -119,6 +119,56 @@ export default function ReportsPage() {
                     </div>
                 </div>
 
+                {/* Visa Reports */}
+                <div>
+                    <h3 className="text-2xl font-semibold tracking-tight mb-4">Visa Reports</h3>
+                    <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Visa Status Report</CardTitle>
+                                <CardDescription>Visa applications by stage, approval rates, and rejection reasons.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Visa status analytics will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Embassy Performance</CardTitle>
+                                <CardDescription>Processing times, approval rates, and wait times by embassy.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Embassy performance data will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+
+                {/* Performance Reports */}
+                <div>
+                    <h3 className="text-2xl font-semibold tracking-tight mb-4">Performance Reports</h3>
+                    <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Consultant Performance</CardTitle>
+                                <CardDescription>Metrics on students, conversions, tasks, and revenue.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Consultant performance dashboard will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Team Performance</CardTitle>
+                                <CardDescription>Overall team metrics, workload, and efficiency.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Team performance overview will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+
                 {/* Financial Reports */}
                 <div>
                     <h3 className="text-2xl font-semibold tracking-tight mb-4">Financial Reports</h3>
