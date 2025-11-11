@@ -8,12 +8,20 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { students, applications, Task, tasks } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Building, Calendar, Edit, FileText, Mail, Phone } from "lucide-react";
+import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
 import { RecentApplicationsTable } from "@/components/dashboard/recent-applications-table";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import {
+    Table,
+    TableHeader,
+    TableRow,
+    TableHead,
+    TableBody,
+    TableCell,
+  } from "@/components/ui/table";
 
 function StudentProfilePage() {
     const { user, isUserLoading } = useUser();
@@ -47,6 +55,15 @@ function StudentProfilePage() {
       `https://picsum.photos/seed/${avatarId}/96/96`
     );
   };
+
+  const getConsultantName = (consultantId: string) => {
+    // In a real app, you'd fetch this from your users data
+    const consultants: {[key: string]: string} = {
+        'consultant-1': 'Alice',
+        'consultant-2': 'Bob'
+    }
+    return consultants[consultantId] || 'Unassigned';
+  }
 
   return (
     <AppLayout>
@@ -94,6 +111,19 @@ function StudentProfilePage() {
                     </CardContent>
                 </Card>
                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <CardTitle>Consultant</CardTitle>
+                        <Button variant="outline" size="sm">
+                            <UserCheck className="mr-2 h-4 w-4" />
+                            Re-assign
+                        </Button>
+                    </CardHeader>
+                    <CardContent>
+                       <p className="text-sm font-medium">{getConsultantName(student.assignedConsultantId)}</p>
+                       <p className="text-xs text-muted-foreground">Assigned Consultant</p>
+                    </CardContent>
+                </Card>
+                <Card>
                     <CardHeader>
                         <CardTitle>Internal Notes</CardTitle>
                     </CardHeader>
@@ -114,7 +144,7 @@ function StudentProfilePage() {
                     </CardHeader>
                     <CardContent>
                         {studentApplications.length > 0 ? (
-                           <RecentApplicationsTable applications={studentApplications} showStudent={false} />
+                           <ApplicationsTable applications={studentApplications} showStudent={false} />
                         ) : (
                             <p>No applications found for this student.</p>
                         )}
@@ -146,7 +176,7 @@ function StudentProfilePage() {
 export default StudentProfilePage;
 
 
-const RecentApplicationsTable = ({ applications, showStudent = true }: { applications: any[], showStudent?: boolean }) => {
+const ApplicationsTable = ({ applications, showStudent = true }: { applications: any[], showStudent?: boolean }) => {
   return (
     <Table>
       <TableHeader>

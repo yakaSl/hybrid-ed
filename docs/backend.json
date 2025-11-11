@@ -88,6 +88,10 @@
           "type": "string",
           "description": "The student's preferred country for studies."
         },
+        "assignedConsultantId": {
+            "type": "string",
+            "description": "The ID of the consultant assigned to this student."
+        },
         "secondaryContact": {
           "type": "string",
           "description": "Secondary contact information."
@@ -134,7 +138,8 @@
         "passportNumber",
         "dateOfBirth",
         "nationality",
-        "preferredCountry"
+        "preferredCountry",
+        "assignedConsultantId"
       ]
     },
     "Application": {

@@ -7,6 +7,7 @@ export interface Student {
   dateOfBirth: string;
   nationality: string;
   preferredCountry: string;
+  assignedConsultantId: string;
   secondaryContact?: string;
   address?: string;
   emergencyContact?: string;
@@ -28,11 +29,11 @@ export interface Application {
 }
 
 export const students: Student[] = [
-  { id: "1", fullName: "Liam Johnson", email: "liam@example.com", avatarId: "avatar1", phoneNumber: '202-555-0101', passportNumber: 'L12345678', dateOfBirth: '1998-05-15', nationality: 'Canadian', preferredCountry: 'USA', notes: 'Interested in AI and Machine Learning programs.' },
-  { id: "2", fullName: "Olivia Smith", email: "olivia@example.com", avatarId: "avatar2", phoneNumber: '202-555-0102', passportNumber: 'O23456789', dateOfBirth: '1999-08-22', nationality: 'British', preferredCountry: 'Canada' },
-  { id: "3", fullName: "Noah Williams", email: "noah@example.com", avatarId: "avatar3", phoneNumber: '202-555-0103', passportNumber: 'N34567890', dateOfBirth: '1997-11-30', nationality: 'Australian', preferredCountry: 'UK' },
-  { id: "4", fullName: "Emma Brown", email: "emma@example.com", avatarId: "avatar4", phoneNumber: '202-555-0104', passportNumber: 'E45678901', dateOfBirth: '2000-02-10', nationality: 'American', preferredCountry: 'Australia' },
-  { id: "5", fullName: "Ava Jones", email: "ava@example.com", avatarId: "avatar5", phoneNumber: '202-555-0105', passportNumber: 'A56789012', dateOfBirth: '1999-12-05', nationality: 'New Zealander', preferredCountry: 'Canada', notes: 'Has a strong portfolio for design programs.' },
+  { id: "1", fullName: "Liam Johnson", email: "liam@example.com", avatarId: "avatar1", phoneNumber: '202-555-0101', passportNumber: 'L12345678', dateOfBirth: '1998-05-15', nationality: 'Canadian', preferredCountry: 'USA', assignedConsultantId: 'consultant-1', notes: 'Interested in AI and Machine Learning programs.' },
+  { id: "2", fullName: "Olivia Smith", email: "olivia@example.com", avatarId: "avatar2", phoneNumber: '202-555-0102', passportNumber: 'O23456789', dateOfBirth: '1999-08-22', nationality: 'British', preferredCountry: 'Canada', assignedConsultantId: 'consultant-2' },
+  { id: "3", fullName: "Noah Williams", email: "noah@example.com", avatarId: "avatar3", phoneNumber: '202-555-0103', passportNumber: 'N34567890', dateOfBirth: '1997-11-30', nationality: 'Australian', preferredCountry: 'UK', assignedConsultantId: 'consultant-1' },
+  { id: "4", fullName: "Emma Brown", email: "emma@example.com", avatarId: "avatar4", phoneNumber: '202-555-0104', passportNumber: 'E45678901', dateOfBirth: '2000-02-10', nationality: 'American', preferredCountry: 'Australia', assignedConsultantId: 'consultant-2' },
+  { id: "5", fullName: "Ava Jones", email: "ava@example.com", avatarId: "avatar5", phoneNumber: '202-555-0105', passportNumber: 'A56789012', dateOfBirth: '1999-12-05', nationality: 'New Zealander', preferredCountry: 'Canada', assignedConsultantId: 'consultant-1', notes: 'Has a strong portfolio for design programs.' },
 ];
 
 export const applications: Application[] = [

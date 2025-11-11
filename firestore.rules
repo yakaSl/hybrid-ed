@@ -77,6 +77,13 @@ service cloud.firestore {
     }
 
     /**
+     * @description Checks if a consultant is assigned to the student.
+     */
+    function isAssignedConsultant(studentId) {
+        return request.auth.uid == get(/databases/$(database)/documents/students/$(studentId)).data.assignedConsultantId;
+    }
+
+    /**
      * @description Checks if the user has permission to manage students.
      */
     function canManageStudents() {
@@ -99,8 +106,8 @@ service cloud.firestore {
      */
     match /students/{studentId} {
       allow read, list: if isSignedIn(); // More specific reads can be handled in client logic
-      allow create: if canManageStudents();
-      allow update: if canManageStudents();
+      allow create: if isSuperAdmin() || isAdmin() || isConsultant();
+      allow update: if isSuperAdmin() || isAdmin() || isAssignedConsultant(studentId);
       allow delete: if isSuperAdmin() || isAdmin();
     }
 
