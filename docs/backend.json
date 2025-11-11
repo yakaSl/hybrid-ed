@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -366,6 +367,10 @@
         "templateId": {
           "type": "string",
           "description": "The ID of the email template used, if any."
+        },
+        "linkClicks": {
+            "type": "integer",
+            "description": "The number of times a link in the email was clicked, if applicable."
         }
       },
       "required": [
@@ -1778,4 +1783,5 @@
     "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for role-based access control without needing to read user documents for every permission check. New collections for /documentTypes and /universities have been added to allow admins to dynamically manage document checklists and university master data."
   }
 }
+
     
