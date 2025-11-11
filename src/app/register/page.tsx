@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth, useUser } from "@/firebase";
 import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
+import { useToast } from "@/hooks/use-toast";
 import { GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,6 +27,7 @@ export default function RegisterPage() {
   const auth = useAuth();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
 
   useEffect(() => {
     // If user is loaded and logged in, redirect to dashboard
@@ -35,9 +37,17 @@ export default function RegisterPage() {
   }, [user, isUserLoading, router]);
 
   const handleRegister = () => {
-    // Here you would also handle creating the 'User' and 'Student' documents in Firestore
-    // For now, this just creates the auth user.
-    initiateEmailSignUp(auth, email, password);
+    // In a real app, you would also handle creating the 'User' and 'Student' documents in Firestore.
+    // For now, this creates the auth user and sets their display name.
+    initiateEmailSignUp(auth, email, password, fullName)
+      .catch((error) => {
+        console.error("Sign up error:", error.message);
+        toast({
+            variant: "destructive",
+            title: "Registration Failed",
+            description: error.message,
+        });
+      });
   };
 
   if (isUserLoading) {

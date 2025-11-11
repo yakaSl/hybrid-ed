@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth, useUser } from "@/firebase";
 import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
+import { useToast } from "@/hooks/use-toast";
 import { GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,6 +25,7 @@ export default function LoginPage() {
   const auth = useAuth();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
 
   useEffect(() => {
     // If user is loaded and logged in, redirect to dashboard
@@ -34,7 +36,15 @@ export default function LoginPage() {
 
 
   const handleLogin = () => {
-    initiateEmailSignIn(auth, email, password);
+    initiateEmailSignIn(auth, email, password)
+      .catch((error) => {
+        console.error("Login Error:", error);
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: "Invalid email or password. Please try again.",
+        });
+      });
   };
 
   // While checking user auth state, show a loading message

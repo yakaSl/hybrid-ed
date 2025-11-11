@@ -4,38 +4,38 @@ import {
   signInAnonymously,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  updateProfile,
   // Assume getAuth and app are initialized elsewhere
 } from 'firebase/auth';
-import { errorEmitter } from './error-emitter';
-import { FirestorePermissionError } from './errors';
 
 /** Initiate anonymous sign-in (non-blocking). */
 export function initiateAnonymousSignIn(authInstance: Auth): void {
   // CRITICAL: Call signInAnonymously directly. Do NOT use 'await signInAnonymously(...)'.
-  signInAnonymously(authInstance);
+  signInAnonymously(authInstance).catch((error) => {
+    // Though less common, handle potential errors here if needed.
+    console.error("Anonymous sign-in error:", error);
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
 /** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
-  // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
-  createUserWithEmailAndPassword(authInstance, email, password);
+export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, displayName?: string): Promise<void> {
+  // CRITICAL: Call createUserWithEmailAndPassword directly.
+  return createUserWithEmailAndPassword(authInstance, email, password)
+  .then((userCredential) => {
+    // After user is created, update their profile with the display name
+    if (userCredential.user && displayName) {
+      return updateProfile(userCredential.user, {
+        displayName: displayName,
+      });
+    }
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
 /** Initiate email/password sign-in (non-blocking). */
-export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
+export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): Promise<void> {
   // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
-  signInWithEmailAndPassword(authInstance, email, password)
-    .catch((error) => {
-      // If the user doesn't exist, create a new one.
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-        initiateEmailSignUp(authInstance, email, password);
-      } else {
-        // For other errors, we can log them or handle them differently.
-        // For now, we'll re-throw to see them in development.
-        console.error("Login Error:", error);
-      }
-    });
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
+  // Return the promise to allow the caller to handle success/failure.
+  return signInWithEmailAndPassword(authInstance, email, password).then(() => {});
 }
