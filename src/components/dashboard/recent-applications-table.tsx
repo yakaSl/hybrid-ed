@@ -13,11 +13,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  applications,
+  applications as allApplications,
+  Application,
   ApplicationStatus,
   students,
 } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import Link from "next/link";
 
 // Styles for different application statuses
 const statusStyles: { [key in ApplicationStatus]: string } = {
@@ -27,12 +29,16 @@ const statusStyles: { [key in ApplicationStatus]: string } = {
   "Rejected": "bg-red-100 text-red-800",
 };
 
+interface RecentApplicationsTableProps {
+    applications?: Application[];
+    showStudent?: boolean;
+}
+
 /**
  * Renders the table displaying recent applications.
  * @returns {JSX.Element} The recent applications table component.
  */
-export function RecentApplicationsTable() {
-  const recentApplications = applications.slice(0, 5);
+export function RecentApplicationsTable({ applications = allApplications.slice(0,5), showStudent = true }: RecentApplicationsTableProps) {
 
   /**
    * Retrieves the avatar URL for a given student.
@@ -53,39 +59,41 @@ export function RecentApplicationsTable() {
    * @returns {string} The name of the student.
    */
   const getStudentName = (studentId: string) => {
-    return students.find((s) => s.id === studentId)?.name ?? "Unknown";
+    return students.find((s) => s.id === studentId)?.fullName ?? "Unknown";
   };
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Student</TableHead>
-          <TableHead className="hidden sm:table-cell">University</TableHead>
+          {showStudent && <TableHead>Student</TableHead>}
+          <TableHead>University</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="hidden md:table-cell">Last Updated</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {recentApplications.map((app) => (
+        {applications.map((app) => (
           <TableRow key={app.id}>
-            <TableCell>
-              <div className="flex items-center gap-3">
-                <Avatar className="h-9 w-9">
-                  <AvatarImage
-                    src={getStudentAvatar(app.studentId)}
-                    alt={getStudentName(app.studentId)}
-                  />
-                  <AvatarFallback>
-                    {getStudentName(app.studentId)
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="font-medium">{getStudentName(app.studentId)}</div>
-              </div>
-            </TableCell>
+            {showStudent && 
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-9 w-9">
+                      <AvatarImage
+                        src={getStudentAvatar(app.studentId)}
+                        alt={getStudentName(app.studentId)}
+                      />
+                      <AvatarFallback>
+                        {getStudentName(app.studentId)
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <Link href={`/students/${app.studentId}`} className="font-medium hover:underline">{getStudentName(app.studentId)}</Link>
+                  </div>
+                </TableCell>
+            }
             <TableCell className="hidden sm:table-cell">{app.university}</TableCell>
             <TableCell>
               <Badge

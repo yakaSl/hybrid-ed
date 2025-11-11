@@ -1,11 +1,22 @@
 export interface Student {
   id: string;
-  name: string;
+  fullName: string;
   email: string;
+  phoneNumber: string;
+  passportNumber: string;
+  dateOfBirth: string;
+  nationality: string;
+  preferredCountry: string;
+  secondaryContact?: string;
+  address?: string;
+  emergencyContact?: string;
+  educationBackground?: string;
+  preferredUniversities?: string[];
+  notes?: string;
   avatarId: string;
 }
 
-export type ApplicationStatus = "In Progress" | "Submitted" | "Accepted" | "Rejected";
+export type ApplicationStatus = "In Progress" | "Submitted" | "Accepted" | "Rejected" | "Pending" | "Withdrawn";
 
 export interface Application {
   id: string;
@@ -17,11 +28,11 @@ export interface Application {
 }
 
 export const students: Student[] = [
-  { id: "1", name: "Liam Johnson", email: "liam@example.com", avatarId: "avatar1" },
-  { id: "2", name: "Olivia Smith", email: "olivia@example.com", avatarId: "avatar2" },
-  { id: "3", name: "Noah Williams", email: "noah@example.com", avatarId: "avatar3" },
-  { id: "4", name: "Emma Brown", email: "emma@example.com", avatarId: "avatar4" },
-  { id: "5", name: "Ava Jones", email: "ava@example.com", avatarId: "avatar5" },
+  { id: "1", fullName: "Liam Johnson", email: "liam@example.com", avatarId: "avatar1", phoneNumber: '202-555-0101', passportNumber: 'L12345678', dateOfBirth: '1998-05-15', nationality: 'Canadian', preferredCountry: 'USA', notes: 'Interested in AI and Machine Learning programs.' },
+  { id: "2", fullName: "Olivia Smith", email: "olivia@example.com", avatarId: "avatar2", phoneNumber: '202-555-0102', passportNumber: 'O23456789', dateOfBirth: '1999-08-22', nationality: 'British', preferredCountry: 'Canada' },
+  { id: "3", fullName: "Noah Williams", email: "noah@example.com", avatarId: "avatar3", phoneNumber: '202-555-0103', passportNumber: 'N34567890', dateOfBirth: '1997-11-30', nationality: 'Australian', preferredCountry: 'UK' },
+  { id: "4", fullName: "Emma Brown", email: "emma@example.com", avatarId: "avatar4", phoneNumber: '202-555-0104', passportNumber: 'E45678901', dateOfBirth: '2000-02-10', nationality: 'American', preferredCountry: 'Australia' },
+  { id: "5", fullName: "Ava Jones", email: "ava@example.com", avatarId: "avatar5", phoneNumber: '202-555-0105', passportNumber: 'A56789012', dateOfBirth: '1999-12-05', nationality: 'New Zealander', preferredCountry: 'Canada', notes: 'Has a strong portfolio for design programs.' },
 ];
 
 export const applications: Application[] = [
@@ -29,7 +40,7 @@ export const applications: Application[] = [
   { id: "app-2", studentId: "2", university: "McGill University", program: "Mechanical Engineering", status: "Submitted", lastUpdated: "1 day ago" },
   { id: "app-3", studentId: "3", university: "University of British Columbia", program: "Business Administration", status: "In Progress", lastUpdated: "5 hours ago" },
   { id: "app-4", studentId: "4", university: "University of Alberta", program: "Medicine", status: "Rejected", lastUpdated: "3 days ago" },
-  { id_1: "app-5", id: "app-5", studentId: "5", university: "University of Waterloo", program: "Software Engineering", status: "In Progress", lastUpdated: "1 week ago" },
+  { id: "app-5", studentId: "5", university: "University of Waterloo", program: "Software Engineering", status: "In Progress", lastUpdated: "1 week ago" },
   { id: "app-6", studentId: "1", university: "Stanford University", program: "Data Science", status: "Submitted", lastUpdated: "4 days ago" },
   { id: "app-7", studentId: "2", university: "Harvard University", program: "Law", status: "In Progress", lastUpdated: "6 days ago" },
 ];
