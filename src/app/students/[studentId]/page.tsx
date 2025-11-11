@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { students, applications, Task, tasks, Application, ApplicationStatus, Note, payments, Payment, PaymentStatus, PaymentMethod } from "@/lib/placeholder-data";
+import { students, applications, Task, tasks, Application, ApplicationStatus, Note, payments } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown, PlusCircle, Search, Paperclip, Send } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
@@ -135,7 +135,7 @@ function StudentProfilePage() {
 
     const filteredNotes = useMemo(() => {
         if (!student?.notes) return [];
-        return (student.notes as Note[])
+        return student.notes
           .filter(note => {
             const searchTermMatch = note.content.toLowerCase().includes(noteSearch.toLowerCase());
             const tagMatch = noteTagFilter === 'all' || (note.tags && note.tags.includes(noteTagFilter));
@@ -148,14 +148,14 @@ function StudentProfilePage() {
       const allNoteTags = useMemo(() => {
         if (!student?.notes) return [];
         const tags = new Set<string>();
-        (student.notes as Note[]).forEach(note => note.tags?.forEach(tag => tags.add(tag)));
+        student.notes.forEach(note => note.tags?.forEach(tag => tags.add(tag)));
         return ['all', ...Array.from(tags)];
       }, [student?.notes]);
     
       const allNoteCreators = useMemo(() => {
         if (!student?.notes) return [];
         const creators = new Set<string>();
-        (student.notes as Note[]).forEach(note => creators.add(note.createdBy));
+        student.notes.forEach(note => creators.add(note.createdBy));
         return ['all', ...Array.from(creators)];
       }, [student?.notes]);
 
@@ -338,16 +338,17 @@ function StudentProfilePage() {
 
             {/* Right Column - Tabs for details */}
             <div className="md:col-span-8 lg:col-span-9 space-y-6">
-                 <Tabs defaultValue="dashboard" className="w-full">
-                    <TabsList className="grid w-full grid-cols-6">
-                        <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+                 <Tabs defaultValue="overview" className="w-full">
+                    <TabsList className="grid w-full grid-cols-7">
+                        <TabsTrigger value="overview">Overview</TabsTrigger>
                         <TabsTrigger value="applications">Applications</TabsTrigger>
                         <TabsTrigger value="documents">Documents</TabsTrigger>
                         <TabsTrigger value="visa">Visa</TabsTrigger>
                         <TabsTrigger value="payments">Payments</TabsTrigger>
                         <TabsTrigger value="messages">Messages</TabsTrigger>
+                        <TabsTrigger value="notes">Notes</TabsTrigger>
                     </TabsList>
-                    <TabsContent value="dashboard">
+                    <TabsContent value="overview">
                         <div className="grid gap-6">
                             {countryChecklist && <ApplicationReadiness checklist={countryChecklist} documentStates={documentStates} />}
                             <Card>
@@ -630,6 +631,91 @@ function StudentProfilePage() {
                             </CardContent>
                         </Card>
                     </TabsContent>
+                    <TabsContent value="notes">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Internal Notes</CardTitle>
+                                <CardDescription>Private notes and timeline for {student.fullName}.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                {/* New Note Input */}
+                                <div className="space-y-2">
+                                    <Textarea placeholder="Add a new note... (e.g., @Alice please review the latest transcript)" />
+                                    <div className="flex justify-between items-center">
+                                        <div className="flex items-center gap-2">
+                                            <Button variant="outline" size="sm"><Paperclip className="h-4 w-4 mr-2" /> Attach</Button>
+                                            {/* In a real app, tags would be a multi-select dropdown */}
+                                            <Input placeholder="Add tags... (e.g. urgent, follow-up)" className="h-9 w-64" />
+                                        </div>
+                                        <Button><PlusCircle className="h-4 w-4 mr-2" /> Add Note</Button>
+                                    </div>
+                                </div>
+
+                                {/* Filters */}
+                                <div className="flex items-center gap-4">
+                                    <div className="relative w-full md:w-1/3">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                        <Input 
+                                            placeholder="Search notes..." 
+                                            className="pl-10"
+                                            value={noteSearch}
+                                            onChange={(e) => setNoteSearch(e.target.value)}
+                                        />
+                                    </div>
+                                    <Select value={noteTagFilter} onValueChange={setNoteTagFilter}>
+                                        <SelectTrigger className="w-full md:w-[180px]">
+                                            <SelectValue placeholder="Filter by tag" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {allNoteTags.map(tag => (
+                                                <SelectItem key={tag} value={tag}>
+                                                    {tag === 'all' ? 'All Tags' : tag}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <Select value={noteCreatorFilter} onValueChange={setNoteCreatorFilter}>
+                                        <SelectTrigger className="w-full md:w-[180px]">
+                                            <SelectValue placeholder="Filter by creator" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {allNoteCreators.map(creator => (
+                                                <SelectItem key={creator} value={creator}>
+                                                    {creator === 'all' ? 'All Creators' : creator}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                
+                                {/* Notes Timeline */}
+                                <div className="space-y-4">
+                                    {filteredNotes.length > 0 ? filteredNotes.map((note, index) => (
+                                        <div key={index} className="flex gap-3">
+                                            <Avatar className="h-9 w-9">
+                                                <AvatarImage src={note.createdBy === 'Alice' ? `https://picsum.photos/seed/consultant/40/40` : getStudentAvatar(student.avatarId)} />
+                                                <AvatarFallback>{note.createdBy.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            <div className="w-full">
+                                                <div className="flex justify-between items-center">
+                                                    <p className="font-medium text-sm">{note.createdBy}</p>
+                                                    <p className="text-xs text-muted-foreground">{new Date(note.createdAt).toLocaleDateString()}</p>
+                                                </div>
+                                                <div className="p-3 bg-muted/50 rounded-md mt-1">
+                                                    <p className="text-sm">{note.content}</p>
+                                                </div>
+                                                <div className="flex gap-2 mt-2">
+                                                    {note.tags?.map(tag => (
+                                                        <Badge key={tag} variant="secondary">{tag}</Badge>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )) : <p className="text-center text-muted-foreground py-4">No notes found.</p>}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
                 </Tabs>
             </div>
         </div>
@@ -639,3 +725,5 @@ function StudentProfilePage() {
 }
 
 export default StudentProfilePage;
+
+    

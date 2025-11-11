@@ -22,7 +22,7 @@ export interface Student {
   emergencyContact?: string;
   educationBackground?: string;
   preferredUniversities?: string[];
-  notes?: Note[] | string;
+  notes?: Note[];
   avatarId: string;
 }
 
@@ -62,10 +62,10 @@ export let students: Student[] = [
     { content: 'Liam has started gathering his recommendation letters.', createdBy: 'Liam Johnson', createdAt: getPastDate(5), visibility: 'Private' },
     { content: 'Needs to finalize his statement of purpose by end of next week.', createdBy: 'Alice', createdAt: getPastDate(2), tags: ['action-item', 'deadline'], visibility: 'Team' },
   ] },
-  { id: "2", fullName: "Olivia Smith", email: "olivia@example.com", avatarId: "avatar2", phoneNumber: '202-555-0102', passportNumber: 'O23456789', dateOfBirth: '1999-08-22', nationality: 'British', preferredCountry: 'Canada', assignedConsultantId: 'consultant-2' },
-  { id: "3", fullName: "Noah Williams", email: "noah@example.com", avatarId: "avatar3", phoneNumber: '202-555-0103', passportNumber: 'N34567890', dateOfBirth: '1997-11-30', nationality: 'Australian', preferredCountry: 'UK', assignedConsultantId: 'consultant-1' },
-  { id: "4", fullName: "Emma Brown", email: "emma@example.com", avatarId: "avatar4", phoneNumber: '202-555-0104', passportNumber: 'E45678901', dateOfBirth: '2000-02-10', nationality: 'American', preferredCountry: 'Australia', assignedConsultantId: 'consultant-2' },
-  { id: "5", fullName: "Ava Jones", email: "ava@example.com", avatarId: "avatar5", phoneNumber: '202-555-0105', passportNumber: 'A56789012', dateOfBirth: '1999-12-05', nationality: 'New Zealander', preferredCountry: 'Canada', assignedConsultantId: 'consultant-1', notes: 'Has a strong portfolio for design programs.' },
+  { id: "2", fullName: "Olivia Smith", email: "olivia@example.com", avatarId: "avatar2", phoneNumber: '202-555-0102', passportNumber: 'O23456789', dateOfBirth: '1999-08-22', nationality: 'British', preferredCountry: 'Canada', assignedConsultantId: 'consultant-2', notes: [] },
+  { id: "3", fullName: "Noah Williams", email: "noah@example.com", avatarId: "avatar3", phoneNumber: '202-555-0103', passportNumber: 'N34567890', dateOfBirth: '1997-11-30', nationality: 'Australian', preferredCountry: 'UK', assignedConsultantId: 'consultant-1', notes: [] },
+  { id: "4", fullName: "Emma Brown", email: "emma@example.com", avatarId: "avatar4", phoneNumber: '202-555-0104', passportNumber: 'E45678901', dateOfBirth: '2000-02-10', nationality: 'American', preferredCountry: 'Australia', assignedConsultantId: 'consultant-2', notes: [] },
+  { id: "5", fullName: "Ava Jones", email: "ava@example.com", avatarId: "avatar5", phoneNumber: '202-555-0105', passportNumber: 'A56789012', dateOfBirth: '1999-12-05', nationality: 'New Zealander', preferredCountry: 'Canada', assignedConsultantId: 'consultant-1', notes: [] },
 ];
 
 // Function to add a new student (simulated)
@@ -77,6 +77,7 @@ export const addStudent = (studentData: Omit<Student, 'id' | 'assignedConsultant
         id: newId,
         assignedConsultantId: 'consultant-1', // Default assignment
         avatarId: newAvatarId,
+        notes: [],
     };
     students.push(newStudent);
     return newStudent;
@@ -154,3 +155,5 @@ export const users: User[] = [
   { id: 'user-5', fullName: 'Finance Officer', email: 'finance.officer@studyflow.com', role: 'Finance Officer' },
   { id: 'user-6', fullName: 'Student User', email: 'student@studyflow.com', role: 'Client (Student)' },
 ];
+
+    
