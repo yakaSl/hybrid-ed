@@ -182,6 +182,16 @@ service cloud.firestore {
             allow delete: if isAdmin();
         }
       }
+
+       /**
+       * @description Rules for student departure details.
+       * @path /students/{studentId}/departureDetails/{departureId}
+       */
+      match /departureDetails/{departureId} {
+        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
+        allow create, update: if isAssignedConsultant(studentId) || isAdmin();
+        allow delete: if isAdmin();
+      }
     }
 
     /**

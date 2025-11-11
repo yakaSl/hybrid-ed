@@ -281,7 +281,7 @@
                   "received": { "type": "boolean", "description": "Indicates if the physical document has been received." },
                   "receivedDate": { "type": "string", "format": "date", "description": "Date the physical document was received." },
                   "receivedBy": { "type": "string", "description": "Staff member who received the document." },
-                  "location": { "type": "string", "description": "Current physical location of the document (e.g., Office, Storage)." },
+                  "location": { "type": "string", "enum": ["Office", "Storage"], "description": "Current physical location of the document." },
                   "returnStatus": { "type": "string", "enum": ["Not Returned", "Returned to Student", "Archived"], "description": "The return status of the physical document." }
                 }
               }
@@ -736,6 +736,22 @@
         },
         "required": ["id", "visaApplicationId", "communicationDate", "communicationType", "query", "status"]
     },
+    "DepartureDetails": {
+      "title": "Departure Details",
+      "type": "object",
+      "description": "Tracks post-visa services and departure logistics for a student.",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "flightBookingStatus": { "type": "string", "enum": ["Not Booked", "Booked", "Confirmed"] },
+        "travelDate": { "type": "string", "format": "date-time" },
+        "preDepartureOrientationAttended": { "type": "boolean" },
+        "accommodationConfirmed": { "type": "boolean" },
+        "airportPickupArranged": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Pending Departure", "Student Departed"] }
+      },
+      "required": ["id", "studentId", "flightBookingStatus", "status"]
+    },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "LoginAttempt",
@@ -912,6 +928,18 @@
         }
       },
       {
+        "path": "/students/{studentId}/departureDetails/{departureId}",
+        "definition": {
+            "entityName": "DepartureDetails",
+            "schema": { "$ref": "#/backend/entities/DepartureDetails" },
+            "description": "Stores post-visa service and departure details for a student.",
+            "params": [
+                { "name": "studentId", "description": "The unique ID of the parent student." },
+                { "name": "departureId", "description": "The unique ID for the departure details entry." }
+            ]
+        }
+      },
+      {
         "path": "/applications/{applicationId}",
         "definition": {
           "entityName": "Application",
@@ -1024,6 +1052,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for efficient role-based access control without needing to read user documents for every permission check. New collections for /documentTypes and /universities have been added to allow admins to dynamically manage document checklists and university master data."
+    "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for role-based access control without needing to read user documents for every permission check. New collections for /documentTypes and /universities have been added to allow admins to dynamically manage document checklists and university master data."
   }
 }
