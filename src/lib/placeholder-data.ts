@@ -51,6 +51,7 @@ export const students: Student[] = [
 
 const d = new Date();
 const getFutureDate = (days: number) => new Date(d.getTime() + days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+const getPastDate = (days: number) => new Date(d.getTime() - days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
 
 export const applications: Application[] = [
@@ -63,16 +64,24 @@ export const applications: Application[] = [
   { id: "app-7", studentId: "2", university: "Harvard University", program: "Law", status: "Additional Documents Requested", lastUpdated: "6 days ago", deadline: getFutureDate(3) },
 ];
 
+export type TaskPriority = 'Low' | 'Medium' | 'High' | 'Critical';
+export type TaskStatus = 'Open' | 'In Progress' | 'Completed' | 'Cancelled';
+
 export interface Task {
     id: string;
     title: string;
-    status: 'To-Do' | 'In Progress' | 'Done';
+    status: TaskStatus;
+    priority: TaskPriority;
     dueDate: string;
     assignedTo: string; // studentId or staffId
 }
 
 export const tasks: Task[] = [
-    { id: 'task-1', title: "Submit Liam's transcript to UofT", status: 'Done', dueDate: '2024-07-15', assignedTo: 'consultant-1' },
-    { id: 'task-2', title: "Follow up with Olivia on recommendation letter", status: 'In Progress', dueDate: '2024-07-25', assignedTo: 'consultant-1' },
-    { id: 'task-3', title: "Prepare Noah's visa documents", status: 'To-Do', dueDate: '2024-08-01', assignedTo: 'consultant-2' },
+    { id: 'task-1', title: "Submit Liam's transcript to UofT", status: 'Completed', priority: 'High', dueDate: getPastDate(2), assignedTo: 'consultant-1' },
+    { id: 'task-2', title: "Follow up with Olivia on recommendation letter", status: 'In Progress', priority: 'Medium', dueDate: getFutureDate(3), assignedTo: 'consultant-1' },
+    { id: 'task-3', title: "Prepare Noah's visa documents", status: 'Open', priority: 'High', dueDate: getFutureDate(10), assignedTo: 'consultant-2' },
+    { id: 'task-4', title: "Review Emma's Statement of Purpose", status: 'Open', priority: 'Medium', dueDate: getFutureDate(5), assignedTo: 'consultant-2' },
+    { id: 'task-5', title: "Confirm Ava's portfolio submission", status: 'In Progress', priority: 'Critical', dueDate: getFutureDate(1), assignedTo: 'consultant-1' },
+    { id: 'task-6', title: "Send reminders for application fee payment", status: 'Open', priority: 'Low', dueDate: getFutureDate(14), assignedTo: 'consultant-2' },
+    { id: 'task-7', title: "Finalize visa application for Liam", status: 'Open', priority: 'Critical', dueDate: getPastDate(1), assignedTo: 'consultant-1' }
 ]

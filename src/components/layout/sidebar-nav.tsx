@@ -37,10 +37,6 @@ const mainNavGroups = [
         href: "/",
         label: "Dashboard",
         icon: LayoutDashboard,
-        subItems: [
-          { href: "/", label: "Overview" },
-          { href: "/dashboard/analytics", label: "Analytics" },
-        ],
       },
       { href: "/students", label: "Students", icon: Users },
       { href: "/applications", label: "Applications", icon: FileText },
@@ -60,18 +56,12 @@ const settingsNavItem = { href: "/settings", label: "Settings", icon: Settings }
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const [openGroups, setOpenGroups] = useState<string[]>(["Main"]);
-
-  const toggleGroup = (label: string) => {
-    setOpenGroups((prev) =>
-      prev.includes(label) ? prev.filter((g) => g !== label) : [...prev, label]
-    );
-  };
 
   const renderNavItem = (item: any) => {
-    const isActive = item.subItems
-      ? pathname.startsWith(item.href) && (pathname === item.href || item.subItems.some((si:any) => si.href === pathname))
-      : pathname === item.href;
+    const isActive =
+      item.href === "/"
+        ? pathname === item.href
+        : pathname.startsWith(item.href);
 
     const hasSubItems = item.subItems && item.subItems.length > 0;
 
@@ -118,7 +108,7 @@ export function SidebarNav() {
       <SidebarMenuItem key={item.href}>
         <SidebarMenuButton
           asChild
-          isActive={pathname === item.href}
+          isActive={isActive}
           tooltip={item.label}
         >
           <a href={item.href}>

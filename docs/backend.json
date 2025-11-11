@@ -772,7 +772,9 @@
           "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
           "dueDate": { "type": "string", "format": "date" },
           "status": { "type": "string", "enum": ["Open", "In Progress", "Completed", "Cancelled"] },
-          "tags": { "type": "array", "items": { "type": "string" } }
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
         },
         "required": ["id", "title", "assignedTo", "priority", "dueDate", "status"]
     },

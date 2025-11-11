@@ -1,0 +1,154 @@
+
+'use client';
+
+import { AppLayout } from "@/components/layout/app-layout";
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { tasks, students, Task } from "@/lib/placeholder-data";
+import { useUser } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { PlusCircle } from "lucide-react";
+import { isAfter, parseISO } from "date-fns";
+import { cn } from "@/lib/utils";
+
+const priorityStyles = {
+    'Critical': 'bg-red-500 text-white',
+    'High': 'bg-orange-500 text-white',
+    'Medium': 'bg-yellow-400 text-gray-800',
+    'Low': 'bg-blue-500 text-white'
+}
+
+const statusStyles = {
+    'Completed': 'bg-green-100 text-green-800',
+    'In Progress': 'bg-yellow-100 text-yellow-800',
+    'Open': 'bg-blue-100 text-blue-800',
+    'Cancelled': 'bg-gray-100 text-gray-800'
+}
+
+// In a real app, this would be fetched from your users collection
+const getAssigneeName = (id: string) => {
+    const userMap: {[key: string]: string} = {
+        'consultant-1': 'Alice',
+        'consultant-2': 'Bob',
+    };
+    const student = students.find(s => s.id === id);
+    return student?.fullName || userMap[id] || 'Unassigned';
+}
+
+const TaskTable = ({ tasks }: { tasks: Task[] }) => {
+    return (
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Task</TableHead>
+            <TableHead>Assigned To</TableHead>
+            <TableHead>Priority</TableHead>
+            <TableHead>Due Date</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tasks.map((task) => {
+            const isOverdue = isAfter(new Date(), parseISO(task.dueDate)) && task.status !== 'Completed';
+            return (
+              <TableRow key={task.id} className={cn(isOverdue && 'bg-red-50 text-red-900')}>
+                <TableCell className="font-medium">{task.title}</TableCell>
+                <TableCell>{getAssigneeName(task.assignedTo)}</TableCell>
+                <TableCell>
+                  <Badge className={cn(priorityStyles[task.priority as keyof typeof priorityStyles], 'hover:bg-opacity-80')}>
+                    {task.priority}
+                  </Badge>
+                </TableCell>
+                <TableCell>{task.dueDate}</TableCell>
+                <TableCell>
+                  <Badge className={cn(statusStyles[task.status as keyof typeof statusStyles], 'hover:bg-opacity-80')}>
+                    {task.status}
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
+    );
+};
+
+
+export default function TasksPage() {
+    const { user, isUserLoading } = useUser();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (!isUserLoading && !user) {
+            router.push('/login');
+        }
+    }, [user, isUserLoading, router]);
+
+    const myTasks = useMemo(() => {
+        // Assuming the current user is 'consultant-1' for demo purposes
+        const currentUserId = 'consultant-1';
+        return tasks.filter(task => task.assignedTo === currentUserId);
+    }, []);
+
+    const overdueTasks = useMemo(() => {
+        const today = new Date();
+        return tasks.filter(task => isAfter(today, parseISO(task.dueDate)) && task.status !== 'Completed');
+    }, []);
+    
+    if (isUserLoading || !user) {
+        return <div>Loading...</div>; // Or a proper loading spinner
+    }
+
+    return (
+        <AppLayout>
+            <PageHeader title="Tasks" description="Manage your team's tasks and stay on schedule.">
+                <Button>
+                    <PlusCircle />
+                    Create Task
+                </Button>
+            </PageHeader>
+            <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+                <Tabs defaultValue="my-tasks">
+                    <TabsList>
+                        <TabsTrigger value="my-tasks">My Tasks</TabsTrigger>
+                        <TabsTrigger value="all-tasks">All Tasks</TabsTrigger>
+                        <TabsTrigger value="overdue">Overdue</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="my-tasks">
+                        <Card>
+                            <CardContent className="pt-6">
+                                {myTasks.length > 0 ? <TaskTable tasks={myTasks} /> : <p>No tasks assigned to you.</p>}
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="all-tasks">
+                        <Card>
+                            <CardContent className="pt-6">
+                                <TaskTable tasks={tasks} />
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="overdue">
+                        <Card>
+                            <CardContent className="pt-6">
+                                {overdueTasks.length > 0 ? <TaskTable tasks={overdueTasks} /> : <p>No overdue tasks.</p>}
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
+            </main>
+        </AppLayout>
+    )
+}
