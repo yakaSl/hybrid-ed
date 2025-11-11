@@ -625,6 +625,34 @@
       },
       "required": ["id", "studentId", "country", "status"]
     },
+    "EmbassyAppointment": {
+      "title": "Embassy Appointment",
+      "type": "object",
+      "description": "Represents an embassy appointment for a visa application.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the appointment." },
+        "visaApplicationId": { "type": "string", "description": "The ID of the visa application this appointment is for." },
+        "embassyLocation": { "type": "string" },
+        "appointmentDateTime": { "type": "string", "format": "date-time" },
+        "confirmationNumber": { "type": "string" },
+        "requiredDocuments": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "List of documents required for the appointment."
+        },
+        "specialInstructions": { "type": "string" },
+        "status": {
+            "type": "string",
+            "enum": ["Scheduled", "Completed", "Rescheduled", "Cancelled"],
+            "description": "The current status of the appointment."
+        },
+        "rescheduleReason": {
+            "type": "string",
+            "description": "Reason for rescheduling the appointment, if applicable."
+        }
+      },
+      "required": ["id", "visaApplicationId", "embassyLocation", "appointmentDateTime", "status"]
+    },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "LoginAttempt",
@@ -772,6 +800,19 @@
             { "name": "studentId", "description": "The unique ID of the parent student." },
             { "name": "visaApplicationId", "description": "The unique ID for the visa application." }
           ]
+        }
+      },
+      {
+        "path": "/students/{studentId}/visaApplications/{visaApplicationId}/appointments/{appointmentId}",
+        "definition": {
+            "entityName": "EmbassyAppointment",
+            "schema": { "$ref": "#/backend/entities/EmbassyAppointment" },
+            "description": "Stores embassy appointment details for a specific visa application.",
+            "params": [
+                { "name": "studentId", "description": "The unique ID of the parent student." },
+                { "name": "visaApplicationId", "description": "The unique ID of the parent visa application." },
+                { "name": "appointmentId", "description": "The unique ID for the appointment." }
+            ]
         }
       },
       {

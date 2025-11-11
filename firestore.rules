@@ -161,6 +161,16 @@ service cloud.firestore {
         allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
         allow create, update: if isAssignedConsultant(studentId) || isAdmin() || isStudentOwner(studentId);
         allow delete: if isAdmin();
+
+        /**
+         * @description Rules for embassy appointments.
+         * @path /students/{studentId}/visaApplications/{visaApplicationId}/appointments/{appointmentId}
+         */
+        match /appointments/{appointmentId} {
+            allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
+            allow create, update: if isAssignedConsultant(studentId) || isStudentOwner(studentId) || isAdmin();
+            allow delete: if isAssignedConsultant(studentId) || isAdmin();
+        }
       }
     }
 
