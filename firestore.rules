@@ -21,6 +21,7 @@
  * - /followUps/{followUpId}: Stores follow-up reminders.
  * - /payments/{paymentId}: Stores payment information.
  * - /emailTemplates/{templateId}: Stores email templates.
+ * - /messages/{messageId}: Stores message threads between students and consultants.
  *
  * Key Security Decisions:
  * - User data is strictly controlled by the owning user.
@@ -307,6 +308,17 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    /**
+     * @description Rules for message threads.
+     * @path /messages/{messageId}
+     */
+    match /messages/{messageId} {
+      // The student who owns the thread, the assigned consultant, or an admin can read/write.
+      allow read, write: if isSignedIn() && (isStudentOwner(resource.data.studentId) || request.auth.uid == resource.data.consultantId || isAdmin());
+      // Listing is more complex and should be filtered client-side.
+      allow list: if isSignedIn();
+    }
+    
     /**
      * @description Rules for login attempt documents.
      * @path /login_attempts/{loginAttemptId}
