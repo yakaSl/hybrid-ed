@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { AppLayout } from "@/components/layout/app-layout";
@@ -11,9 +12,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { students, applications, Task, tasks, Application, ApplicationStatus, Note } from "@/lib/placeholder-data";
+import { students, applications, Task, tasks, Application, ApplicationStatus, Note, payments, Payment, PaymentStatus, PaymentMethod } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown, PlusCircle, Search } from "lucide-react";
+import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown, PlusCircle, Search, Paperclip, Send } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
@@ -32,6 +33,7 @@ import { ApplicationReadiness } from "@/components/students/application-readines
 import { PreVisaChecklist } from "@/components/students/pre-visa-checklist";
 import { VisaDocumentChecklist } from "@/components/students/visa-document-checklist";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 const statusStyles: { [key in ApplicationStatus]: string } = {
     "Draft": "bg-gray-100 text-gray-800",
@@ -47,6 +49,20 @@ const statusStyles: { [key in ApplicationStatus]: string } = {
     "Rejected": "bg-red-100 text-red-800",
     "Withdrawn": "bg-gray-100 text-gray-800",
 };
+
+const paymentStatusStyles: { [key: string]: string } = {
+    "Paid": "bg-green-100 text-green-800",
+    "Pending": "bg-yellow-100 text-yellow-800",
+    "Overdue": "bg-red-100 text-red-800",
+    "Cancelled": "bg-gray-100 text-gray-800",
+};
+
+const paymentMethodStyles: { [key: string]: string } = {
+    "Bank Transfer": "bg-blue-100 text-blue-800",
+    "Card": "bg-purple-100 text-purple-800",
+    "Cash": "bg-gray-200 text-gray-800",
+    "Online": "bg-indigo-100 text-indigo-800",
+}
 
 
 const ApplicationsTable = ({ applications, showStudent = true }: { applications: Application[], showStudent?: boolean }) => {
@@ -107,6 +123,7 @@ function StudentProfilePage() {
 
 
     const student = students.find((s) => s.id === studentId);
+    const studentPayments = payments.filter(p => p.studentId === studentId);
     
     const countryChecklist = documentTemplates.find(template => template.country === student?.preferredCountry);
     const initialDocStates = countryChecklist?.items.reduce((acc, item) => {
@@ -321,13 +338,14 @@ function StudentProfilePage() {
 
             {/* Right Column - Tabs for details */}
             <div className="md:col-span-8 lg:col-span-9 space-y-6">
-                 <Tabs defaultValue="dashboard">
-                    <TabsList className="grid w-full grid-cols-5">
+                 <Tabs defaultValue="dashboard" className="w-full">
+                    <TabsList className="grid w-full grid-cols-6">
                         <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
                         <TabsTrigger value="applications">Applications</TabsTrigger>
                         <TabsTrigger value="documents">Documents</TabsTrigger>
                         <TabsTrigger value="visa">Visa</TabsTrigger>
-                        <TabsTrigger value="notes">Notes</TabsTrigger>
+                        <TabsTrigger value="payments">Payments</TabsTrigger>
+                        <TabsTrigger value="messages">Messages</TabsTrigger>
                     </TabsList>
                     <TabsContent value="dashboard">
                         <div className="grid gap-6">
@@ -525,62 +543,89 @@ function StudentProfilePage() {
                         </Card>
                         <VisaDocumentChecklist studentCountry={student.preferredCountry} />
                     </TabsContent>
-                    <TabsContent value="notes">
+                    <TabsContent value="payments">
                         <Card>
                             <CardHeader>
-                                <div className="flex justify-between items-center">
-                                    <CardTitle>Internal Notes</CardTitle>
-                                    <Button variant="outline" size="sm"><PlusCircle className="mr-2 h-4 w-4" /> Add Note</Button>
-                                </div>
-                                <CardDescription>Internal team notes for {student.fullName}.</CardDescription>
+                                <CardTitle>Payment History</CardTitle>
+                                <CardDescription>A record of all financial transactions.</CardDescription>
                             </CardHeader>
                             <CardContent>
-                                <div className="space-y-4">
-                                <div className="flex gap-2">
-                                    <div className="relative w-full">
-                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                        <Input placeholder="Search notes..." className="pl-10 h-9" value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
+                                {studentPayments.length > 0 ? (
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Description</TableHead>
+                                                <TableHead>Amount</TableHead>
+                                                <TableHead>Due Date</TableHead>
+                                                <TableHead>Status</TableHead>
+                                                <TableHead>Method</TableHead>
+                                                <TableHead>Actions</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {studentPayments.map((p) => (
+                                                <TableRow key={p.id}>
+                                                    <TableCell>{p.description}</TableCell>
+                                                    <TableCell>${p.amount.toFixed(2)}</TableCell>
+                                                    <TableCell>{p.dueDate}</TableCell>
+                                                    <TableCell>
+                                                        <Badge className={cn(paymentStatusStyles[p.status as keyof typeof paymentStatusStyles])}>{p.status}</Badge>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        {p.paymentMethod && <Badge className={cn(paymentMethodStyles[p.paymentMethod as keyof typeof paymentMethodStyles])}>{p.paymentMethod}</Badge>}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Button variant="outline" size="sm" disabled={p.status !== 'Paid'}>Download Receipt</Button>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                ) : (
+                                    <p className="text-center text-muted-foreground py-4">No payment records found.</p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="messages">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Messages</CardTitle>
+                                <CardDescription>Communicate with your assigned consultant.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex flex-col h-[600px]">
+                                <div className="flex-grow space-y-4 overflow-y-auto p-4 bg-muted/50 rounded-lg">
+                                    {/* Placeholder for message history */}
+                                    <div className="flex items-start gap-3">
+                                        <Avatar className="h-9 w-9">
+                                            <AvatarImage src="https://picsum.photos/seed/consultant/40/40" />
+                                            <AvatarFallback>AC</AvatarFallback>
+                                        </Avatar>
+                                        <div className="bg-background p-3 rounded-lg max-w-xs">
+                                            <p className="text-sm">Hi {student.fullName}, just a reminder that your application deadline for the University of Toronto is approaching. Let me know if you need any help!</p>
+                                            <p className="text-xs text-muted-foreground mt-1 text-right">2 days ago</p>
+                                        </div>
                                     </div>
-                                    <Select value={noteTagFilter} onValueChange={setNoteTagFilter}>
-                                    <SelectTrigger className="w-[150px] h-9">
-                                        <SelectValue placeholder="Filter by tag" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {allNoteTags.map(tag => <SelectItem key={tag} value={tag}>{tag === 'all' ? 'All Tags' : tag}</SelectItem>)}
-                                    </SelectContent>
-                                    </Select>
-                                    <Select value={noteCreatorFilter} onValueChange={setNoteCreatorFilter}>
-                                    <SelectTrigger className="w-[150px] h-9">
-                                        <SelectValue placeholder="Filter by creator" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {allNoteCreators.map(creator => <SelectItem key={creator} value={creator}>{creator === 'all' ? 'All Creators' : creator}</SelectItem>)}
-                                    </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
-                                    {filteredNotes.length > 0 ? (
-                                    filteredNotes.map((note, index) => (
-                                        <div key={index} className="space-y-2">
-                                            <div className="p-3 rounded-md bg-muted/50 border">
-                                            <p className="text-sm">{note.content}</p>
-                                            <div className="flex items-center justify-between mt-2">
-                                                <div className="flex items-center gap-2">
-                                                    {note.tags?.map(tag => <Badge key={tag} variant="secondary">{tag}</Badge>)}
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    <strong>{note.createdBy}</strong> on {new Date(note.createdAt).toLocaleDateString()}
-                                                </p>
-                                            </div>
+                                    <div className="flex items-start gap-3 justify-end">
+                                        <div className="bg-primary text-primary-foreground p-3 rounded-lg max-w-xs">
+                                            <p className="text-sm">Thanks, Alice! I've just uploaded the final version of my personal statement. Can you take a look?</p>
+                                            <p className="text-xs text-primary-foreground/80 mt-1 text-left">1 day ago</p>
                                         </div>
-                                        </div>
-                                    ))
-                                    ) : (
-                                    <p className="text-sm text-muted-foreground text-center py-4">
-                                        {typeof student.notes === 'string' ? student.notes : "No notes found matching your criteria."}
-                                    </p>
-                                    )}
+                                        <Avatar className="h-9 w-9">
+                                            <AvatarImage src={getStudentAvatar(student.avatarId)} />
+                                            <AvatarFallback>{student.fullName.split(" ").map(n => n[0]).join("")}</AvatarFallback>
+                                        </Avatar>
+                                    </div>
                                 </div>
+                                <div className="mt-4 flex items-center gap-2 border-t pt-4">
+                                    <Input placeholder="Type your message..." className="flex-grow" />
+                                    <Button variant="ghost" size="icon">
+                                        <Paperclip className="h-5 w-5" />
+                                    </Button>
+                                    <Button>
+                                        <Send className="h-5 w-5 mr-2" />
+                                        Send
+                                    </Button>
                                 </div>
                             </CardContent>
                         </Card>
@@ -594,5 +639,3 @@ function StudentProfilePage() {
 }
 
 export default StudentProfilePage;
-
-    
