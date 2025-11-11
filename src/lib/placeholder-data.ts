@@ -1,3 +1,4 @@
+
 export interface Note {
     content: string;
     createdBy: string;
@@ -121,3 +122,21 @@ export const payments: Payment[] = [
     { id: 'pay-5', studentId: '1', amount: 300, dueDate: getFutureDate(20), status: 'Pending', description: 'Document Attestation' },
     { id: 'pay-6', studentId: '2', amount: 450, dueDate: getPastDate(1), status: 'Overdue', description: 'Courier Charges' }
 ]
+
+export type UserRole = "Super Admin" | "Admin" | "Consultant" | "Document Officer" | "Finance Officer" | "Client (Student)";
+
+export interface User {
+  id: string;
+  fullName: string;
+  email: string;
+  role: UserRole;
+}
+
+export const users: User[] = [
+  { id: 'user-1', fullName: 'Super Admin', email: 'super.admin@studyflow.com', role: 'Super Admin' },
+  { id: 'user-2', fullName: 'Admin User', email: 'admin@studyflow.com', role: 'Admin' },
+  { id: 'user-3', fullName: 'Consultant User', email: 'consultant@studyflow.com', role: 'Consultant' },
+  { id: 'user-4', fullName: 'Document Officer', email: 'doc.officer@studyflow.com', role: 'Document Officer' },
+  { id: 'user-5', fullName: 'Finance Officer', email: 'finance.officer@studyflow.com', role: 'Finance Officer' },
+  { id: 'user-6', fullName: 'Student User', email: 'student@studyflow.com', role: 'Client (Student)' },
+];
