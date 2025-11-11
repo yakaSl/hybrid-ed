@@ -120,6 +120,7 @@ function StudentProfilePage() {
     const [uploadingDoc, setUploadingDoc] = useState<DocumentChecklistItem | null>(null);
     const [rejectionReason, setRejectionReason] = useState("");
     const [verifyingDoc, setVerifyingDoc] = useState<{ docId: string; version: number } | null>(null);
+    const [historyDoc, setHistoryDoc] = useState<DocumentChecklistItem | null>(null);
     const [noteSearch, setNoteSearch] = useState("");
     const [noteTagFilter, setNoteTagFilter] = useState("all");
     const [noteCreatorFilter, setNoteCreatorFilter] = useState("all");
@@ -452,7 +453,13 @@ function StudentProfilePage() {
                                         const status = latestVersion?.status || "Not Uploaded";
 
                                         return (
-                                        <Dialog key={item.id} onOpenChange={(isOpen) => !isOpen && setVerifyingDoc(null)}>
+                                        <Dialog key={item.id} onOpenChange={(isOpen) => {
+                                            if (!isOpen) {
+                                                setVerifyingDoc(null);
+                                                setHistoryDoc(null);
+                                                setUploadingDoc(null);
+                                            }
+                                        }}>
                                             <div className="flex justify-between items-center p-3 rounded-md border bg-card">
                                                 <div>
                                                     <p className="font-medium">{item.name}</p>
@@ -470,9 +477,11 @@ function StudentProfilePage() {
                                                 <div className="flex items-center gap-2">
                                                     {getStatusBadge(status)}
                                                     {docState?.versions.length > 0 && (
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                                                            <History className="h-4 w-4" />
-                                                        </Button>
+                                                        <DialogTrigger asChild>
+                                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setHistoryDoc(item)}>
+                                                                <History className="h-4 w-4" />
+                                                            </Button>
+                                                        </DialogTrigger>
                                                     )}
 
                                                     {status === "Uploaded - Pending Verification" && (
@@ -525,6 +534,31 @@ function StudentProfilePage() {
                                                             </Button>
                                                         </DialogClose>
                                                     </DialogFooter>
+                                                    </>
+                                                ) : historyDoc && historyDoc.id === item.id ? (
+                                                    <>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Version History: {historyDoc.name}</DialogTitle>
+                                                        <DialogDescription>Review all uploaded versions of this document.</DialogDescription>
+                                                    </DialogHeader>
+                                                    <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto">
+                                                        {[...documentStates[historyDoc.id].versions].reverse().map(version => (
+                                                            <div key={version.version} className="p-3 border rounded-md">
+                                                                <div className="flex justify-between items-center">
+                                                                    <p className="font-semibold">Version {version.version}</p>
+                                                                    {getStatusBadge(version.status)}
+                                                                </div>
+                                                                <p className="text-sm text-muted-foreground mt-1">Uploaded by {version.uploadedBy} on {version.uploadDate}</p>
+                                                                <p className="text-sm font-mono mt-1">{version.fileName}</p>
+                                                                {version.status === 'Rejected' && version.rejectionReason && (
+                                                                    <p className="text-sm text-red-600 mt-1">Reason: {version.rejectionReason}</p>
+                                                                )}
+                                                                <div className="mt-2">
+                                                                    <Button variant="outline" size="sm">Download</Button>
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
                                                     </>
                                                 ) : (
                                                     <>
