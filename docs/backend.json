@@ -453,6 +453,60 @@
       },
       "required": ["id", "courseName", "level", "duration"]
     },
+    "BankAccount": {
+      "title": "Bank Account",
+      "type": "object",
+      "description": "Represents a student's bank account for visa purposes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Bank Account."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "The ID of the student this account belongs to."
+        },
+        "bankName": {
+          "type": "string",
+          "description": "Name of the bank."
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["Blocked", "Regular"],
+          "description": "Type of the bank account."
+        },
+        "accountOpeningDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Date the account was opened."
+        },
+        "requiredAmount": {
+          "type": "number",
+          "description": "The amount required to be in the account."
+        },
+        "depositDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Date the funds were deposited."
+        },
+        "confirmationReceiptStatus": {
+          "type": "string",
+          "enum": ["Not Uploaded", "Pending", "Confirmed", "Rejected"],
+          "description": "Status of the deposit confirmation receipt."
+        },
+        "receiptDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Date the receipt was confirmed."
+        },
+        "documentUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL to the uploaded confirmation document."
+        }
+      },
+      "required": ["id", "studentId", "bankName", "accountType", "requiredAmount"]
+    },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "LoginAttempt",
@@ -547,6 +601,38 @@
         }
       },
       {
+        "path": "/students/{studentId}/documents/{documentId}",
+        "definition": {
+          "entityName": "Document",
+          "schema": {
+            "$ref": "#/backend/entities/Document"
+          },
+          "description": "Stores documents related to a specific student. Access is restricted to the student owner, their assigned consultant, and admins.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique identifier of the student."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique identifier of the document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/students/{studentId}/bankAccounts/{accountId}",
+        "definition": {
+            "entityName": "BankAccount",
+            "schema": { "$ref": "#/backend/entities/BankAccount" },
+            "description": "Stores bank account information for a student's visa application.",
+            "params": [
+                { "name": "studentId", "description": "The unique ID of the parent student." },
+                { "name": "accountId", "description": "The unique ID for the bank account." }
+            ]
+        }
+      },
+      {
         "path": "/applications/{applicationId}",
         "definition": {
           "entityName": "Application",
@@ -572,26 +658,6 @@
                 { "name": "applicationId", "description": "The unique ID of the parent application." },
                 { "name": "communicationId", "description": "The unique ID for the communication log." }
             ]
-        }
-      },
-      {
-        "path": "/students/{studentId}/documents/{documentId}",
-        "definition": {
-          "entityName": "Document",
-          "schema": {
-            "$ref": "#/backend/entities/Document"
-          },
-          "description": "Stores documents related to a specific student. Access is restricted to the student owner, their assigned consultant, and admins.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique identifier of the student."
-            },
-            {
-              "name": "documentId",
-              "description": "The unique identifier of the document."
-            }
-          ]
         }
       },
       {
@@ -682,3 +748,5 @@
     "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for efficient role-based access control without needing to read user documents for every permission check. New collections for /documentTypes and /universities have been added to allow admins to dynamically manage document checklists and university master data."
   }
 }
+
+    
