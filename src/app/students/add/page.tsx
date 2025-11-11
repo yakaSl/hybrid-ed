@@ -35,7 +35,7 @@ export default function AddStudentPage() {
         <AppLayout>
             <PageHeader title="Add New Student" description="Create a new student profile." />
             <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-                <Card>
+                <Card className="max-w-4xl mx-auto">
                     <CardHeader>
                         <CardTitle>Student Information</CardTitle>
                         <CardDescription>Please fill in the details of the new student.</CardDescription>
@@ -67,12 +67,12 @@ export default function AddStudentPage() {
                                     <Label htmlFor="nationality">Nationality</Label>
                                     <Input id="nationality" placeholder="American" required />
                                 </div>
-                                <div className="space-y-2">
+                                <div className="space-y-2 md:col-span-2">
                                     <Label htmlFor="preferredCountry">Preferred Country for Studies</Label>
                                     <Input id="preferredCountry" placeholder="Canada" required />
                                 </div>
                             </div>
-                            <div className="flex justify-end gap-2">
+                            <div className="flex justify-end gap-2 pt-4">
                                 <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
                                 <Button type="submit">Save Student</Button>
                             </div>
