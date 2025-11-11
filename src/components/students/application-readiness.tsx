@@ -59,7 +59,7 @@ export function ApplicationReadiness({ checklist, documentStates }: ApplicationR
   }, [checklist, documentStates]);
 
   return (
-    <Card className="mb-4">
+    <Card>
       <CardHeader>
         <CardTitle>Application Readiness</CardTitle>
         <CardDescription>
