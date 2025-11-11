@@ -29,6 +29,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <SidebarTrigger />
           </div>
           <div className="flex-1" />
+          <SidebarTrigger className="hidden md:flex" />
         </div>
         {children}
       </SidebarInset>
