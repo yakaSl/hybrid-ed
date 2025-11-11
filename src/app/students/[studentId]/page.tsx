@@ -28,6 +28,7 @@ import {
 import { documentTemplates, DocumentChecklistItem } from "@/lib/document-templates";
 import { Badge } from "@/components/ui/badge";
 import { ApplicationReadiness } from "@/components/students/application-readiness";
+import { PreVisaChecklist } from "@/components/students/pre-visa-checklist";
 
 const statusStyles: { [key in ApplicationStatus]: string } = {
     "Draft": "bg-gray-100 text-gray-800",
@@ -108,6 +109,15 @@ function StudentProfilePage() {
     }, {} as Record<string, DocumentState>) || {};
 
     const [documentStates, setDocumentStates] = useState<Record<string, DocumentState>>(initialDocStates);
+
+    // Mock data for pre-visa checklist
+    const visaChecklistStatus = {
+        bankAccountOpened: true,
+        bankConfirmationReceived: true,
+        healthInsuranceApplied: true,
+        healthInsuranceConfirmed: false,
+        allDocumentsCollected: false,
+      };
 
     useEffect(() => {
         if (!isUserLoading && !user) {
@@ -291,6 +301,7 @@ function StudentProfilePage() {
                     <TabsList>
                         <TabsTrigger value="applications">Applications</TabsTrigger>
                         <TabsTrigger value="documents">Documents</TabsTrigger>
+                        <TabsTrigger value="visa">Visa</TabsTrigger>
                         <TabsTrigger value="tasks">Tasks</TabsTrigger>
                     </TabsList>
                     <TabsContent value="applications">
@@ -443,6 +454,20 @@ function StudentProfilePage() {
                                     <p>No document checklist found for {student.preferredCountry}.</p>
                                 )}
                             
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="visa">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Pre-Visa Checklist</CardTitle>
+                                <CardDescription>Status of requirements before starting the visa application.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <PreVisaChecklist status={visaChecklistStatus} />
+                                <div className="mt-6 flex justify-end">
+                                    <Button disabled>Start Visa Application</Button>
+                                </div>
                             </CardContent>
                         </Card>
                     </TabsContent>
