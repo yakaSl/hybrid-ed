@@ -5,12 +5,11 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { students, applications, Task, tasks } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck } from "lucide-react";
+import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
-import { RecentApplicationsTable } from "@/components/dashboard/recent-applications-table";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -22,6 +21,7 @@ import {
     TableBody,
     TableCell,
   } from "@/components/ui/table";
+import { documentTemplates } from "@/lib/document-templates";
 
 function StudentProfilePage() {
     const { user, isUserLoading } = useUser();
@@ -47,6 +47,7 @@ function StudentProfilePage() {
 
     const studentApplications = applications.filter(app => app.studentId === student.id);
     const studentTasks = tasks.filter(task => task.assignedTo === student.id || task.title.includes(student.fullName.split(' ')[0]));
+    const countryChecklist = documentTemplates.find(template => template.country === student.preferredCountry);
 
 
   const getStudentAvatar = (avatarId: string) => {
@@ -137,35 +138,73 @@ function StudentProfilePage() {
 
             {/* Right Column - Tabs for details */}
             <div className="md:col-span-2 space-y-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Application History</CardTitle>
-                        <CardDescription>All university applications for {student.fullName}.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        {studentApplications.length > 0 ? (
-                           <ApplicationsTable applications={studentApplications} showStudent={false} />
-                        ) : (
-                            <p>No applications found for this student.</p>
-                        )}
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Tasks</CardTitle>
-                         <CardDescription>Tasks related to {student.fullName}.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-2">
-                            {studentTasks.map(task => (
-                                <div key={task.id} className="flex justify-between items-center p-2 rounded-md border">
-                                    <p>{task.title}</p>
-                                    <span className={`px-2 py-1 text-xs rounded-full ${task.status === 'Done' ? 'bg-green-100 text-green-800' : task.status === 'In Progress' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'}`}>{task.status}</span>
+                 <Tabs defaultValue="applications">
+                    <TabsList>
+                        <TabsTrigger value="applications">Applications</TabsTrigger>
+                        <TabsTrigger value="documents">Documents</TabsTrigger>
+                        <TabsTrigger value="tasks">Tasks</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="applications">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Application History</CardTitle>
+                                <CardDescription>All university applications for {student.fullName}.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                {studentApplications.length > 0 ? (
+                                <ApplicationsTable applications={studentApplications} showStudent={false} />
+                                ) : (
+                                    <p>No applications found for this student.</p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="documents">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Document Checklist</CardTitle>
+                                <CardDescription>Required documents for {student.preferredCountry}.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                {countryChecklist ? (
+                                    countryChecklist.items.map(item => (
+                                        <div key={item.id} className="flex justify-between items-center p-3 rounded-md border bg-card">
+                                            <div>
+                                                <p className="font-medium">{item.name}</p>
+                                                <p className="text-sm text-muted-foreground">{item.description}</p>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                {/* Placeholder for status */}
+                                                <span className="text-sm text-gray-500">Not Uploaded</span> 
+                                                <Button variant="outline" size="sm">Upload</Button>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p>No document checklist found for {student.preferredCountry}.</p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="tasks">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Tasks</CardTitle>
+                                <CardDescription>Tasks related to {student.fullName}.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="space-y-2">
+                                    {studentTasks.map(task => (
+                                        <div key={task.id} className="flex justify-between items-center p-2 rounded-md border">
+                                            <p>{task.title}</p>
+                                            <span className={`px-2 py-1 text-xs rounded-full ${task.status === 'Done' ? 'bg-green-100 text-green-800' : task.status === 'In Progress' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'}`}>{task.status}</span>
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
             </div>
         </div>
       </main>
