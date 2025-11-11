@@ -1,1940 +1,634 @@
 {
   "entities": {
     "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
       "description": "Represents a user account in the StudyFlow system.",
       "properties": {
-        "id": {
+        "email": {
           "type": "string",
-          "description": "Unique identifier for the User entity."
+          "format": "email",
+          "description": "The user's unique email address."
+        },
+        "passwordHash": {
+          "type": "string",
+          "description": "The user's hashed password (for storage)."
         },
         "fullName": {
           "type": "string",
           "description": "The full name of the user."
         },
-        "email": {
-          "type": "string",
-          "description": "The email address of the user.",
-          "format": "email"
-        },
         "role": {
           "type": "string",
-          "description": "The role of the user, which determines their access level.",
-          "enum": [
-            "Super Admin",
-            "Admin",
-            "Consultant",
-            "Document Officer",
-            "Finance Officer",
-            "Client (Student)"
-          ]
+          "enum": ["super_admin", "admin", "consultant", "doc_officer", "finance", "student"],
+          "description": "The user's role within the system."
         },
-        "supervisorId": {
-          "type": "string",
-          "description": "The ID of the user's supervisor, used for task escalations."
+        "phone": {
+          "type": ["string", "null"],
+          "description": "The user's contact phone number."
         },
-        "contactNumber": {
-          "type": "string",
-          "description": "The contact number of the user."
+        "isActive": {
+          "type": "boolean",
+          "default": true
         },
-        "notificationPreferences": {
-          "type": "object",
-          "description": "User's preferences for receiving notifications.",
-          "properties": {
-            "channels": {
-              "type": "object",
-              "description": "Preferred delivery channels for notifications.",
-              "properties": {
-                "email": {
-                  "type": "boolean",
-                  "default": true
-                },
-                "inApp": {
-                  "type": "boolean",
-                  "default": true
-                },
-                "sms": {
-                  "type": "boolean",
-                  "default": false
-                },
-                "desktop": {
-                  "type": "boolean",
-                  "default": false
-                }
-              }
-            },
-            "taskAssigned": {
-              "type": "boolean",
-              "description": "Notify when a task is assigned."
-            },
-            "taskDueDate": {
-              "type": "boolean",
-              "description": "Notify when a task is due."
-            },
-            "taskOverdue": {
-              "type": "boolean",
-              "description": "Notify when a task becomes overdue."
-            },
-            "taskCompleted": {
-              "type": "boolean",
-              "description": "Notify when a task is completed."
-            }
-          }
+        "lastLoginAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "passwordResetToken": {
+          "type": ["string", "null"]
+        },
+        "passwordResetExpires": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "twoFactorEnabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "twoFactorSecret": {
+          "type": ["string", "null"]
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp indicating when the user account was created.",
           "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp indicating when the user account was last updated.",
           "format": "date-time"
+        },
+        "createdBy": {
+          "type": ["string", "null"],
+          "description": "Reference to the creating user's ID."
+        },
+        "updatedBy": {
+          "type": ["string", "null"],
+          "description": "Reference to the last updating user's ID."
         }
       },
-      "required": [
-        "id",
-        "fullName",
-        "email",
-        "role",
-        "contactNumber"
-      ]
+      "required": ["email", "passwordHash", "fullName", "role", "isActive", "twoFactorEnabled", "createdAt", "updatedAt"]
     },
     "Student": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Student",
       "type": "object",
-      "description": "Represents a student profile in the StudyFlow system. A student is also a 'Client (Student)' user.",
+      "description": "Represents a student's profile.",
       "properties": {
-        "id": {
+        "studentId": {
           "type": "string",
-          "description": "Unique identifier for the Student entity (e.g., S001)."
-        },
-        "userId": {
-          "type": "string",
-          "description": "The corresponding user ID from the users collection."
+          "description": "A unique, human-readable ID for the student (e.g., S001)."
         },
         "fullName": {
-          "type": "string",
-          "description": "The full name of the student."
+          "type": "string"
         },
         "email": {
           "type": "string",
-          "description": "The email address of the student.",
           "format": "email"
         },
-        "phoneNumber": {
-          "type": "string",
-          "description": "The contact phone number of the student."
+        "phone": {
+          "type": "string"
+        },
+        "secondaryPhone": {
+          "type": ["string", "null"]
         },
         "passportNumber": {
-          "type": "string",
-          "description": "The student's passport number."
+          "type": "string"
         },
         "dateOfBirth": {
           "type": "string",
-          "description": "The student's date of birth.",
-          "format": "date"
+          "format": "date-time"
         },
         "nationality": {
-          "type": "string",
-          "description": "The nationality of the student."
-        },
-        "preferredCountry": {
-          "type": "string",
-          "description": "The student's preferred country for studies."
-        },
-        "assignedConsultantId": {
-          "type": "string",
-          "description": "The ID of the consultant assigned to this student."
-        },
-        "secondaryContact": {
-          "type": "string",
-          "description": "Secondary contact information."
+          "type": "string"
         },
         "address": {
-          "type": "string",
-          "description": "The student's residential address."
+          "type": ["string", "null"]
         },
-        "emergencyContact": {
+        "emergencyContactName": {
+          "type": ["string", "null"]
+        },
+        "emergencyContactPhone": {
+          "type": ["string", "null"]
+        },
+        "preferredCountry": {
+          "type": ["string", "null"]
+        },
+        "status": {
           "type": "string",
-          "description": "Emergency contact person's details."
+          "enum": ["active", "pending_documents", "visa_stage", "completed", "inactive"],
+          "default": "active"
+        },
+        "assignedConsultantId": {
+          "type": ["string", "null"]
+        },
+        "assignedConsultantName": {
+          "type": ["string", "null"]
+        },
+        "assignedConsultantEmail": {
+          "type": ["string", "null"]
         },
         "educationBackground": {
-          "type": "string",
-          "description": "Summary of the student's educational background."
+          "type": ["object", "null"]
         },
-        "preferredUniversities": {
+        "notes": {
+          "type": ["string", "null"]
+        },
+        "portalUserId": {
+          "type": ["string", "null"]
+        },
+        "archived": {
+          "type": "boolean",
+          "default": false
+        },
+        "archivedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": ["string", "null"]
+        },
+        "updatedBy": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["studentId", "fullName", "email", "phone", "passportNumber", "dateOfBirth", "nationality", "status", "archived", "createdAt", "updatedAt"]
+    },
+    "DocumentType": {
+      "title": "Document Type",
+      "type": "object",
+      "description": "Defines a type of document required for applications.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["academic", "identification", "financial", "visa_specific"]
+        },
+        "countryApplicable": {
           "type": "array",
           "items": {
             "type": "string"
-          },
-          "description": "A list of universities the student is interested in."
-        },
-        "notes": {
-          "type": "array",
-          "description": "A list of internal notes about the student.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "content": {
-                "type": "string",
-                "description": "The rich text content of the note."
-              },
-              "createdBy": {
-                "type": "string",
-                "description": "The ID of the user who created the note."
-              },
-              "createdAt": {
-                "type": "string",
-                "format": "date-time",
-                "description": "The timestamp when the note was created."
-              },
-              "tags": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Tags for categorizing the note."
-              },
-              "visibility": {
-                "type": "string",
-                "enum": [
-                  "Private",
-                  "Team",
-                  "All"
-                ],
-                "description": "Controls who can see the note."
-              }
-            },
-            "required": [
-              "content",
-              "createdBy",
-              "createdAt"
-            ]
           }
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the student profile was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp when the student profile was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "fullName",
-        "email",
-        "phoneNumber",
-        "passportNumber",
-        "dateOfBirth",
-        "nationality",
-        "preferredCountry",
-        "assignedConsultantId"
-      ]
-    },
-    "Application": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Application",
-      "type": "object",
-      "description": "Represents a university or visa application for a student.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Application."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "Reference to the Student this application belongs to."
-        },
-        "university": {
-          "type": "string",
-          "description": "The name of the university for the application."
-        },
-        "course": {
-          "type": "string",
-          "description": "The course/program applied for (can be optional initially)."
-        },
-        "applicationType": {
-          "type": "string",
-          "enum": [
-            "Direct",
-            "Uni-Assist",
-            "Other"
-          ],
-          "description": "The method of application submission."
-        },
-        "intakePeriod": {
-          "type": "string",
-          "description": "The academic intake period (e.g., 'Fall 2024')."
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Draft",
-            "Document Collection",
-            "Ready to Submit",
-            "Submitted",
-            "Under Review",
-            "Additional Documents Requested",
-            "Interview Scheduled",
-            "Offer Received",
-            "Offer Accepted",
-            "Offer Declined",
-            "Rejected",
-            "Withdrawn"
-          ],
-          "description": "The current status of the application."
-        },
-        "deadline": {
-          "type": "string",
-          "format": "date",
-          "description": "Application submission deadline."
-        },
-        "notes": {
-          "type": "array",
-          "description": "A list of internal notes about the application.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "content": {
-                "type": "string",
-                "description": "The rich text content of the note."
-              },
-              "createdBy": {
-                "type": "string",
-                "description": "The ID of the user who created the note."
-              },
-              "createdAt": {
-                "type": "string",
-                "format": "date-time",
-                "description": "The timestamp when the note was created."
-              },
-              "tags": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Tags for categorizing the note."
-              },
-              "visibility": {
-                "type": "string",
-                "enum": [
-                  "Private",
-                  "Team",
-                  "All"
-                ],
-                "description": "Controls who can see the note."
-              }
-            },
-            "required": [
-              "content",
-              "createdBy",
-              "createdAt"
-            ]
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "university",
-        "applicationType",
-        "intakePeriod",
-        "status",
-        "deadline"
-      ]
-    },
-    "Communication": {
-      "title": "Communication",
-      "type": "object",
-      "description": "Represents a correspondence (e.g., email, note) related to an application.",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "applicationId": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string",
-          "enum": [
-            "Email",
-            "Phone",
-            "Note"
-          ],
-          "description": "The type of communication."
-        },
-        "direction": {
-          "type": "string",
-          "enum": [
-            "Incoming",
-            "Outgoing"
-          ],
-          "description": "The direction of the communication."
-        },
-        "from": {
-          "type": "string",
-          "format": "email",
-          "description": "The sender's email address."
-        },
-        "to": {
-          "type": "string",
-          "format": "email",
-          "description": "The recipient's email address."
-        },
-        "cc": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "format": "email"
-          }
-        },
-        "subject": {
-          "type": "string"
-        },
-        "body": {
-          "type": "string",
-          "description": "The content of the communication."
-        },
-        "date": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "attachments": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "format": "uri"
-          }
-        },
-        "responseRequired": {
-          "type": "boolean"
-        },
-        "responseDeadline": {
-          "type": "string",
-          "format": "date"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Draft",
-            "Sent",
-            "Delivered",
-            "Opened",
-            "Bounced",
-            "Failed"
-          ],
-          "description": "The delivery status of the communication, if applicable."
-        },
-        "templateId": {
-          "type": "string",
-          "description": "The ID of the email template used, if any."
-        },
-        "linkClicks": {
-          "type": "integer",
-          "description": "The number of times a link in the email was clicked, if applicable."
-        }
-      },
-      "required": [
-        "id",
-        "applicationId",
-        "type",
-        "direction",
-        "subject",
-        "body",
-        "date"
-      ]
-    },
-    "Document": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Document",
-      "type": "object",
-      "description": "Represents a collection of versions for a single student document.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the document entry (can be the document type ID)."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "The ID of the student this document belongs to."
-        },
-        "documentTypeId": {
-          "type": "string",
-          "description": "Links to the DocumentType that this document fulfills."
-        },
-        "versions": {
-          "type": "array",
-          "description": "An array holding all versions of this document.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "version": {
-                "type": "number",
-                "description": "The version number, starting at 1."
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "Not Uploaded",
-                  "Uploaded - Pending Verification",
-                  "Verified",
-                  "Rejected",
-                  "Expired"
-                ],
-                "description": "The current status of this document version."
-              },
-              "fileName": {
-                "type": "string"
-              },
-              "fileUrl": {
-                "type": "string",
-                "format": "uri"
-              },
-              "fileSize": {
-                "type": "number"
-              },
-              "documentNumber": {
-                "type": "string"
-              },
-              "issueDate": {
-                "type": "string",
-                "format": "date"
-              },
-              "expiryDate": {
-                "type": "string",
-                "format": "date"
-              },
-              "uploadedBy": {
-                "type": "string"
-              },
-              "uploadDate": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "verifiedBy": {
-                "type": "string"
-              },
-              "verificationDate": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "rejectionReason": {
-                "type": "string"
-              },
-              "notes": {
-                "type": "string"
-              },
-              "physicalDocument": {
-                "type": "object",
-                "description": "Tracks the physical copy of the document.",
-                "properties": {
-                  "received": {
-                    "type": "boolean",
-                    "description": "Indicates if the physical document has been received."
-                  },
-                  "receivedDate": {
-                    "type": "string",
-                    "format": "date",
-                    "description": "Date the physical document was received."
-                  },
-                  "receivedBy": {
-                    "type": "string",
-                    "description": "Staff member who received the document."
-                  },
-                  "location": {
-                    "type": "string",
-                    "enum": [
-                      "Office",
-                      "Storage"
-                    ],
-                    "description": "Current physical location of the document."
-                  },
-                  "returnStatus": {
-                    "type": "string",
-                    "enum": [
-                      "Not Returned",
-                      "Returned to Student",
-                      "Archived"
-                    ],
-                    "description": "The return status of the physical document."
-                  }
-                }
-              }
-            },
-            "required": [
-              "version",
-              "status",
-              "uploadDate"
-            ]
-          }
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "documentTypeId",
-        "versions"
-      ]
-    },
-    "DocumentType": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Document Type",
-      "type": "object",
-      "description": "Defines a type of document required for an application checklist.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the document type."
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the document type (e.g., 'Passport')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief description of what the document is."
         },
         "isRequired": {
           "type": "boolean",
-          "description": "Whether this document is mandatory for the checklist."
+          "default": false
         },
-        "country": {
-          "type": "string",
-          "description": "The country this document type applies to (e.g., 'Germany', 'USA'). Use 'All' for global documents."
-        },
-        "expiryTracking": {
+        "hasExpiry": {
           "type": "boolean",
-          "description": "If true, the system should track the expiry date for this document type."
+          "default": false
         },
         "allowedFormats": {
           "type": "array",
           "items": {
             "type": "string"
-          },
-          "description": "List of allowed file formats (e.g., 'pdf', 'jpg', 'png')."
+          }
+        },
+        "maxFileSizeMb": {
+          "type": "number",
+          "default": 50
+        },
+        "isActive": {
+          "type": "boolean",
+          "default": true
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
         }
       },
-      "required": [
-        "id",
-        "name",
-        "isRequired",
-        "country",
-        "expiryTracking"
-      ]
+      "required": ["name", "category", "countryApplicable", "isRequired", "hasExpiry", "allowedFormats", "maxFileSizeMb", "isActive", "createdAt", "updatedAt"]
+    },
+    "Document": {
+      "title": "Document",
+      "type": "object",
+      "description": "Represents a single uploaded document.",
+      "properties": {
+        "studentId": {
+          "type": "string"
+        },
+        "studentName": {
+          "type": "string"
+        },
+        "studentEmail": {
+          "type": "string"
+        },
+        "documentTypeId": {
+          "type": "string"
+        },
+        "documentTypeName": {
+          "type": "string"
+        },
+        "documentTypeCategory": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "originalFileName": {
+          "type": "string"
+        },
+        "filePath": {
+          "type": "string",
+          "description": "Path in Cloud Storage."
+        },
+        "fileSizeBytes": {
+          "type": "number"
+        },
+        "fileFormat": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number",
+          "default": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "verified", "rejected", "expired"],
+          "default": "pending"
+        },
+        "verificationNotes": {
+          "type": ["string", "null"]
+        },
+        "documentNumber": {
+          "type": ["string", "null"]
+        },
+        "issueDate": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "expiryDate": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "uploadedBy": {
+          "type": ["string", "null"]
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "verifiedBy": {
+          "type": ["string", "null"]
+        },
+        "verifiedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "rejectionReason": {
+          "type": ["string", "null"]
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "default": false
+        },
+        "deletedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "deletedBy": {
+          "type": ["string", "null"]
+        },
+        "parentDocumentId": {
+          "type": ["string", "null"]
+        },
+        "metadata": {
+          "type": "object"
+        }
+      },
+      "required": ["studentId", "studentName", "studentEmail", "documentTypeId", "documentTypeName", "documentTypeCategory", "fileName", "originalFileName", "filePath", "fileSizeBytes", "fileFormat", "version", "status", "uploadedAt", "isDeleted"]
     },
     "University": {
       "title": "University",
       "type": "object",
-      "description": "Represents a university in the master database.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the University."
-        },
-        "name": {
-          "type": "string",
-          "description": "The full name of the university."
-        },
-        "country": {
-          "type": "string",
-          "description": "The country where the university is located."
-        },
-        "city": {
-          "type": "string",
-          "description": "The city where the university is located."
-        },
-        "applicationType": {
-          "type": "string",
-          "enum": [
-            "Direct",
-            "Uni-Assist",
-            "Other"
-          ],
-          "description": "The type of application process."
-        },
-        "websiteUrl": {
-          "type": "string",
-          "format": "uri",
-          "description": "The official website of the university."
-        },
-        "applicationPortalUrl": {
-          "type": "string",
-          "format": "uri",
-          "description": "The URL for the application portal."
-        },
-        "contactEmail": {
-          "type": "string",
-          "format": "email",
-          "description": "Contact email for the university admissions office."
-        },
-        "contactPhone": {
-          "type": "string",
-          "description": "Contact phone number for admissions."
-        },
-        "applicationFee": {
-          "type": "number",
-          "description": "The application fee."
-        },
-        "processingTime": {
-          "type": "string",
-          "description": "Average application processing time (e.g., '4-6 weeks')."
-        },
-        "requiredDocuments": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "List of required document types."
-        },
+        "name": { "type": "string" },
+        "country": { "type": "string" },
+        "city": { "type": ["string", "null"] },
+        "applicationType": { "type": "string", "enum": ["direct", "uni_assist", "other"] },
+        "websiteUrl": { "type": ["string", "null"] },
+        "applicationPortalUrl": { "type": ["string", "null"] },
+        "contactEmail": { "type": ["string", "null"] },
+        "contactPhone": { "type": ["string", "null"] },
+        "applicationFee": { "type": ["number", "null"] },
+        "typicalProcessingDays": { "type": ["number", "null"] },
+        "requiredDocuments": { "type": "object" },
+        "isActive": { "type": "boolean", "default": true },
+        "notes": { "type": ["string", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "country", "applicationType", "isActive", "createdAt", "updatedAt"]
+    },
+    "UniversityCourse": {
+      "title": "University Course",
+      "type": "object",
+      "properties": {
+        "universityId": { "type": "string" },
+        "universityName": { "type": "string" },
+        "universityCountry": { "type": "string" },
+        "courseName": { "type": "string" },
+        "courseCode": { "type": ["string", "null"] },
+        "level": { "type": "string", "enum": ["bachelor", "master", "phd"] },
+        "durationMonths": { "type": ["number", "null"] },
+        "intakePeriods": { "type": "array", "items": { "type": "string" } },
+        "tuitionFee": { "type": ["number", "null"] },
+        "currency": { "type": "string" },
+        "languageRequirements": { "type": "object" },
+        "academicRequirements": { "type": "object" },
+        "specificDocuments": { "type": "object" },
+        "isActive": { "type": "boolean", "default": true },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["universityId", "universityName", "universityCountry", "courseName", "level", "isActive", "createdAt", "updatedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentPhone": { "type": "string" },
+        "universityId": { "type": "string" },
+        "universityName": { "type": "string" },
+        "universityCountry": { "type": "string" },
+        "courseId": { "type": ["string", "null"] },
+        "courseName": { "type": ["string", "null"] },
+        "courseLevel": { "type": ["string", "null"] },
+        "applicationType": { "type": "string", "enum": ["direct", "uni_assist"] },
+        "intakePeriod": { "type": ["string", "null"] },
+        "intakeYear": { "type": ["number", "null"] },
+        "applicationDeadline": { "type": "string", "format": "date-time" },
         "status": {
           "type": "string",
-          "enum": [
-            "Active",
-            "Inactive"
-          ],
-          "description": "The status of the university in the system."
+          "enum": ["draft", "document_collection", "ready_to_submit", "submitted", "under_review", "additional_docs_requested", "interview_scheduled", "offer_received", "offer_accepted", "offer_declined", "rejected", "withdrawn"],
+          "default": "draft"
         },
-        "notes": {
-          "type": "string",
-          "description": "Internal notes about the university."
-        }
+        "statusChangedAt": { "type": ["string", "null"], "format": "date-time" },
+        "documentReadinessPercentage": { "type": "number", "default": 0 },
+        "applicationReference": { "type": ["string", "null"] },
+        "submissionDate": { "type": ["string", "null"], "format": "date-time" },
+        "expectedResponseDate": { "type": ["string", "null"], "format": "date-time" },
+        "actualResponseDate": { "type": ["string", "null"], "format": "date-time" },
+        "offerDate": { "type": ["string", "null"], "format": "date-time" },
+        "offerType": { "type": ["string", "null"], "enum": ["conditional", "unconditional"] },
+        "offerExpiryDate": { "type": ["string", "null"], "format": "date-time" },
+        "decisionDate": { "type": ["string", "null"], "format": "date-time" },
+        "notes": { "type": ["string", "null"] },
+        "communications": { "type": "array", "items": { "type": "object" } },
+        "requiredDocuments": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": ["string", "null"] }
       },
-      "required": [
-        "id",
-        "name",
-        "country",
-        "status"
-      ]
-    },
-    "Course": {
-      "title": "Course",
-      "type": "object",
-      "description": "Represents a course offered by a university.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Course."
-        },
-        "courseName": {
-          "type": "string",
-          "description": "The name of the course."
-        },
-        "courseCode": {
-          "type": "string",
-          "description": "The unique code for the course."
-        },
-        "level": {
-          "type": "string",
-          "enum": [
-            "Bachelor",
-            "Master",
-            "PhD"
-          ],
-          "description": "The academic level of the course."
-        },
-        "duration": {
-          "type": "string",
-          "description": "The duration of the course (e.g., '3 years', '18 months')."
-        },
-        "intakePeriods": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "List of intake periods (e.g., 'Fall 2024', 'Spring 2025')."
-        },
-        "tuitionFee": {
-          "type": "number",
-          "description": "The tuition fee for the course."
-        },
-        "applicationDeadline": {
-          "type": "string",
-          "format": "date",
-          "description": "The application deadline for the course."
-        },
-        "languageRequirements": {
-          "type": "string",
-          "description": "Language proficiency requirements (e.g., 'IELTS 6.5')."
-        },
-        "academicRequirements": {
-          "type": "string",
-          "description": "Academic prerequisites for the course."
-        },
-        "specificDocumentRequirements": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "List of specific documents required for this course."
-        }
-      },
-      "required": [
-        "id",
-        "courseName",
-        "level",
-        "duration"
-      ]
-    },
-    "BankAccount": {
-      "title": "Bank Account",
-      "type": "object",
-      "description": "Represents a student's bank account for visa purposes.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Bank Account."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "The ID of the student this account belongs to."
-        },
-        "bankName": {
-          "type": "string",
-          "description": "Name of the bank."
-        },
-        "accountType": {
-          "type": "string",
-          "enum": [
-            "Blocked",
-            "Regular"
-          ],
-          "description": "Type of the bank account."
-        },
-        "accountOpeningDate": {
-          "type": "string",
-          "format": "date",
-          "description": "Date the account was opened."
-        },
-        "requiredAmount": {
-          "type": "number",
-          "description": "The amount required to be in the account."
-        },
-        "depositDate": {
-          "type": "string",
-          "format": "date",
-          "description": "Date the funds were deposited."
-        },
-        "confirmationReceiptStatus": {
-          "type": "string",
-          "enum": [
-            "Not Uploaded",
-            "Pending",
-            "Confirmed",
-            "Rejected"
-          ],
-          "description": "Status of the deposit confirmation receipt."
-        },
-        "receiptDate": {
-          "type": "string",
-          "format": "date",
-          "description": "Date the receipt was confirmed."
-        },
-        "documentUrl": {
-          "type": "string",
-          "format": "uri",
-          "description": "URL to the uploaded confirmation document."
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "bankName",
-        "accountType",
-        "requiredAmount"
-      ]
-    },
-    "HealthInsurance": {
-      "title": "Health Insurance",
-      "type": "object",
-      "description": "Represents a student's health insurance policy for visa purposes.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Health Insurance policy."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "The ID of the student this policy belongs to."
-        },
-        "insuranceCompany": {
-          "type": "string",
-          "description": "Name of the insurance provider."
-        },
-        "policyNumber": {
-          "type": "string",
-          "description": "The policy number."
-        },
-        "applicationDate": {
-          "type": "string",
-          "format": "date",
-          "description": "Date the insurance was applied for."
-        },
-        "coverageStartDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The start date of the insurance coverage."
-        },
-        "coverageEndDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The end date of the insurance coverage."
-        },
-        "policyDocumentUrl": {
-          "type": "string",
-          "format": "uri",
-          "description": "URL to the uploaded policy document."
-        },
-        "confirmationStatus": {
-          "type": "string",
-          "enum": [
-            "Pending",
-            "Confirmed",
-            "Rejected"
-          ],
-          "description": "Status of the insurance policy confirmation."
-        },
-        "confirmationDate": {
-          "type": "string",
-          "format": "date",
-          "description": "Date the policy was confirmed."
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "insuranceCompany",
-        "policyNumber",
-        "coverageStartDate",
-        "coverageEndDate",
-        "confirmationStatus"
-      ]
+      "required": ["studentId", "studentName", "studentEmail", "studentPhone", "universityId", "universityName", "universityCountry", "applicationType", "applicationDeadline", "status", "documentReadinessPercentage", "createdAt", "updatedAt"]
     },
     "VisaApplication": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Visa Application",
       "type": "object",
-      "description": "Represents a student's visa application process.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Visa Application."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "The ID of the student this visa application belongs to."
-        },
-        "country": {
-          "type": "string",
-          "description": "The country for which the visa is being applied."
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Not Started",
-            "In Progress",
-            "Completed - Pending Review",
-            "Reviewed - Ready to Submit",
-            "Submitted"
-          ],
-          "description": "The current status of the visa application form."
-        },
-        "completionPercentage": {
-          "type": "number",
-          "description": "The percentage completion of the form, if applicable."
-        },
-        "referenceNumber": {
-          "type": "string",
-          "description": "The reference number provided by the visa authority after submission."
-        },
-        "formUrl": {
-          "type": "string",
-          "format": "uri",
-          "description": "A URL to the stored, completed application form."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "decision": {
-          "type": "string",
-          "enum": [
-            "Approved",
-            "Rejected",
-            "Pending - Additional Documents Requested",
-            "Interview Required",
-            "Visa Issued",
-            "Visa Collected"
-          ],
-          "description": "The final decision on the visa application."
-        },
-        "decisionDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The date the final decision was made."
-        },
-        "visaNumber": {
-          "type": "string",
-          "description": "The visa number, if approved."
-        },
-        "visaIssueDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The date the visa was issued."
-        },
-        "visaExpiryDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The expiry date of the visa."
-        },
-        "visaType": {
-          "type": "string",
-          "description": "The type of visa issued."
-        },
-        "visaDuration": {
-          "type": "string",
-          "description": "The duration of the visa's validity."
-        },
-        "visaRestrictions": {
-          "type": "string",
-          "description": "Any restrictions associated with the visa."
-        },
-        "visaCollectionDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The date the visa was collected."
-        },
-        "rejectionReason": {
-          "type": "string",
-          "description": "The reason for visa rejection, if applicable."
-        },
-        "appealOption": {
-          "type": "boolean",
-          "description": "Indicates if an appeal is possible for a rejected application."
-        },
-        "appealDeadline": {
-          "type": "string",
-          "format": "date",
-          "description": "The deadline to appeal a rejection."
-        },
-        "alternativeOptions": {
-          "type": "string",
-          "description": "Suggested alternative options after a rejection."
-        }
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentPhone": { "type": "string" },
+        "applicationId": { "type": ["string", "null"] },
+        "universityName": { "type": ["string", "null"] },
+        "courseName": { "type": ["string", "null"] },
+        "country": { "type": "string" },
+        "bankAccountOpened": { "type": "boolean", "default": false },
+        "bankAccountOpenedDate": { "type": ["string", "null"], "format": "date-time" },
+        "bankConfirmationReceived": { "type": "boolean", "default": false },
+        "bankConfirmationDate": { "type": ["string", "null"], "format": "date-time" },
+        "insuranceApplied": { "type": "boolean", "default": false },
+        "insuranceAppliedDate": { "type": ["string", "null"], "format": "date-time" },
+        "insuranceConfirmed": { "type": "boolean", "default": false },
+        "insuranceConfirmedDate": { "type": ["string", "null"], "format": "date-time" },
+        "insurancePolicyNumber": { "type": ["string", "null"] },
+        "visaFormStatus": { "type": "string", "enum": ["not_started", "in_progress", "completed", "submitted"], "default": "not_started" },
+        "visaApplicationReference": { "type": ["string", "null"] },
+        "embassyLocation": { "type": ["string", "null"] },
+        "appointmentDate": { "type": ["string", "null"], "format": "date-time" },
+        "appointmentConfirmationNumber": { "type": ["string", "null"] },
+        "appointmentStatus": { "type": ["string", "null"], "enum": ["scheduled", "completed", "rescheduled", "cancelled"] },
+        "visaStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "additional_docs_requested", "interview_required"], "default": "pending" },
+        "visaNumber": { "type": ["string", "null"] },
+        "visaIssueDate": { "type": ["string", "null"], "format": "date-time" },
+        "visaExpiryDate": { "type": ["string", "null"], "format": "date-time" },
+        "visaType": { "type": ["string", "null"] },
+        "visaDurationMonths": { "type": ["number", "null"] },
+        "rejectionReason": { "type": ["string", "null"] },
+        "appealOption": { "type": ["boolean", "null"] },
+        "appealDeadline": { "type": ["string", "null"], "format": "date-time" },
+        "visaCollected": { "type": "boolean", "default": false },
+        "visaCollectedDate": { "type": ["string", "null"], "format": "date-time" },
+        "flightBooked": { "type": "boolean", "default": false },
+        "travelDate": { "type": ["string", "null"], "format": "date-time" },
+        "preDepartureOrientation": { "type": "boolean", "default": false },
+        "accommodationConfirmed": { "type": "boolean", "default": false },
+        "airportPickupArranged": { "type": "boolean", "default": false },
+        "studentDeparted": { "type": "boolean", "default": false },
+        "departureDate": { "type": ["string", "null"], "format": "date-time" },
+        "notes": { "type": ["string", "null"] },
+        "embassyCommunications": { "type": "array", "items": { "type": "object" } },
+        "physicalDocumentsReceived": { "type": "boolean", "default": false },
+        "physicalDocumentsLocation": { "type": ["string", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": ["string", "null"] }
       },
-      "required": [
-        "id",
-        "studentId",
-        "country",
-        "status"
-      ]
-    },
-    "EmbassyAppointment": {
-      "title": "Embassy Appointment",
-      "type": "object",
-      "description": "Represents an embassy appointment for a visa application.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the appointment."
-        },
-        "visaApplicationId": {
-          "type": "string",
-          "description": "The ID of the visa application this appointment is for."
-        },
-        "embassyLocation": {
-          "type": "string"
-        },
-        "appointmentDateTime": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "confirmationNumber": {
-          "type": "string"
-        },
-        "requiredDocuments": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "List of documents required for the appointment."
-        },
-        "specialInstructions": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Scheduled",
-            "Completed",
-            "Rescheduled",
-            "Cancelled"
-          ],
-          "description": "The current status of the appointment."
-        },
-        "rescheduleReason": {
-          "type": "string",
-          "description": "Reason for rescheduling the appointment, if applicable."
-        }
-      },
-      "required": [
-        "id",
-        "visaApplicationId",
-        "embassyLocation",
-        "appointmentDateTime",
-        "status"
-      ]
-    },
-    "EmbassyCommunication": {
-      "title": "Embassy Communication",
-      "type": "object",
-      "description": "Represents an interaction with an embassy regarding a visa application.",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "visaApplicationId": {
-          "type": "string"
-        },
-        "communicationDate": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "communicationType": {
-          "type": "string",
-          "enum": [
-            "Email",
-            "Phone",
-            "Visit"
-          ]
-        },
-        "embassyContactPerson": {
-          "type": "string"
-        },
-        "query": {
-          "type": "string",
-          "description": "The query or issue raised."
-        },
-        "response": {
-          "type": "string",
-          "description": "The response received from the embassy."
-        },
-        "actionRequired": {
-          "type": "string"
-        },
-        "dueDate": {
-          "type": "string",
-          "format": "date"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Open",
-            "Closed"
-          ]
-        }
-      },
-      "required": [
-        "id",
-        "visaApplicationId",
-        "communicationDate",
-        "communicationType",
-        "query",
-        "status"
-      ]
-    },
-    "DepartureDetails": {
-      "title": "Departure Details",
-      "type": "object",
-      "description": "Tracks post-visa services and departure logistics for a student.",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "studentId": {
-          "type": "string"
-        },
-        "flightBookingStatus": {
-          "type": "string",
-          "enum": [
-            "Not Booked",
-            "Booked",
-            "Confirmed"
-          ]
-        },
-        "travelDate": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "preDepartureOrientationAttended": {
-          "type": "boolean"
-        },
-        "accommodationConfirmed": {
-          "type": "boolean"
-        },
-        "airportPickupArranged": {
-          "type": "boolean"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Pending Departure",
-            "Student Departed"
-          ]
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "flightBookingStatus",
-        "status"
-      ]
+      "required": ["studentId", "studentName", "studentEmail", "studentPhone", "country", "bankAccountOpened", "bankConfirmationReceived", "insuranceApplied", "insuranceConfirmed", "visaFormStatus", "visaStatus", "visaCollected", "flightBooked", "preDepartureOrientation", "accommodationConfirmed", "airportPickupArranged", "studentDeparted", "physicalDocumentsReceived", "createdAt", "updatedAt"]
     },
     "Task": {
       "title": "Task",
       "type": "object",
-      "description": "Represents a task for a user to complete.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the task."
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the task."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed description of the task."
-        },
-        "assignedTo": {
-          "type": "string",
-          "description": "The ID of the user this task is assigned to."
-        },
-        "relatedTo": {
-          "type": "object",
-          "description": "Reference to the entity this task is related to.",
-          "properties": {
-            "type": {
-              "type": "string",
-              "enum": [
-                "Student",
-                "Application",
-                "Visa"
-              ]
-            },
-            "id": {
-              "type": "string"
-            }
-          }
-        },
-        "priority": {
-          "type": "string",
-          "enum": [
-            "Low",
-            "Medium",
-            "High",
-            "Critical"
-          ]
-        },
-        "dueDate": {
-          "type": "string",
-          "format": "date"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Open",
-            "In Progress",
-            "Completed",
-            "Cancelled"
-          ]
-        },
-        "tags": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "notes": {
-          "type": "array",
-          "description": "A list of internal notes about the task.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "content": {
-                "type": "string",
-                "description": "The rich text content of the note."
-              },
-              "createdBy": {
-                "type": "string",
-                "description": "The ID of the user who created the note."
-              },
-              "createdAt": {
-                "type": "string",
-                "format": "date-time",
-                "description": "The timestamp when the note was created."
-              },
-              "tags": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Tags for categorizing the note."
-              },
-              "visibility": {
-                "type": "string",
-                "enum": [
-                  "Private",
-                  "Team",
-                  "All"
-                ],
-                "description": "Controls who can see the note."
-              }
-            },
-            "required": [
-              "content",
-              "createdBy",
-              "createdAt"
-            ]
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "title": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "assignedTo": { "type": "string" },
+        "assignedToName": { "type": "string" },
+        "assignedToEmail": { "type": "string" },
+        "assignedBy": { "type": ["string", "null"] },
+        "assignedByName": { "type": ["string", "null"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"], "default": "medium" },
+        "status": { "type": "string", "enum": ["open", "in_progress", "completed", "cancelled"], "default": "open" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": ["string", "null"], "format": "date-time" },
+        "studentId": { "type": ["string", "null"] },
+        "studentName": { "type": ["string", "null"] },
+        "applicationId": { "type": ["string", "null"] },
+        "visaApplicationId": { "type": ["string", "null"] },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "isAutoGenerated": { "type": "boolean", "default": false },
+        "escalated": { "type": "boolean", "default": false },
+        "escalatedAt": { "type": ["string", "null"], "format": "date-time" },
+        "escalatedTo": { "type": ["string", "null"] },
+        "escalatedToName": { "type": ["string", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "title",
-        "assignedTo",
-        "priority",
-        "dueDate",
-        "status"
-      ]
+      "required": ["title", "assignedTo", "assignedToName", "assignedToEmail", "priority", "status", "dueDate", "isAutoGenerated", "escalated", "createdAt", "updatedAt"]
     },
-    "FollowUp": {
-      "title": "Follow-Up",
+    "Communication": {
+      "title": "Communication",
       "type": "object",
-      "description": "Represents a follow-up reminder.",
       "properties": {
-        "id": {
-          "type": "string"
-        },
-        "relatedTo": {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "enum": [
-                "Student",
-                "Application",
-                "Visa"
-              ]
-            },
-            "id": {
-              "type": "string"
-            }
-          }
-        },
-        "followUpDate": {
-          "type": "string",
-          "format": "date"
-        },
-        "notes": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Pending",
-            "Completed",
-            "Snoozed",
-            "Dismissed"
-          ],
-          "description": "The lifecycle status of the reminder."
-        },
-        "interval": {
-          "type": "string",
-          "description": "e.g., '14 days', '1 month'"
-        },
-        "isSnoozed": {
-          "type": "boolean",
-          "description": "Indicates if the reminder is currently snoozed."
-        },
-        "snoozeUntil": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The timestamp until which the reminder is snoozed."
-        }
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "communicationType": { "type": "string", "enum": ["email", "sms", "phone_call", "note", "portal_message"] },
+        "direction": { "type": ["string", "null"], "enum": ["incoming", "outgoing"] },
+        "subject": { "type": ["string", "null"] },
+        "content": { "type": ["string", "null"] },
+        "fromEmail": { "type": ["string", "null"] },
+        "toEmail": { "type": ["string", "null"] },
+        "sentBy": { "type": ["string", "null"] },
+        "sentByName": { "type": ["string", "null"] },
+        "templateUsed": { "type": ["string", "null"] },
+        "deliveryStatus": { "type": ["string", "null"], "enum": ["sent", "delivered", "bounced", "opened"] },
+        "openedAt": { "type": ["string", "null"], "format": "date-time" },
+        "messageCategory": { "type": ["string", "null"], "enum": ["general", "documents", "application", "payment", "urgent"] },
+        "messageStatus": { "type": ["string", "null"], "enum": ["new", "assigned", "in_progress", "resolved", "closed"] },
+        "assignedTo": { "type": ["string", "null"] },
+        "assignedToName": { "type": ["string", "null"] },
+        "attachments": { "type": "array", "items": { "type": "object" } },
+        "metadata": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "relatedTo",
-        "followUpDate",
-        "status"
-      ]
-    },
-    "Payment": {
-      "title": "Payment",
-      "type": "object",
-      "description": "Represents a payment transaction or a scheduled payment.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the payment record."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "The ID of the student making the payment."
-        },
-        "amount": {
-          "type": "number",
-          "description": "The amount of the payment."
-        },
-        "dueDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The date the payment is due."
-        },
-        "paymentDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The actual date the payment was made."
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Pending",
-            "Paid",
-            "Overdue",
-            "Cancelled"
-          ],
-          "description": "The current status of the payment."
-        },
-        "paymentMethod": {
-          "type": "string",
-          "enum": [
-            "Cash",
-            "Bank Transfer",
-            "Card",
-            "Online"
-          ],
-          "description": "The method used for payment."
-        },
-        "description": {
-          "type": "string",
-          "description": "A description of what the payment is for."
-        },
-        "referenceNumber": {
-          "type": "string",
-          "description": "A transaction or reference number from the payment provider."
-        },
-        "receiptNumber": {
-          "type": "string",
-          "description": "The internally generated receipt number."
-        },
-        "receivedBy": {
-          "type": "string",
-          "description": "The ID of the staff member who recorded the payment."
-        },
-        "notes": {
-          "type": "string",
-          "description": "Internal notes related to the payment."
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "amount",
-        "status"
-      ]
-    },
-    "LoginAttempt": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LoginAttempt",
-      "type": "object",
-      "description": "Represents a login attempt made by a user.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the LoginAttempt entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User. (Relationship: User 1:N LoginAttempt)"
-        },
-        "attemptTime": {
-          "type": "string",
-          "description": "Timestamp indicating when the login attempt was made.",
-          "format": "date-time"
-        },
-        "successful": {
-          "type": "boolean",
-          "description": "Indicates whether the login attempt was successful."
-        },
-        "ipAddress": {
-          "type": "string",
-          "description": "The IP address from which the login attempt was made."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "attemptTime",
-        "successful",
-        "ipAddress"
-      ]
-    },
-    "Role": {
-      "title": "Role",
-      "type": "object",
-      "description": "Defines a user role for authorization.",
-      "properties": {
-        "role": {
-          "type": "string",
-          "description": "The role of the user.",
-          "enum": [
-            "Super Admin",
-            "Admin"
-          ]
-        }
-      },
-      "required": [
-        "role"
-      ]
-    },
-    "EmailTemplate": {
-      "title": "Email Template",
-      "type": "object",
-      "description": "Defines a customizable email template.",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string",
-          "description": "The user-friendly name of the template."
-        },
-        "subject": {
-          "type": "string",
-          "description": "The subject line of the email."
-        },
-        "body": {
-          "type": "string",
-          "description": "The HTML or text body of the email, with placeholder variables."
-        },
-        "availableVariables": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "A list of placeholder variables available for this template (e.g., '{student_name}')."
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "subject",
-        "body"
-      ]
-    },
-    "Message": {
-      "title": "Message",
-      "type": "object",
-      "description": "Represents a message thread between a student and a consultant.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the message thread."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "The ID of the student who initiated or is part of the thread."
-        },
-        "consultantId": {
-          "type": "string",
-          "description": "The ID of the consultant assigned to the thread."
-        },
-        "subject": {
-          "type": "string",
-          "description": "The subject of the message thread."
-        },
-        "category": {
-          "type": "string",
-          "enum": [
-            "General Query",
-            "Document Related",
-            "Application Status",
-            "Payment Query",
-            "Urgent"
-          ],
-          "description": "The category of the message."
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "New",
-            "Assigned",
-            "In Progress",
-            "Waiting for Student Response",
-            "Resolved",
-            "Closed"
-          ],
-          "description": "The current status of the message thread."
-        },
-        "thread": {
-          "type": "array",
-          "description": "An array containing all messages in the thread.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "senderId": {
-                "type": "string",
-                "description": "The ID of the user who sent the message (student or consultant)."
-              },
-              "content": {
-                "type": "string",
-                "description": "The content of the message."
-              },
-              "attachments": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "uri"
-                },
-                "description": "An array of URLs to file attachments."
-              },
-              "createdAt": {
-                "type": "string",
-                "format": "date-time",
-                "description": "Timestamp when the message was sent."
-              }
-            },
-            "required": [
-              "senderId",
-              "content",
-              "createdAt"
-            ]
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp when the thread was created."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp when the thread was last updated."
-        }
-      },
-      "required": [
-        "id",
-        "studentId",
-        "consultantId",
-        "subject",
-        "category",
-        "status",
-        "thread",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["studentId", "studentName", "studentEmail", "communicationType", "createdAt", "updatedAt"]
     },
     "ServicePackage": {
       "title": "Service Package",
       "type": "object",
-      "description": "Defines a service package offered to students.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Service Package."
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the service package (e.g., 'Study in Germany - Premium')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed description of the package."
-        },
-        "servicesIncluded": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "A list of services included in the package."
-        },
-        "basePrice": {
-          "type": "number",
-          "description": "The standard price for the package."
-        },
-        "applicableCountries": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "List of countries this package is applicable for."
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Active",
-            "Inactive"
-          ],
-          "description": "The current status of the package."
-        }
+        "name": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "servicesIncluded": { "type": "object" },
+        "basePrice": { "type": "number" },
+        "currency": { "type": "string", "default": "USD" },
+        "applicableCountries": { "type": "array", "items": { "type": "string" } },
+        "isActive": { "type": "boolean", "default": true },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "name",
-        "basePrice",
-        "status"
-      ]
+      "required": ["name", "basePrice", "currency", "isActive", "createdAt", "updatedAt"]
     },
     "StudentPackage": {
       "title": "Student Package",
       "type": "object",
-      "description": "Represents a service package assigned to a student with custom pricing.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for this specific student-package assignment."
-        },
-        "packageId": {
-          "type": "string",
-          "description": "Reference to the master ServicePackage."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "Reference to the Student."
-        },
-        "customPrice": {
-          "type": "number",
-          "description": "A custom price for this student, if different from the base price."
-        },
-        "discount": {
-          "type": "number",
-          "description": "Any discount applied to the package price."
-        },
-        "tax": {
-          "type": "number",
-          "description": "Applicable taxes."
-        },
-        "finalAmount": {
-          "type": "number",
-          "description": "The final calculated amount to be paid by the student."
-        },
-        "paymentTerms": {
-          "type": "string",
-          "description": "Description of the payment terms (e.g., '50% upfront, 50% upon visa')."
-        }
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "packageId": { "type": "string" },
+        "packageName": { "type": "string" },
+        "customPrice": { "type": ["number", "null"] },
+        "discountAmount": { "type": "number", "default": 0 },
+        "taxAmount": { "type": "number", "default": 0 },
+        "finalAmount": { "type": "number" },
+        "paymentTerms": { "type": ["string", "null"] },
+        "assignedAt": { "type": "string", "format": "date-time" },
+        "assignedBy": { "type": ["string", "null"] },
+        "assignedByName": { "type": ["string", "null"] }
       },
-      "required": [
-        "id",
-        "packageId",
-        "studentId",
-        "finalAmount"
-      ]
+      "required": ["studentId", "studentName", "studentEmail", "packageId", "packageName", "finalAmount", "assignedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentPackageId": { "type": ["string", "null"] },
+        "amount": { "type": "number" },
+        "paymentDate": { "type": "string", "format": "date-time" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "bank_transfer", "card", "online"] },
+        "referenceNumber": { "type": ["string", "null"] },
+        "receiptNumber": { "type": "string" },
+        "notes": { "type": ["string", "null"] },
+        "receivedBy": { "type": ["string", "null"] },
+        "receivedByName": { "type": ["string", "null"] },
+        "isRefund": { "type": "boolean", "default": false },
+        "refundReason": { "type": ["string", "null"] },
+        "refundOfPaymentId": { "type": ["string", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": ["string", "null"] }
+      },
+      "required": ["studentId", "studentName", "studentEmail", "amount", "paymentDate", "paymentMethod", "receiptNumber", "isRefund", "createdAt"]
     },
     "Invoice": {
       "title": "Invoice",
       "type": "object",
-      "description": "Represents an invoice for services rendered to a student.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Invoice."
-        },
-        "invoiceNumber": {
-          "type": "string",
-          "description": "The auto-generated, sequential invoice number."
-        },
-        "studentId": {
-          "type": "string",
-          "description": "The ID of the student being invoiced."
-        },
-        "invoiceDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The date the invoice was issued."
-        },
-        "dueDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The date the payment is due."
-        },
-        "lineItems": {
-          "type": "array",
-          "description": "A list of services or products being invoiced.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "description": {
-                "type": "string"
-              },
-              "quantity": {
-                "type": "number"
-              },
-              "unitPrice": {
-                "type": "number"
-              },
-              "total": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "description",
-              "quantity",
-              "unitPrice",
-              "total"
-            ]
-          }
-        },
-        "subtotal": {
-          "type": "number",
-          "description": "The total amount before taxes."
-        },
-        "taxDetails": {
-          "type": "object",
-          "properties": {
-            "taxRate": {
-              "type": "number",
-              "description": "The tax rate applied (e.g., 15 for 15%)."
-            },
-            "taxAmount": {
-              "type": "number",
-              "description": "The total tax amount."
-            }
-          }
-        },
-        "totalAmount": {
-          "type": "number",
-          "description": "The final amount due (subtotal + tax)."
-        },
-        "amountPaid": {
-          "type": "number",
-          "description": "The amount that has been paid so far."
-        },
-        "balanceDue": {
-          "type": "number",
-          "description": "The remaining balance."
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "Draft",
-            "Sent",
-            "Paid",
-            "Partially Paid",
-            "Overdue",
-            "Void"
-          ],
-          "description": "The current status of the invoice."
-        },
-        "paymentInstructions": {
-          "type": "string",
-          "description": "Instructions for how the student can make a payment."
-        },
-        "termsAndConditions": {
-          "type": "string",
-          "description": "The terms and conditions of the invoice."
-        },
-        "notes": {
-          "type": "string",
-          "description": "Internal notes for the invoice."
-        }
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentPhone": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "invoiceDate": { "type": "string", "format": "date-time" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "subtotal": { "type": "number" },
+        "taxAmount": { "type": "number", "default": 0 },
+        "discountAmount": { "type": "number", "default": 0 },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid", "partial", "overdue", "cancelled"], "default": "pending" },
+        "items": { "type": "array", "items": { "type": "object" } },
+        "paymentTerms": { "type": ["string", "null"] },
+        "notes": { "type": ["string", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": ["string", "null"] }
       },
-      "required": [
-        "id",
-        "invoiceNumber",
-        "studentId",
-        "invoiceDate",
-        "dueDate",
-        "lineItems",
-        "subtotal",
-        "totalAmount",
-        "status"
-      ]
+      "required": ["studentId", "studentName", "studentEmail", "studentPhone", "invoiceNumber", "invoiceDate", "dueDate", "subtotal", "totalAmount", "status", "items", "createdAt"]
     },
-    "Refund": {
-      "title": "Refund",
+    "AuditLog": {
+      "title": "Audit Log",
       "type": "object",
-      "description": "Represents a refund transaction.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Refund."
-        },
-        "invoiceId": {
-          "type": "string",
-          "description": "The ID of the invoice this refund is associated with."
-        },
-        "refundDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The date the refund was processed."
-        },
-        "amount": {
-          "type": "number",
-          "description": "The amount refunded."
-        },
-        "reason": {
-          "type": "string",
-          "description": "The reason for the refund."
-        },
-        "method": {
-          "type": "string",
-          "enum": [
-            "Cash",
-            "Bank Transfer",
-            "Card",
-            "Online"
-          ],
-          "description": "The method used for the refund."
-        },
-        "referenceNumber": {
-          "type": "string",
-          "description": "A transaction or reference number for the refund."
-        },
-        "approvedBy": {
-          "type": "string",
-          "description": "The ID of the staff member who approved the refund."
-        }
+        "userId": { "type": ["string", "null"] },
+        "userEmail": { "type": ["string", "null"] },
+        "userName": { "type": ["string", "null"] },
+        "action": { "type": "string" },
+        "entityType": { "type": ["string", "null"] },
+        "entityId": { "type": ["string", "null"] },
+        "oldValues": { "type": ["object", "null"] },
+        "newValues": { "type": ["object", "null"] },
+        "ipAddress": { "type": ["string", "null"] },
+        "userAgent": { "type": ["string", "null"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "invoiceId",
-        "refundDate",
-        "amount",
-        "reason",
-        "method",
-        "approvedBy"
-      ]
+      "required": ["action", "createdAt"]
+    },
+    "SystemSetting": {
+      "title": "System Setting",
+      "type": "object",
+      "properties": {
+        "settingKey": { "type": "string" },
+        "settingValue": {},
+        "settingType": { "type": "string", "enum": ["string", "number", "boolean", "json"] },
+        "description": { "type": ["string", "null"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": ["string", "null"] },
+        "updatedByName": { "type": ["string", "null"] }
+      },
+      "required": ["settingKey", "settingValue", "settingType", "updatedAt"]
     }
   },
   "auth": {
@@ -1948,456 +642,115 @@
       {
         "path": "/users/{userId}",
         "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profile information. Only the user with the matching {userId} can read/write their own document. Admins can also read/write.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user.  Corresponds to the Firebase Authentication UID."
-            }
-          ]
+          "schema": { "$ref": "#/entities/User" },
+          "description": "Stores user profiles and login information."
         }
       },
       {
         "path": "/students/{studentId}",
         "definition": {
-          "entityName": "Student",
-          "schema": {
-            "$ref": "#/backend/entities/Student"
-          },
-          "description": "Stores student profile information.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique identifier of the student."
-            }
-          ]
+          "schema": { "$ref": "#/entities/Student" },
+          "description": "Top-level collection for all student data."
         }
       },
       {
-        "path": "/students/{studentId}/documents/{documentId}",
+        "path": "/documentTypes/{typeId}",
         "definition": {
-          "entityName": "Document",
-          "schema": {
-            "$ref": "#/backend/entities/Document"
-          },
-          "description": "Stores documents related to a specific student. Access is restricted to the student owner, their assigned consultant, and admins.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique identifier of the student."
-            },
-            {
-              "name": "documentId",
-              "description": "The unique identifier of the document."
-            }
-          ]
+          "schema": { "$ref": "#/entities/DocumentType" },
+          "description": "Master list of all possible document types."
         }
       },
       {
-        "path": "/students/{studentId}/bankAccounts/{accountId}",
+        "path": "/documents/{documentId}",
         "definition": {
-          "entityName": "BankAccount",
-          "schema": {
-            "$ref": "#/backend/entities/BankAccount"
-          },
-          "description": "Stores bank account information for a student's visa application.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique ID of the parent student."
-            },
-            {
-              "name": "accountId",
-              "description": "The unique ID for the bank account."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/students/{studentId}/healthInsurances/{insuranceId}",
-        "definition": {
-          "entityName": "HealthInsurance",
-          "schema": {
-            "$ref": "#/backend/entities/HealthInsurance"
-          },
-          "description": "Stores health insurance information for a student's visa application.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique ID of the parent student."
-            },
-            {
-              "name": "insuranceId",
-              "description": "The unique ID for the health insurance policy."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/students/{studentId}/visaApplications/{visaApplicationId}",
-        "definition": {
-          "entityName": "VisaApplication",
-          "schema": {
-            "$ref": "#/backend/entities/VisaApplication"
-          },
-          "description": "Stores visa application forms and statuses for a student.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique ID of the parent student."
-            },
-            {
-              "name": "visaApplicationId",
-              "description": "The unique ID for the visa application."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/students/{studentId}/visaApplications/{visaApplicationId}/appointments/{appointmentId}",
-        "definition": {
-          "entityName": "EmbassyAppointment",
-          "schema": {
-            "$ref": "#/backend/entities/EmbassyAppointment"
-          },
-          "description": "Stores embassy appointment details for a specific visa application.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique ID of the parent student."
-            },
-            {
-              "name": "visaApplicationId",
-              "description": "The unique ID of the parent visa application."
-            },
-            {
-              "name": "appointmentId",
-              "description": "The unique ID for the appointment."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/students/{studentId}/visaApplications/{visaApplicationId}/embassyCommunications/{communicationId}",
-        "definition": {
-          "entityName": "EmbassyCommunication",
-          "schema": {
-            "$ref": "#/backend/entities/EmbassyCommunication"
-          },
-          "description": "Stores all embassy interactions for a specific visa application.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique ID of the parent student."
-            },
-            {
-              "name": "visaApplicationId",
-              "description": "The unique ID of the parent visa application."
-            },
-            {
-              "name": "communicationId",
-              "description": "The unique ID for the communication log."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/students/{studentId}/departureDetails/{departureId}",
-        "definition": {
-          "entityName": "DepartureDetails",
-          "schema": {
-            "$ref": "#/backend/entities/DepartureDetails"
-          },
-          "description": "Stores post-visa service and departure details for a student.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique ID of the parent student."
-            },
-            {
-              "name": "departureId",
-              "description": "The unique ID for the departure details entry."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/applications/{applicationId}",
-        "definition": {
-          "entityName": "Application",
-          "schema": {
-            "$ref": "#/backend/entities/Application"
-          },
-          "description": "Stores application details for students.",
-          "params": [
-            {
-              "name": "applicationId",
-              "description": "The unique identifier of the application."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/applications/{applicationId}/communications/{communicationId}",
-        "definition": {
-          "entityName": "Communication",
-          "schema": {
-            "$ref": "#/backend/entities/Communication"
-          },
-          "description": "Stores all correspondence related to a specific application.",
-          "params": [
-            {
-              "name": "applicationId",
-              "description": "The unique ID of the parent application."
-            },
-            {
-              "name": "communicationId",
-              "description": "The unique ID for the communication log."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/documentTypes/{documentTypeId}",
-        "definition": {
-          "entityName": "DocumentType",
-          "schema": {
-            "$ref": "#/backend/entities/DocumentType"
-          },
-          "description": "Stores the definitions for different types of documents that can be uploaded.",
-          "params": [
-            {
-              "name": "documentTypeId",
-              "description": "The unique identifier for the document type."
-            }
-          ]
+          "schema": { "$ref": "#/entities/Document" },
+          "description": "Collection for all uploaded documents across all students."
         }
       },
       {
         "path": "/universities/{universityId}",
         "definition": {
-          "entityName": "University",
-          "schema": {
-            "$ref": "#/backend/entities/University"
-          },
-          "description": "Stores master data for universities.",
-          "params": [
-            {
-              "name": "universityId",
-              "description": "The unique identifier for the university."
-            }
-          ]
+          "schema": { "$ref": "#/entities/University" },
+          "description": "Master list of all universities."
         }
       },
       {
-        "path": "/universities/{universityId}/courses/{courseId}",
+        "path": "/universityCourses/{courseId}",
         "definition": {
-          "entityName": "Course",
-          "schema": {
-            "$ref": "#/backend/entities/Course"
-          },
-          "description": "Stores course details for a specific university.",
-          "params": [
-            {
-              "name": "universityId",
-              "description": "The unique identifier of the university."
-            },
-            {
-              "name": "courseId",
-              "description": "The unique identifier for the course."
-            }
-          ]
+          "schema": { "$ref": "#/entities/UniversityCourse" },
+          "description": "Collection for all courses across all universities."
+        }
+      },
+      {
+        "path": "/applications/{applicationId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/Application" },
+          "description": "Collection for all university applications."
+        }
+      },
+      {
+        "path": "/visaApplications/{visaAppId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/VisaApplication" },
+          "description": "Collection for all visa applications."
         }
       },
       {
         "path": "/tasks/{taskId}",
         "definition": {
-          "entityName": "Task",
-          "schema": {
-            "$ref": "#/backend/entities/Task"
-          },
-          "description": "Stores tasks for users.",
-          "params": [
-            {
-              "name": "taskId",
-              "description": "The unique identifier of the task."
-            }
-          ]
+          "schema": { "$ref": "#/entities/Task" },
+          "description": "Collection for all tasks."
         }
       },
       {
-        "path": "/followUps/{followUpId}",
+        "path": "/communications/{commId}",
         "definition": {
-          "entityName": "FollowUp",
-          "schema": {
-            "$ref": "#/backend/entities/FollowUp"
-          },
-          "description": "Stores follow-up reminders.",
-          "params": [
-            {
-              "name": "followUpId",
-              "description": "The unique identifier for the follow-up."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/payments/{paymentId}",
-        "definition": {
-          "entityName": "Payment",
-          "schema": {
-            "$ref": "#/backend/entities/Payment"
-          },
-          "description": "Stores payment information and due dates.",
-          "params": [
-            {
-              "name": "paymentId",
-              "description": "The unique identifier for the payment."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/login_attempts/{loginAttemptId}",
-        "definition": {
-          "entityName": "LoginAttempt",
-          "schema": {
-            "$ref": "#/backend/entities/LoginAttempt"
-          },
-          "description": "Stores login attempts for auditing and security.  The userId field is used to associate the attempt with a user.",
-          "params": [
-            {
-              "name": "loginAttemptId",
-              "description": "The unique identifier of the login attempt."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles/{userId}",
-        "definition": {
-          "entityName": "Role",
-          "schema": {
-            "$ref": "#/backend/entities/Role"
-          },
-          "description": "Stores user roles for authorization. This collection separates roles from user data for more granular security rules.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/emailTemplates/{templateId}",
-        "definition": {
-          "entityName": "EmailTemplate",
-          "schema": {
-            "$ref": "#/backend/entities/EmailTemplate"
-          },
-          "description": "Stores customizable email templates.",
-          "params": [
-            {
-              "name": "templateId",
-              "description": "The unique identifier for the email template."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/messages/{messageId}",
-        "definition": {
-          "entityName": "Message",
-          "schema": {
-            "$ref": "#/backend/entities/Message"
-          },
-          "description": "Stores message threads between students and consultants.",
-          "params": [
-            {
-              "name": "messageId",
-              "description": "The unique identifier for the message thread."
-            }
-          ]
+          "schema": { "$ref": "#/entities/Communication" },
+          "description": "Collection for all communication logs."
         }
       },
       {
         "path": "/servicePackages/{packageId}",
         "definition": {
-          "entityName": "ServicePackage",
-          "schema": {
-            "$ref": "#/backend/entities/ServicePackage"
-          },
-          "description": "Stores master data for service packages.",
-          "params": [
-            {
-              "name": "packageId",
-              "description": "The unique identifier for the service package."
-            }
-          ]
+          "schema": { "$ref": "#/entities/ServicePackage" },
+          "description": "Master list of service packages."
         }
       },
       {
-        "path": "/students/{studentId}/assignedPackages/{packageId}",
+        "path": "/studentPackages/{studentPackageId}",
         "definition": {
-          "entityName": "StudentPackage",
-          "schema": {
-            "$ref": "#/backend/entities/StudentPackage"
-          },
-          "description": "Stores service packages assigned to a specific student.",
-          "params": [
-            {
-              "name": "studentId",
-              "description": "The unique ID of the parent student."
-            },
-            {
-              "name": "packageId",
-              "description": "The unique ID for the assigned package."
-            }
-          ]
+          "schema": { "$ref": "#/entities/StudentPackage" },
+          "description": "Links students to the service packages they have purchased."
+        }
+      },
+      {
+        "path": "/payments/{paymentId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/Payment" },
+          "description": "Collection for all payment records."
         }
       },
       {
         "path": "/invoices/{invoiceId}",
         "definition": {
-          "entityName": "Invoice",
-          "schema": {
-            "$ref": "#/backend/entities/Invoice"
-          },
-          "description": "Stores invoice information for students.",
-          "params": [
-            {
-              "name": "invoiceId",
-              "description": "The unique identifier for the invoice."
-            }
-          ]
+          "schema": { "$ref": "#/entities/Invoice" },
+          "description": "Collection for all invoices."
         }
       },
       {
-        "path": "/invoices/{invoiceId}/refunds/{refundId}",
+        "path": "/auditLogs/{logId}",
         "definition": {
-          "entityName": "Refund",
-          "schema": {
-            "$ref": "#/backend/entities/Refund"
-          },
-          "description": "Stores refund transactions for a specific invoice.",
-          "params": [
-            {
-              "name": "invoiceId",
-              "description": "The unique ID of the parent invoice."
-            },
-            {
-              "name": "refundId",
-              "description": "The unique ID for the refund."
-            }
-          ]
+          "schema": { "$ref": "#/entities/AuditLog" },
+          "description": "Collection for all audit trail events."
+        }
+      },
+      {
+        "path": "/systemSettings/{settingKey}",
+        "definition": {
+          "schema": { "$ref": "#/entities/SystemSetting" },
+          "description": "Collection for system-wide settings."
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for role-based access control without needing to read user documents for every permission check. New collections for /documentTypes and /universities have been added to allow admins to dynamically manage document checklists and university master data."
+    ]
   }
 }
