@@ -1,3 +1,4 @@
+
 'use client';
 
 import { AppLayout } from "@/components/layout/app-layout";
@@ -31,7 +32,6 @@ import { ApplicationReadiness } from "@/components/students/application-readines
 import { PreVisaChecklist } from "@/components/students/pre-visa-checklist";
 import { VisaDocumentChecklist } from "@/components/students/visa-document-checklist";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 
 const statusStyles: { [key in ApplicationStatus]: string } = {
     "Draft": "bg-gray-100 text-gray-800",
@@ -262,7 +262,7 @@ function StudentProfilePage() {
     <AppLayout>
       <PageHeader
         title={student.fullName}
-        description={`Student ID: ${student.id}`}
+        description={`Student ID: ${student.id} | Client Portal`}
       >
         <Button variant="outline">
           <Edit className="mr-2 h-4 w-4" />
@@ -270,21 +270,21 @@ function StudentProfilePage() {
         </Button>
       </PageHeader>
       <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-12">
             {/* Left Column - Student Info */}
-            <div className="md:col-span-1 space-y-4">
+            <div className="md:col-span-4 lg:col-span-3 space-y-6">
                 <Card>
-                    <CardHeader className="flex flex-row items-center gap-4">
+                    <CardHeader className="flex flex-col items-center text-center gap-4">
                         <Avatar className="h-24 w-24">
                             <AvatarImage src={getStudentAvatar(student.avatarId)} alt={student.fullName} />
                             <AvatarFallback>{student.fullName.split(" ").map((n) => n[0]).join("")}</AvatarFallback>
                         </Avatar>
                         <div>
                             <CardTitle className="text-2xl">{student.fullName}</CardTitle>
-                            <CardDescription>{student.preferredCountry}</CardDescription>
+                            <CardDescription>Destination: {student.preferredCountry}</CardDescription>
                         </div>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-4 text-sm">
                          <div className="flex items-center gap-2">
                             <Mail className="h-4 w-4 text-muted-foreground" />
                             <span>{student.email}</span>
@@ -316,75 +316,49 @@ function StudentProfilePage() {
                        <p className="text-xs text-muted-foreground">Assigned Consultant</p>
                     </CardContent>
                 </Card>
-                <Card>
-              <CardHeader>
-                <div className="flex justify-between items-center">
-                    <CardTitle>Internal Notes</CardTitle>
-                    <Button variant="outline" size="sm"><PlusCircle className="mr-2 h-4 w-4" /> Add Note</Button>
-                </div>
-                <CardDescription>Internal team notes for {student.fullName}.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex gap-2">
-                    <div className="relative w-full">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input placeholder="Search notes..." className="pl-10 h-9" value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
-                    </div>
-                    <Select value={noteTagFilter} onValueChange={setNoteTagFilter}>
-                      <SelectTrigger className="w-[150px] h-9">
-                        <SelectValue placeholder="Filter by tag" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {allNoteTags.map(tag => <SelectItem key={tag} value={tag}>{tag === 'all' ? 'All Tags' : tag}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                    <Select value={noteCreatorFilter} onValueChange={setNoteCreatorFilter}>
-                      <SelectTrigger className="w-[150px] h-9">
-                        <SelectValue placeholder="Filter by creator" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {allNoteCreators.map(creator => <SelectItem key={creator} value={creator}>{creator === 'all' ? 'All Creators' : creator}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
-                    {filteredNotes.length > 0 ? (
-                      filteredNotes.map((note, index) => (
-                        <div key={index} className="space-y-2">
-                            <div className="p-3 rounded-md bg-muted/50 border">
-                            <p className="text-sm">{note.content}</p>
-                            <div className="flex items-center justify-between mt-2">
-                                <div className="flex items-center gap-2">
-                                    {note.tags?.map(tag => <Badge key={tag} variant="secondary">{tag}</Badge>)}
-                                </div>
-                                <p className="text-xs text-muted-foreground">
-                                    <strong>{note.createdBy}</strong> on {new Date(note.createdAt).toLocaleDateString()}
-                                </p>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-sm text-muted-foreground text-center py-4">
-                        {typeof student.notes === 'string' ? student.notes : "No notes found matching your criteria."}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                
             </div>
 
             {/* Right Column - Tabs for details */}
-            <div className="md:col-span-2 space-y-4">
-                 <Tabs defaultValue="documents">
-                    <TabsList>
+            <div className="md:col-span-8 lg:col-span-9 space-y-6">
+                 <Tabs defaultValue="dashboard">
+                    <TabsList className="grid w-full grid-cols-5">
+                        <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
                         <TabsTrigger value="applications">Applications</TabsTrigger>
                         <TabsTrigger value="documents">Documents</TabsTrigger>
                         <TabsTrigger value="visa">Visa</TabsTrigger>
-                        <TabsTrigger value="tasks">Tasks</TabsTrigger>
+                        <TabsTrigger value="notes">Notes</TabsTrigger>
                     </TabsList>
+                    <TabsContent value="dashboard">
+                        <div className="grid gap-6">
+                            <ApplicationReadiness checklist={countryChecklist!} documentStates={documentStates} />
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Next Actions</CardTitle>
+                                    <CardDescription>Tasks and next steps for {student.fullName}.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="space-y-2">
+                                        {studentTasks.length > 0 ? studentTasks.map(task => (
+                                            <div key={task.id} className="flex justify-between items-center p-2 rounded-md border">
+                                                <p>{task.title}</p>
+                                                <span className={`px-2 py-1 text-xs rounded-full ${task.status === 'Completed' ? 'bg-green-100 text-green-800' : task.status === 'In Progress' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}>{task.status}</span>
+                                            </div>
+                                        )) : <p className="text-muted-foreground">No tasks assigned.</p>}
+                                    </div>
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Visa Process Stage</CardTitle>
+                                    <CardDescription>Current status of the visa application process.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <PreVisaChecklist status={visaChecklistStatus} />
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </TabsContent>
                     <TabsContent value="applications">
                         <Card>
                             <CardHeader>
@@ -407,8 +381,6 @@ function StudentProfilePage() {
                                 <CardDescription>Required documents for {student.preferredCountry}.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                            {countryChecklist && <ApplicationReadiness checklist={countryChecklist} documentStates={documentStates} />}
-                            
                             {countryChecklist ? (
                                     countryChecklist.items.map(item => {
                                         const docState = documentStates[item.id];
@@ -423,7 +395,7 @@ function StudentProfilePage() {
                                                     <p className="text-sm text-muted-foreground">{item.description}</p>
                                                     {latestVersion && (
                                                         <div className="text-xs text-muted-foreground mt-1 space-y-1">
-                                                            <p><span className="font-medium text-blue-500">{latestVersion.fileName}</span> (v{latestVersion.version})</p>
+                                                            <p><span className="font-medium text-primary">{latestVersion.fileName}</span> (v{latestVersion.version})</p>
                                                             <p>Uploaded by {latestVersion.uploadedBy} on {latestVersion.uploadDate}</p>
                                                             {latestVersion.status === "Rejected" && latestVersion.rejectionReason && (
                                                                 <p className="text-red-500">Reason: {latestVersion.rejectionReason}</p>
@@ -538,7 +510,7 @@ function StudentProfilePage() {
                             </CardContent>
                         </Card>
                     </TabsContent>
-                    <TabsContent value="visa" className="space-y-4">
+                    <TabsContent value="visa" className="space-y-6">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Pre-Visa Checklist</CardTitle>
@@ -547,26 +519,68 @@ function StudentProfilePage() {
                             <CardContent>
                                 <PreVisaChecklist status={visaChecklistStatus} />
                                 <div className="mt-6 flex justify-end">
-                                    <Button disabled>Start Visa Application</Button>
+                                    <Button disabled={Object.values(visaChecklistStatus).some(v => !v)}>Start Visa Application</Button>
                                 </div>
                             </CardContent>
                         </Card>
                         <VisaDocumentChecklist studentCountry={student.preferredCountry} />
                     </TabsContent>
-                    <TabsContent value="tasks">
+                    <TabsContent value="notes">
                         <Card>
                             <CardHeader>
-                                <CardTitle>Tasks</CardTitle>
-                                <CardDescription>Tasks related to {student.fullName}.</CardDescription>
+                                <div className="flex justify-between items-center">
+                                    <CardTitle>Internal Notes</CardTitle>
+                                    <Button variant="outline" size="sm"><PlusCircle className="mr-2 h-4 w-4" /> Add Note</Button>
+                                </div>
+                                <CardDescription>Internal team notes for {student.fullName}.</CardDescription>
                             </CardHeader>
                             <CardContent>
-                                <div className="space-y-2">
-                                    {studentTasks.map(task => (
-                                        <div key={task.id} className="flex justify-between items-center p-2 rounded-md border">
-                                            <p>{task.title}</p>
-                                            <span className={`px-2 py-1 text-xs rounded-full ${task.status === 'Completed' ? 'bg-green-100 text-green-800' : task.status === 'In Progress' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'}`}>{task.status}</span>
+                                <div className="space-y-4">
+                                <div className="flex gap-2">
+                                    <div className="relative w-full">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                        <Input placeholder="Search notes..." className="pl-10 h-9" value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
+                                    </div>
+                                    <Select value={noteTagFilter} onValueChange={setNoteTagFilter}>
+                                    <SelectTrigger className="w-[150px] h-9">
+                                        <SelectValue placeholder="Filter by tag" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {allNoteTags.map(tag => <SelectItem key={tag} value={tag}>{tag === 'all' ? 'All Tags' : tag}</SelectItem>)}
+                                    </SelectContent>
+                                    </Select>
+                                    <Select value={noteCreatorFilter} onValueChange={setNoteCreatorFilter}>
+                                    <SelectTrigger className="w-[150px] h-9">
+                                        <SelectValue placeholder="Filter by creator" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {allNoteCreators.map(creator => <SelectItem key={creator} value={creator}>{creator === 'all' ? 'All Creators' : creator}</SelectItem>)}
+                                    </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                                    {filteredNotes.length > 0 ? (
+                                    filteredNotes.map((note, index) => (
+                                        <div key={index} className="space-y-2">
+                                            <div className="p-3 rounded-md bg-muted/50 border">
+                                            <p className="text-sm">{note.content}</p>
+                                            <div className="flex items-center justify-between mt-2">
+                                                <div className="flex items-center gap-2">
+                                                    {note.tags?.map(tag => <Badge key={tag} variant="secondary">{tag}</Badge>)}
+                                                </div>
+                                                <p className="text-xs text-muted-foreground">
+                                                    <strong>{note.createdBy}</strong> on {new Date(note.createdAt).toLocaleDateString()}
+                                                </p>
+                                            </div>
                                         </div>
-                                    ))}
+                                        </div>
+                                    ))
+                                    ) : (
+                                    <p className="text-sm text-muted-foreground text-center py-4">
+                                        {typeof student.notes === 'string' ? student.notes : "No notes found matching your criteria."}
+                                    </p>
+                                    )}
+                                </div>
                                 </div>
                             </CardContent>
                         </Card>
@@ -580,3 +594,5 @@ function StudentProfilePage() {
 }
 
 export default StudentProfilePage;
+
+    
