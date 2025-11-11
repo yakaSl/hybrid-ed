@@ -216,7 +216,7 @@ export function SidebarNav() {
 
       <SidebarGroup>
         <SidebarMenu>
-          {settingsNavItem.allowedRoles.includes(role!) && renderNavItem(settingsNavItem)}
+          {renderNavItem(settingsNavItem)}
         </SidebarMenu>
       </SidebarGroup>
     </>
