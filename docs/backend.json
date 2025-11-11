@@ -175,8 +175,47 @@
           "description": "A list of universities the student is interested in."
         },
         "notes": {
-          "type": "string",
-          "description": "Internal notes about the student."
+          "type": "array",
+          "description": "A list of internal notes about the student.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "description": "The rich text content of the note."
+              },
+              "createdBy": {
+                "type": "string",
+                "description": "The ID of the user who created the note."
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The timestamp when the note was created."
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Tags for categorizing the note."
+              },
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "Private",
+                  "Team",
+                  "All"
+                ],
+                "description": "Controls who can see the note."
+              }
+            },
+            "required": [
+              "content",
+              "createdBy",
+              "createdAt"
+            ]
+          }
         },
         "createdAt": {
           "type": "string",
@@ -261,8 +300,47 @@
           "description": "Application submission deadline."
         },
         "notes": {
-          "type": "string",
-          "description": "Internal notes specific to this application."
+          "type": "array",
+          "description": "A list of internal notes about the application.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "description": "The rich text content of the note."
+              },
+              "createdBy": {
+                "type": "string",
+                "description": "The ID of the user who created the note."
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The timestamp when the note was created."
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Tags for categorizing the note."
+              },
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "Private",
+                  "Team",
+                  "All"
+                ],
+                "description": "Controls who can see the note."
+              }
+            },
+            "required": [
+              "content",
+              "createdBy",
+              "createdAt"
+            ]
+          }
         },
         "createdAt": {
           "type": "string",
@@ -342,7 +420,8 @@
         "attachments": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "format": "uri"
           }
         },
         "responseRequired": {
@@ -1198,6 +1277,49 @@
             "type": "string"
           }
         },
+        "notes": {
+          "type": "array",
+          "description": "A list of internal notes about the task.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "description": "The rich text content of the note."
+              },
+              "createdBy": {
+                "type": "string",
+                "description": "The ID of the user who created the note."
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The timestamp when the note was created."
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Tags for categorizing the note."
+              },
+              "visibility": {
+                "type": "string",
+                "enum": [
+                  "Private",
+                  "Team",
+                  "All"
+                ],
+                "description": "Controls who can see the note."
+              }
+            },
+            "required": [
+              "content",
+              "createdBy",
+              "createdAt"
+            ]
+          }
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -1783,5 +1905,3 @@
     "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for role-based access control without needing to read user documents for every permission check. New collections for /documentTypes and /universities have been added to allow admins to dynamically manage document checklists and university master data."
   }
 }
-
-    
