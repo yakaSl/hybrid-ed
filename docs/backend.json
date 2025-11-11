@@ -89,6 +89,22 @@
         "successful",
         "ipAddress"
       ]
+    },
+    "Role": {
+      "title": "Role",
+      "type": "object",
+      "description": "Defines a user role for authorization.",
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "The role of the user.",
+          "enum": [
+            "Super Admin",
+            "Admin"
+          ]
+        }
+      },
+      "required": ["role"]
     }
   },
   "auth": {
@@ -132,22 +148,22 @@
         }
       },
       {
-        "path": "/roles_admin/{userId}",
+        "path": "/roles/{userId}",
         "definition": {
-          "entityName": "User",
+          "entityName": "Role",
           "schema": {
-            "$ref": "#/backend/entities/User"
+            "$ref": "#/backend/entities/Role"
           },
-          "description": "Indicates admin role by the existence of a document with the user's ID. Existence over content.",
+          "description": "Stores user roles for authorization. This collection separates roles from user data for more granular security rules.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier of the user, indicating they have admin privileges."
+              "description": "The unique identifier of the user."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the StudyFlow application's user management and authentication features. The structure prioritizes authorization independence and follows the principles of Structural Segregation. \n\n1.  `/users/{userId}`: This collection stores user data. Authorization is path-based, meaning only the user with the matching `userId` (i.e., `request.auth.uid`) can access their own document. Admins will have a separate collection to determine their role.\n2.  `/login_attempts/{loginAttemptId}`: This collection stores login attempts for security and audit purposes. The `userId` field allows filtering attempts by user. Rules will allow writes to the user who owns the record and admins.\n3. `/roles_admin/{userId}`: This collection uses **Existence over Content** to indicate admin roles. If a document exists with a `userId` matching the authenticated user's `uid`, the user is an admin.\n\n**Authorization Independence:** Authorization independence is achieved via path-based ownership for user data and the dedicated `/roles_admin` collection. The user's `uid` is the sole source of truth for determining authorization, eliminating the need for `get()` calls to other documents. This structure makes security rules simple, robust, and easily debuggable.\n\n**QAPs Support:** Segregation supports secure `list` operations. The `/users` collection stores only user profiles, which requires authentication to read (and appropriate roles). The `/roles_admin` collection's existence determines admin status and is separate from user data."
+    "reasoning": "The Firestore structure is designed to support the StudyFlow application's user management and authentication features. The structure prioritizes authorization independence and follows the principles of Structural Segregation. \n\n1.  `/users/{userId}`: This collection stores user data. Authorization is path-based, meaning only the user with the matching `userId` (i.e., `request.auth.uid`) can access their own document. Admins will have a separate collection to determine their role.\n2.  `/login_attempts/{loginAttemptId}`: This collection stores login attempts for security and audit purposes. The `userId` field allows filtering attempts by user. Rules will allow writes to the user who owns the record and admins.\n3. `/roles/{userId}`: This collection stores the role of a user. This allows for checking roles without having to access the user's document, which improves security and performance. Only Super Admins can manage roles."
   }
 }
