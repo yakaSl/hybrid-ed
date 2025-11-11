@@ -273,7 +273,18 @@
               "verifiedBy": { "type": "string" },
               "verificationDate": { "type": "string", "format": "date-time" },
               "rejectionReason": { "type": "string" },
-              "notes": { "type": "string" }
+              "notes": { "type": "string" },
+              "physicalDocument": {
+                "type": "object",
+                "description": "Tracks the physical copy of the document.",
+                "properties": {
+                  "received": { "type": "boolean", "description": "Indicates if the physical document has been received." },
+                  "receivedDate": { "type": "string", "format": "date", "description": "Date the physical document was received." },
+                  "receivedBy": { "type": "string", "description": "Staff member who received the document." },
+                  "location": { "type": "string", "description": "Current physical location of the document (e.g., Office, Storage)." },
+                  "returnStatus": { "type": "string", "enum": ["Not Returned", "Returned to Student", "Archived"], "description": "The return status of the physical document." }
+                }
+              }
             },
             "required": ["version", "status", "uploadDate"]
           }
