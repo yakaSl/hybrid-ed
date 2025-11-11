@@ -3,15 +3,18 @@
 import { Firestore, collection, doc, writeBatch } from 'firebase/firestore';
 
 const users = [
-  { id: 'admin-user', fullName: 'Super Admin', email: 'super.admin@studyflow.com', role: 'super_admin' },
-  { id: 'consultant-1', fullName: 'Alice', email: 'alice@studyflow.com', role: 'consultant' },
-  { id: 'consultant-2', fullName: 'Bob', email: 'bob@studyflow.com', role: 'consultant' },
+  { id: 'admin-user', fullName: 'Super Admin', email: 'super.admin@studyflow.com', role: 'Super Admin' },
+  { id: 'consultant-1', fullName: 'Alice', email: 'alice@studyflow.com', role: 'Consultant' },
+  { id: 'consultant-2', fullName: 'Bob', email: 'bob@studyflow.com', role: 'Consultant' },
+  { id: 'student-user-1', fullName: 'Liam Johnson', email: 'liam@example.com', role: 'Client (Student)' },
+  { id: 'student-user-2', fullName: 'Olivia Smith', email: 'olivia@example.com', role: 'Client (Student)' },
+  { id: 'student-user-3', fullName: 'Noah Williams', email: 'noah@example.com', role: 'Client (Student)' },
 ];
 
 const students = [
-  { id: "student-1", studentId: "S001", fullName: "Liam Johnson", email: "liam@example.com", photoURL: "https://images.unsplash.com/photo-1590086782792-42dd2350140d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjI4MDgwNTN8MA&ixlib=rb-4.1.0&q=80&w=1080", phone: '202-555-0101', passportNumber: 'L12345678', dateOfBirth: '1998-05-15', nationality: 'Canadian', preferredCountry: 'Germany', assignedConsultantId: 'consultant-1', assignedConsultantName: "Alice" },
-  { id: "student-2", studentId: "S002", fullName: "Olivia Smith", email: "olivia@example.com", photoURL: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjI4MDgwNTN8MA&ixlib=rb-4.1.0&q=80&w=1080", phone: '202-555-0102', passportNumber: 'O23456789', dateOfBirth: '1999-08-22', nationality: 'British', preferredCountry: 'Canada', assignedConsultantId: 'consultant-2', assignedConsultantName: "Bob" },
-  { id: "student-3", studentId: "S003", fullName: "Noah Williams", email: "noah@example.com", photoURL: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjI4MDgwNTN8MA&ixlib=rb-4.1.0&q=80&w=1080", phone: '202-555-0103', passportNumber: 'N34567890', dateOfBirth: '1997-11-30', nationality: 'Australian', preferredCountry: 'UK', assignedConsultantId: 'consultant-1', assignedConsultantName: "Alice" },
+  { id: "student-1", studentId: "S001", fullName: "Liam Johnson", email: "liam@example.com", photoURL: "https://images.unsplash.com/photo-1590086782792-42dd2350140d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjI4MDgwNTN8MA&ixlib=rb-4.1.0&q=80&w=1080", phone: '202-555-0101', passportNumber: 'L12345678', dateOfBirth: new Date('1998-05-15'), nationality: 'Canadian', preferredCountry: 'Germany', assignedConsultantId: 'consultant-1', assignedConsultantName: "Alice", portalUserId: 'student-user-1' },
+  { id: "student-2", studentId: "S002", fullName: "Olivia Smith", email: "olivia@example.com", photoURL: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjI4MDgwNTN8MA&ixlib=rb-4.1.0&q=80&w=1080", phone: '202-555-0102', passportNumber: 'O23456789', dateOfBirth: new Date('1999-08-22'), nationality: 'British', preferredCountry: 'Canada', assignedConsultantId: 'consultant-2', assignedConsultantName: "Bob", portalUserId: 'student-user-2' },
+  { id: "student-3", studentId: "S003", fullName: "Noah Williams", email: "noah@example.com", photoURL: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjI4MDgwNTN8MA&ixlib=rb-4.1.0&q=80&w=1080", phone: '202-555-0103', passportNumber: 'N34567890', dateOfBirth: new Date('1997-11-30'), nationality: 'Australian', preferredCountry: 'UK', assignedConsultantId: 'consultant-1', assignedConsultantName: "Alice", portalUserId: 'student-user-3' },
 ];
 
 const applications = [
@@ -35,10 +38,13 @@ const payments = [
  * This is a destructive operation and will overwrite existing data in the collections.
  */
 export async function seedDatabase(db: Firestore) {
+  if (!db) {
+    throw new Error("Firestore instance is not available. Make sure Firebase is initialized.");
+  }
   try {
     const batch = writeBatch(db);
 
-    // Seed users
+    // Seed users and roles
     users.forEach((user) => {
       const userRef = doc(db, 'users', user.id);
       batch.set(userRef, {
@@ -48,6 +54,9 @@ export async function seedDatabase(db: Firestore) {
         isActive: true,
         metadata: { createdAt: new Date(), updatedAt: new Date() }
       });
+      
+      const roleRef = doc(db, 'roles', user.id);
+      batch.set(roleRef, { role: user.role });
     });
 
     // Seed students
@@ -56,6 +65,8 @@ export async function seedDatabase(db: Firestore) {
       const studentRef = doc(db, 'students', id);
       batch.set(studentRef, {
           ...studentData,
+          archived: false,
+          status: 'active',
           metadata: { createdAt: new Date(), updatedAt: new Date(), createdBy: "admin-user" }
       });
     });
@@ -65,6 +76,7 @@ export async function seedDatabase(db: Firestore) {
       const appRef = doc(db, `students/${app.studentId}/applications`, `app-${index + 1}`);
       batch.set(appRef, {
           ...app,
+          id: `app-${index + 1}`,
           metadata: { createdAt: new Date(), updatedAt: new Date(), createdBy: 'admin-user' }
       });
     });
@@ -74,6 +86,7 @@ export async function seedDatabase(db: Firestore) {
       const taskRef = doc(db, 'tasks', `task-${index+1}`);
       batch.set(taskRef, {
           ...task,
+          id: `task-${index+1}`,
           metadata: { createdAt: new Date(), updatedAt: new Date() }
       });
     });
@@ -83,6 +96,7 @@ export async function seedDatabase(db: Firestore) {
       const paymentRef = doc(db, `students/${payment.studentId}/payments`, `pay-${index + 1}`);
       batch.set(paymentRef, {
           ...payment,
+          id: `pay-${index + 1}`,
           metadata: { createdAt: new Date() }
       });
     });

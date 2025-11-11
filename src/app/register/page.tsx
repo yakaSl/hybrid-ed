@@ -14,19 +14,21 @@ import { Label } from "@/components/ui/label";
 import { useAuth, useUser } from "@/firebase";
 import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
 import { useToast } from "@/hooks/use-toast";
-import { addUser } from "@/lib/placeholder-data";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, Database } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { doc, setDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
+import { seedDatabase } from "@/lib/seed-data";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [isSeeding, setIsSeeding] = useState(false);
   const auth = useAuth();
   const firestore = useFirestore();
   const router = useRouter();
@@ -42,50 +44,81 @@ export default function RegisterPage() {
 
   const handleRegister = async () => {
     try {
-      const userCredential = await initiateEmailSignUp(auth, email, password, fullName);
-      const newUser = userCredential.user;
+      const userCredential = await initiateEmailSignUp(auth, email, password);
+      // Because onAuthStateChanged is listening, we just need to create the user docs.
+      // The user object will be available globally after the listener fires.
+      if (userCredential?.user) {
+        const newUser = userCredential.user;
+        
+        // Create the user document in /users collection
+        const userDocRef = doc(firestore, 'users', newUser.uid);
+        await setDoc(userDocRef, {
+          id: newUser.uid,
+          fullName: fullName,
+          email: email,
+          role: 'student', // Default role for new signups
+          contactNumber: phone,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+        
+        // Create the role document in /roles collection
+        const roleDocRef = doc(firestore, 'roles', newUser.uid);
+        await setDoc(roleDocRef, {
+          role: 'student'
+        });
 
-      // Now create the associated Firestore documents
-      // In a real app, you would use Firestore transactions for this to ensure data consistency
-      const userDocRef = doc(firestore, 'users', newUser.uid);
-      await setDoc(userDocRef, {
-        id: newUser.uid,
-        fullName: fullName,
-        email: email,
-        role: 'Client (Student)',
-        contactNumber: phone,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
-      
-      const roleDocRef = doc(firestore, 'roles', newUser.uid);
-      await setDoc(roleDocRef, {
-        role: 'Client (Student)'
-      });
-
-      // This is a local placeholder update, in a real app this would be handled by your state management
-      addUser({
-        id: newUser.uid,
-        fullName,
-        email,
-        role: 'Client (Student)',
-      });
-
-      toast({
-        title: "Registration Successful",
-        description: "Your account has been created.",
-      });
-      
-      // The onAuthStateChanged listener in the provider will handle the redirect
-      // router.push('/'); // This is handled globally
+        toast({
+          title: "Registration Successful",
+          description: "Your account has been created.",
+        });
+      }
 
     } catch (error: any) {
       console.error("Sign up error:", error.message);
+      let description = "An unexpected error occurred. Please try again.";
+      if (error.code) {
+        switch (error.code) {
+          case 'auth/email-already-in-use':
+            description = 'This email is already registered.';
+            break;
+          case 'auth/weak-password':
+            description = 'The password is too weak. Please use at least 6 characters.';
+            break;
+          case 'auth/invalid-email':
+            description = 'The email address is not valid.';
+            break;
+        }
+      }
       toast({
           variant: "destructive",
           title: "Registration Failed",
-          description: error.code === 'auth/email-already-in-use' ? 'This email is already registered.' : error.message,
+          description: description,
       });
+    }
+  };
+
+  const handleSeed = async () => {
+    setIsSeeding(true);
+    try {
+        const result = await seedDatabase(firestore);
+        if (result.success) {
+            toast({
+                title: "Database Seeded Successfully",
+                description: "You can now log in with the sample users (e.g., super.admin@studyflow.com).",
+            });
+        } else {
+            throw new Error(result.error || "An unknown error occurred.");
+        }
+    } catch (error) {
+        console.error("Failed to seed database:", error);
+        toast({
+            variant: "destructive",
+            title: "Seeding Failed",
+            description: (error as Error).message,
+        });
+    } finally {
+        setIsSeeding(false);
     }
   };
 
@@ -98,45 +131,58 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <div className="flex items-center justify-center mb-4">
-            <div className="bg-primary text-primary-foreground p-3 rounded-full">
-              <GraduationCap className="w-8 h-8" />
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4">
+      <div className="w-full max-w-md space-y-6">
+        <Card>
+          <CardHeader className="space-y-1">
+            <div className="flex items-center justify-center mb-4">
+              <div className="bg-primary text-primary-foreground p-3 rounded-full">
+                <GraduationCap className="w-8 h-8" />
+              </div>
             </div>
-          </div>
-          <CardTitle className="text-2xl text-center">Create your StudyFlow Account</CardTitle>
-          <CardDescription className="text-center">Enter your information to create an account</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="fullName">Full Name</Label>
-            <Input id="fullName" placeholder="John Doe" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="phone">Phone Number</Label>
-            <Input id="phone" type="tel" placeholder="+1 (555) 123-4567" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </div>
-        </CardContent>
-        <CardFooter className="flex flex-col gap-4">
-          <Button className="w-full" onClick={handleRegister}>Create Account</Button>
-          <div className="text-center text-sm">
-            Already have an account?{" "}
-            <Link href="/login" className="underline">
-              Login
-            </Link>
-          </div>
-        </CardFooter>
-      </Card>
+            <CardTitle className="text-2xl text-center">Create your StudyFlow Account</CardTitle>
+            <CardDescription className="text-center">Enter your information to create an account</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="fullName">Full Name</Label>
+              <Input id="fullName" placeholder="John Doe" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" type="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="phone">Phone Number</Label>
+              <Input id="phone" type="tel" placeholder="+1 (555) 123-4567" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="password">Password</Label>
+              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </div>
+          </CardContent>
+          <CardFooter className="flex flex-col gap-4">
+            <Button className="w-full" onClick={handleRegister}>Create Account</Button>
+            <div className="text-center text-sm">
+              Already have an account?{" "}
+              <Link href="/login" className="underline">
+                Login
+              </Link>
+            </div>
+          </CardFooter>
+        </Card>
+
+        <Alert variant="destructive">
+            <Database className="h-4 w-4" />
+            <AlertTitle>First-Time Setup</AlertTitle>
+            <AlertDescription>
+                If you cannot log in, your database is likely empty. Click the button below to populate it with sample data.
+                <Button onClick={handleSeed} disabled={isSeeding} className="w-full mt-4">
+                    {isSeeding ? 'Seeding...' : 'Seed Database'}
+                </Button>
+            </AlertDescription>
+        </Alert>
+      </div>
     </div>
   );
 }
