@@ -10,13 +10,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { students, applications, Task, tasks, Application, ApplicationStatus } from "@/lib/placeholder-data";
+import { students, applications, Task, tasks, Application, ApplicationStatus, Note } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown } from "lucide-react";
+import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown, PlusCircle, Search } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
     Table,
     TableHeader,
@@ -30,6 +30,8 @@ import { Badge } from "@/components/ui/badge";
 import { ApplicationReadiness } from "@/components/students/application-readiness";
 import { PreVisaChecklist } from "@/components/students/pre-visa-checklist";
 import { VisaDocumentChecklist } from "@/components/students/visa-document-checklist";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 
 const statusStyles: { [key in ApplicationStatus]: string } = {
     "Draft": "bg-gray-100 text-gray-800",
@@ -99,6 +101,9 @@ function StudentProfilePage() {
     const [uploadingDoc, setUploadingDoc] = useState<DocumentChecklistItem | null>(null);
     const [rejectionReason, setRejectionReason] = useState("");
     const [verifyingDoc, setVerifyingDoc] = useState<{ docId: string; version: number } | null>(null);
+    const [noteSearch, setNoteSearch] = useState("");
+    const [noteTagFilter, setNoteTagFilter] = useState("all");
+    const [noteCreatorFilter, setNoteCreatorFilter] = useState("all");
 
 
     const student = students.find((s) => s.id === studentId);
@@ -110,6 +115,33 @@ function StudentProfilePage() {
     }, {} as Record<string, DocumentState>) || {};
 
     const [documentStates, setDocumentStates] = useState<Record<string, DocumentState>>(initialDocStates);
+
+    const filteredNotes = useMemo(() => {
+        if (!student?.notes) return [];
+        return (student.notes as Note[])
+          .filter(note => {
+            const searchTermMatch = note.content.toLowerCase().includes(noteSearch.toLowerCase());
+            const tagMatch = noteTagFilter === 'all' || (note.tags && note.tags.includes(noteTagFilter));
+            const creatorMatch = noteCreatorFilter === 'all' || note.createdBy === noteCreatorFilter;
+            return searchTermMatch && tagMatch && creatorMatch;
+          })
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      }, [student?.notes, noteSearch, noteTagFilter, noteCreatorFilter]);
+    
+      const allNoteTags = useMemo(() => {
+        if (!student?.notes) return [];
+        const tags = new Set<string>();
+        (student.notes as Note[]).forEach(note => note.tags?.forEach(tag => tags.add(tag)));
+        return ['all', ...Array.from(tags)];
+      }, [student?.notes]);
+    
+      const allNoteCreators = useMemo(() => {
+        if (!student?.notes) return [];
+        const creators = new Set<string>();
+        (student.notes as Note[]).forEach(note => creators.add(note.createdBy));
+        return ['all', ...Array.from(creators)];
+      }, [student?.notes]);
+
 
     // Mock data for pre-visa checklist
     const visaChecklistStatus = {
@@ -285,15 +317,63 @@ function StudentProfilePage() {
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardHeader>
-                        <CardTitle>Internal Notes</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-sm text-muted-foreground">
-                            {student.notes || "No notes for this student."}
-                        </p>
-                    </CardContent>
-                </Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                    <CardTitle>Internal Notes</CardTitle>
+                    <Button variant="outline" size="sm"><PlusCircle className="mr-2 h-4 w-4" /> Add Note</Button>
+                </div>
+                <CardDescription>Internal team notes for {student.fullName}.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex gap-2">
+                    <div className="relative w-full">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="Search notes..." className="pl-10 h-9" value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
+                    </div>
+                    <Select value={noteTagFilter} onValueChange={setNoteTagFilter}>
+                      <SelectTrigger className="w-[150px] h-9">
+                        <SelectValue placeholder="Filter by tag" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allNoteTags.map(tag => <SelectItem key={tag} value={tag}>{tag === 'all' ? 'All Tags' : tag}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <Select value={noteCreatorFilter} onValueChange={setNoteCreatorFilter}>
+                      <SelectTrigger className="w-[150px] h-9">
+                        <SelectValue placeholder="Filter by creator" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allNoteCreators.map(creator => <SelectItem key={creator} value={creator}>{creator === 'all' ? 'All Creators' : creator}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                    {filteredNotes.length > 0 ? (
+                      filteredNotes.map((note, index) => (
+                        <div key={index} className="space-y-2">
+                            <div className="p-3 rounded-md bg-muted/50 border">
+                            <p className="text-sm">{note.content}</p>
+                            <div className="flex items-center justify-between mt-2">
+                                <div className="flex items-center gap-2">
+                                    {note.tags?.map(tag => <Badge key={tag} variant="secondary">{tag}</Badge>)}
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    <strong>{note.createdBy}</strong> on {new Date(note.createdAt).toLocaleDateString()}
+                                </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        {typeof student.notes === 'string' ? student.notes : "No notes found matching your criteria."}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
             </div>
 
             {/* Right Column - Tabs for details */}
@@ -484,7 +564,7 @@ function StudentProfilePage() {
                                     {studentTasks.map(task => (
                                         <div key={task.id} className="flex justify-between items-center p-2 rounded-md border">
                                             <p>{task.title}</p>
-                                            <span className={`px-2 py-1 text-xs rounded-full ${task.status === 'Done' ? 'bg-green-100 text-green-800' : task.status === 'In Progress' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'}`}>{task.status}</span>
+                                            <span className={`px-2 py-1 text-xs rounded-full ${task.status === 'Completed' ? 'bg-green-100 text-green-800' : task.status === 'In Progress' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'}`}>{task.status}</span>
                                         </div>
                                     ))}
                                 </div>
