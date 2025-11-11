@@ -2,8 +2,8 @@
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth, connectAuthEmulator } from 'firebase/auth';
-import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore'
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore'
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
@@ -33,27 +33,10 @@ export function initializeFirebase() {
 }
 
 export function getSdks(firebaseApp: FirebaseApp) {
-  const auth = getAuth(firebaseApp);
-  const firestore = getFirestore(firebaseApp);
-
-  // If in development, connect to emulators
-  if (process.env.NODE_ENV === 'development') {
-    // It's important to check if the emulators are already running to avoid errors.
-    // The _isInitialized property is a private property but a reliable way to check.
-    // @ts-ignore
-    if (!auth.emulatorConfig) {
-      connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-    }
-    // @ts-ignore
-    if (!firestore._settings.host) {
-      connectFirestoreEmulator(firestore, '127.0.0.1', 8080);
-    }
-  }
-
   return {
     firebaseApp,
-    auth,
-    firestore
+    auth: getAuth(firebaseApp),
+    firestore: getFirestore(firebaseApp)
   };
 }
 

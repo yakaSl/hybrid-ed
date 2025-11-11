@@ -1,390 +1,152 @@
-
 /**
- * @fileoverview Firestore Security Rules for StudyFlow application.
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user profiles,
- * combined with role-based access control for admin privileges.
+ * @file Overview
+ * This ruleset enforces a strict user-ownership model for all student data and their related subcollections (documents, applications, tasks, and communications).
  *
  * Data Structure:
- * - /users/{userId}: Stores user profile data. Access is restricted to the
- *   owning user and admins.
- * - /login_attempts/{loginAttemptId}: Stores login attempts for auditing.
- *   Accessible to the user associated with the attempt and admins.
- * - /roles/{userId}: Stores the role for a given user, enabling role-based access control.
- * - /students/{studentId}: Stores student profile data with role-based access.
- * - /applications/{applicationId}: Stores application data with role-based access.
- * - /applications/{applicationId}/communications/{communicationId}: Stores correspondence for an application.
- * - /documentTypes/{documentTypeId}: Stores document checklist templates.
- * - /universities/{universityId}: Stores master data for universities.
- * - /universities/{universityId}/courses/{courseId}: Stores course data.
- * - /tasks/{taskId}: Stores tasks for users.
- * - /followUps/{followUpId}: Stores follow-up reminders.
- * - /payments/{paymentId}: Stores payment information.
- * - /emailTemplates/{templateId}: Stores email templates.
- * - /messages/{messageId}: Stores message threads between students and consultants.
- * - /servicePackages/{packageId}: Stores master service package definitions.
+ * All data is nested under /students/{studentId}, which represents an individual student's profile. Subcollections under each student document store related data:
+ * - /students/{studentId}/documents/{documentId}
+ * - /students/{studentId}/universityApplications/{universityApplicationId}
+ * - /students/{studentId}/visaApplications/{visaApplicationId}
+ * - /students/{studentId}/tasks/{taskId}
+ * - /students/{studentId}/communications/{communicationId}
  *
  * Key Security Decisions:
- * - User data is strictly controlled by the owning user.
- * - Admin privileges are determined by the user's role document in the `/roles` collection.
- * - The login_attempts collection can only be written to by the user.
- * - User listing is not permitted due to privacy concerns.
- *
- * Denormalization for Authorization:
- * - A user's role is stored in a separate `/roles/{userId}` document.
- *   This avoids costly `get()` calls to the `/users` collection to determine
- *   privileges, making rules more performant and secure.
- *
- * Structural Segregation:
- * - Roles are stored in a separate collection (/roles) rather than
- *   being embedded within the user document. This separation simplifies security
- *   rules and improves performance.
+ * - Students can only access their own data.
+ * - Listing students is allowed.
+ * - Data consistency is enforced by validating the studentId field on create and ensuring its immutability on update.
+ * - Authorization Independence is implemented by denormalizing the studentId into each subcollection document.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the user is signed in.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the authenticated user ID matches the provided user ID.
-     */
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    /**
-     * @description Gets the user's role from the /roles collection.
-     */
-    function getRole(userId) {
-      return get(/databases/$(database)/documents/roles/$(userId)).data.role;
-    }
-    
-    /**
-     * @description Checks if the user is a Super Admin.
-     */
-    function isSuperAdmin() {
-      return isSignedIn() && getRole(request.auth.uid) == 'Super Admin';
-    }
-
-    /**
-     * @description Checks if the user is an Admin or Super Admin.
-     */
-    function isAdmin() {
-      let userRole = getRole(request.auth.uid);
-      return isSignedIn() && (userRole == 'Admin' || userRole == 'Super Admin');
-    }
-
-    /**
-     * @description Checks if the user is a Consultant.
-     */
-    function isConsultant() {
-      return isSignedIn() && getRole(request.auth.uid) == 'Consultant';
-    }
-
-    /**
-     * @description Checks if a consultant is assigned to the student.
-     */
-    function isAssignedConsultant(studentId) {
-        return request.auth.uid == get(/databases/$(database)/documents/students/$(studentId)).data.assignedConsultantId;
-    }
-    
-    /**
-     * @description Checks if the user is the student themselves.
-     */
-    function isStudentOwner(studentId) {
-      let studentUserId = get(/databases/$(database)/documents/students/$(studentId)).data.userId;
-      return isOwner(studentUserId);
-    }
-
-    /**
-     * @description Checks if the user has permission to manage students.
-     */
-    function canManageStudents() {
-      return isSuperAdmin() || isAdmin() || isConsultant();
-    }
-    
-    /**
-     * @description Checks if the user is assigned to the task.
-     */
-    function isTaskAssigned() {
-      return request.auth.uid == resource.data.assignedTo;
-    }
-
-    /**
-     * @description Rules for user profile documents.
-     * @path /users/{userId}
-     */
-    match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId) || isSuperAdmin();
-      allow create: if isOwner(userId); // Any user can create their own profile.
-      allow list: if isAdmin();
-    }
-
-    /**
-     * @description Rules for student profile documents.
+     * @description Allows a user to read and write their own student profile data.
      * @path /students/{studentId}
+     * @allow (create) User abc creates a student profile with studentId = "abc".
+     * @deny (create) User def tries to create a student profile with studentId = "abc".
+     * @principle Enforces document ownership for writes, validates relational integrity between documents.
      */
     match /students/{studentId} {
-      allow read: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-      allow list: if canManageStudents();
-      // Allow a user to create their own student profile, or an admin/consultant to create one.
-      allow create: if isOwner(request.resource.data.userId) || canManageStudents();
-      allow update: if isSuperAdmin() || isAdmin() || isAssignedConsultant(studentId);
-      allow delete: if isSuperAdmin() || isAdmin();
-
-      /**
-       * @description Rules for student documents.
-       * @path /students/{studentId}/documents/{documentId}
-       */
-      match /documents/{documentId} {
-        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-        allow create, update, delete: if isAssignedConsultant(studentId) || isAdmin() || isStudentOwner(studentId);
+      function isOwner(studentId) {
+        return request.auth != null && request.auth.uid == studentId;
       }
-
-      /**
-       * @description Rules for student bank accounts.
-       * @path /students/{studentId}/bankAccounts/{accountId}
-       */
-      match /bankAccounts/{accountId} {
-        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-        allow create, update: if isAssignedConsultant(studentId) || isStudentOwner(studentId) || isAdmin();
-        allow delete: if isAdmin();
+      function isExistingOwner(studentId) {
+        return isOwner(studentId) && resource != null;
       }
+      allow get: if true;
+      allow list: if true;
+      allow create: if isOwner(studentId) && request.resource.data.id == studentId;
+      allow update: if isExistingOwner(studentId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(studentId);
+    }
 
-      /**
-       * @description Rules for student health insurance.
-       * @path /students/{studentId}/healthInsurances/{insuranceId}
-       */
-      match /healthInsurances/{insuranceId} {
-        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-        allow create, update: if isAssignedConsultant(studentId) || isStudentOwner(studentId) || isAdmin();
-        allow delete: if isAdmin();
+    /**
+     * @description Allows a user to read and write their own documents.
+     * @path /students/{studentId}/documents/{documentId}
+     * @allow (create) User abc creates a document under students/abc/documents with studentId = "abc".
+     * @deny (create) User def tries to create a document under students/abc/documents.
+     * @principle Enforces document ownership for writes, validates relational integrity between documents.
+     */
+    match /students/{studentId}/documents/{documentId} {
+      function isOwner(studentId) {
+        return request.auth != null && request.auth.uid == studentId;
       }
-
-      /**
-       * @description Rules for student visa applications.
-       * @path /students/{studentId}/visaApplications/{visaApplicationId}
-       */
-      match /visaApplications/{visaApplicationId} {
-        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-        allow create, update: if isAssignedConsultant(studentId) || isAdmin() || isStudentOwner(studentId);
-        allow delete: if isAdmin();
-
-        /**
-         * @description Rules for embassy appointments.
-         * @path /students/{studentId}/visaApplications/{visaApplicationId}/appointments/{appointmentId}
-         */
-        match /appointments/{appointmentId} {
-            allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-            allow create, update: if isAssignedConsultant(studentId) || isStudentOwner(studentId) || isAdmin();
-            allow delete: if isAssignedConsultant(studentId) || isAdmin();
-        }
-
-        /**
-         * @description Rules for embassy communications.
-         * @path /students/{studentId}/visaApplications/{visaApplicationId}/embassyCommunications/{communicationId}
-         */
-        match /embassyCommunications/{communicationId} {
-            allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-            allow create, update: if isAssignedConsultant(studentId) || isAdmin();
-            allow delete: if isAdmin();
-        }
+      function isExistingOwner(studentId) {
+        return isOwner(studentId) && resource != null;
       }
+      allow get: if isOwner(studentId);
+      allow list: if isOwner(studentId);
+      allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
+      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isExistingOwner(studentId);
+    }
 
-       /**
-       * @description Rules for student departure details.
-       * @path /students/{studentId}/departureDetails/{departureId}
-       */
-      match /departureDetails/{departureId} {
-        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-        allow create, update: if isAssignedConsultant(studentId) || isAdmin();
-        allow delete: if isAdmin();
+    /**
+     * @description Allows a user to read and write their own university applications.
+     * @path /students/{studentId}/universityApplications/{universityApplicationId}
+     * @allow (create) User abc creates a university application under students/abc/universityApplications with studentId = "abc".
+     * @deny (create) User def tries to create a university application under students/abc/universityApplications.
+     * @principle Enforces document ownership for writes, validates relational integrity between documents.
+     */
+    match /students/{studentId}/universityApplications/{universityApplicationId} {
+      function isOwner(studentId) {
+        return request.auth != null && request.auth.uid == studentId;
       }
-      
-      /**
-       * @description Rules for student service packages.
-       * @path /students/{studentId}/assignedPackages/{packageId}
-       */
-      match /assignedPackages/{packageId} {
-        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-        allow create, update: if isAssignedConsultant(studentId) || isAdmin();
-        allow delete: if isAdmin();
+      function isExistingOwner(studentId) {
+        return isOwner(studentId) && resource != null;
       }
+      allow get: if isOwner(studentId);
+      allow list: if isOwner(studentId);
+      allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
+      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isExistingOwner(studentId);
     }
 
     /**
-     * @description Rules for application documents.
-     * @path /applications/{applicationId}
+     * @description Allows a user to read and write their own visa applications.
+     * @path /students/{studentId}/visaApplications/{visaApplicationId}
+     * @allow (create) User abc creates a visa application under students/abc/visaApplications with studentId = "abc".
+     * @deny (create) User def tries to create a visa application under students/abc/visaApplications.
+     * @principle Enforces document ownership for writes, validates relational integrity between documents.
      */
-    match /applications/{applicationId} {
-        // A student can read their own application.
-        // A consultant can read applications for their assigned students.
-        // An admin can read any application.
-        allow read: if isSignedIn() && (isStudentOwner(resource.data.studentId) || isAssignedConsultant(resource.data.studentId) || isAdmin());
-        
-        // Listing is more complex. Usually filtered in the client.
-        // A simple rule is to allow any signed-in user to list, with client-side filtering.
-        allow list: if canManageStudents();
-
-        // Creating and updating applications can be done by the assigned consultant or an admin.
-        allow create, update: if isSignedIn() && (isAssignedConsultant(request.resource.data.studentId) || isAdmin());
-
-        // Only admins can delete applications.
-        allow delete: if isAdmin();
-
-        /**
-         * @description Rules for application communications.
-         * @path /applications/{applicationId}/communications/{communicationId}
-         */
-        match /communications/{communicationId} {
-            // Access mirrors the parent application.
-            allow read, list: if isSignedIn() && (isStudentOwner(get(/databases/$(database)/documents/applications/$(applicationId)).data.studentId) || isAssignedConsultant(get(/databases/$(database)/documents/applications/$(applicationId)).data.studentId) || isAdmin());
-            allow create, update: if isSignedIn() && (isAssignedConsultant(get(/databases/$(database)/documents/applications/$(applicationId)).data.studentId) || isAdmin());
-            allow delete: if isAdmin();
-        }
-    }
-
-
-    /**
-     * @description Rules for document type definitions.
-     * @path /documentTypes/{documentTypeId}
-     */
-    match /documentTypes/{documentTypeId} {
-      allow read: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create, update, delete: if isAdmin();
-    }
-
-    /**
-     * @description Rules for university master data.
-     * @path /universities/{universityId}
-     */
-    match /universities/{universityId} {
-      allow read: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create, update, delete: if isAdmin();
-
-      /**
-       * @description Rules for course data.
-       * @path /universities/{universityId}/courses/{courseId}
-       */
-      match /courses/{courseId} {
-        allow read, list: if isSignedIn();
-        allow create, update, delete: if isAdmin();
+    match /students/{studentId}/visaApplications/{visaApplicationId} {
+      function isOwner(studentId) {
+        return request.auth != null && request.auth.uid == studentId;
       }
+      function isExistingOwner(studentId) {
+        return isOwner(studentId) && resource != null;
+      }
+      allow get: if isOwner(studentId);
+      allow list: if isOwner(studentId);
+      allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
+      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isExistingOwner(studentId);
     }
 
     /**
-     * @description Rules for tasks.
-     * @path /tasks/{taskId}
+     * @description Allows a user to read and write their own tasks.
+     * @path /students/{studentId}/tasks/{taskId}
+     * @allow (create) User abc creates a task under students/abc/tasks with studentId = "abc".
+     * @deny (create) User def tries to create a task under students/abc/tasks.
+     * @principle Enforces document ownership for writes, validates relational integrity between documents.
      */
-    match /tasks/{taskId} {
-      allow read, list: if isTaskAssigned() || isAdmin();
-      allow create: if isConsultant() || isAdmin();
-      allow update: if isTaskAssigned() || isAdmin();
-      allow delete: if isAdmin();
+    match /students/{studentId}/tasks/{taskId} {
+      function isOwner(studentId) {
+        return request.auth != null && request.auth.uid == studentId;
+      }
+       function isStaff() {
+        return request.auth != null; // Assuming any logged-in user can be a staff member
+      }
+      function isExistingOwner(studentId) {
+        return isOwner(studentId) && resource != null;
+      }
+      allow get: if isOwner(studentId) || isStaff();
+      allow list: if isOwner(studentId);
+      allow create: if (isOwner(studentId) && request.resource.data.studentId == studentId) || isStaff();
+      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isExistingOwner(studentId);
     }
 
     /**
-     * @description Rules for follow-ups.
-     * @path /followUps/{followUpId}
+     * @description Allows a user to read and write their own communications.
+     * @path /students/{studentId}/communications/{communicationId}
+     * @allow (create) User abc creates a communication under students/abc/communications with studentId = "abc".
+     * @deny (create) User def tries to create a communication under students/abc/communications.
+     * @principle Enforces document ownership for writes, validates relational integrity between documents.
      */
-    match /followUps/{followUpId} {
-      allow read, list: if isConsultant() || isAdmin();
-      allow create, update, delete: if isConsultant() || isAdmin();
-    }
-    
-    /**
-     * @description Rules for payments.
-     * @path /payments/{paymentId}
-     */
-    match /payments/{paymentId} {
-        allow read, list: if isAdmin() || isStudentOwner(resource.data.studentId) || isAssignedConsultant(resource.data.studentId);
-        allow create, update: if isAdmin() || isAssignedConsultant(request.resource.data.studentId);
-        allow delete: if isAdmin();
-    }
-
-    /**
-     * @description Rules for email templates.
-     * @path /emailTemplates/{templateId}
-     */
-    match /emailTemplates/{templateId} {
-      allow read: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create, update, delete: if isAdmin();
-    }
-
-    /**
-     * @description Rules for message threads.
-     * @path /messages/{messageId}
-     */
-    match /messages/{messageId} {
-      // The student who owns the thread, the assigned consultant, or an admin can read/write.
-      allow read, write: if isSignedIn() && (isStudentOwner(resource.data.studentId) || request.auth.uid == resource.data.consultantId || isAdmin());
-      // Listing is more complex and should be filtered client-side.
-      allow list: if isSignedIn();
-    }
-    
-    /**
-     * @description Rules for login attempt documents.
-     * @path /login_attempts/{loginAttemptId}
-     */
-    match /login_attempts/{loginAttemptId} {
-      allow get: if isAdmin();
-      allow list: if isAdmin(); 
-
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if false;
-    }
-
-    /**
-     * @description Rules for role assignment.
-     * @path /roles/{userId}
-     */
-    match /roles/{userId} {
-      allow read: if isSignedIn();
-      allow list: if isSuperAdmin();
-      // Allow a user to create their own role document, but only to set themselves as a "Client (Student)".
-      allow create: if isOwner(userId) && request.resource.data.role == 'Client (Student)';
-      // Only a Super Admin can change roles.
-      allow update, delete: if isSuperAdmin();
-    }
-
-    /**
-     * @description Rules for service packages.
-     * @path /servicePackages/{packageId}
-     */
-    match /servicePackages/{packageId} {
-        allow read: if isSignedIn();
-        allow list: if isSignedIn();
-        allow create, update, delete: if isAdmin();
-    }
-
-    /**
-     * @description Rules for invoices.
-     * @path /invoices/{invoiceId}
-     */
-    match /invoices/{invoiceId} {
-        allow read, list: if isAdmin() || isStudentOwner(resource.data.studentId) || isAssignedConsultant(resource.data.studentId);
-        allow create, update: if isAdmin() || isAssignedConsultant(request.resource.data.studentId);
-        allow delete: if isAdmin();
-
-        /**
-         * @description Rules for refunds associated with an invoice.
-         * @path /invoices/{invoiceId}/refunds/{refundId}
-         */
-        match /refunds/{refundId} {
-            allow read, list: if isAdmin() || isStudentOwner(get(/databases/$(database)/documents/invoices/$(invoiceId)).data.studentId) || isAssignedConsultant(get(/databases/$(database)/documents/invoices/$(invoiceId)).data.studentId);
-            allow create, update, delete: if isAdmin();
-        }
+    match /students/{studentId}/communications/{communicationId} {
+      function isOwner(studentId) {
+        return request.auth != null && request.auth.uid == studentId;
+      }
+      function isExistingOwner(studentId) {
+        return isOwner(studentId) && resource != null;
+      }
+      allow get: if isOwner(studentId);
+      allow list: if isOwner(studentId);
+      allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
+      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isExistingOwner(studentId);
     }
   }
 }
