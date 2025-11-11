@@ -83,7 +83,7 @@ const ApplicationsTable = ({ applications, showStudent = true }: { applications:
                 {showStudent && <TableCell>{app.studentId}</TableCell>}
                 <TableCell>{app.university}</TableCell>
                 <TableCell>
-                    <Badge className={`font-medium ${statusStyles[app.status] ?? 'bg-gray-100 text-gray-800'}`}>{app.status}</Badge>
+                    <Badge className={cn('font-medium', statusStyles[app.status] ?? 'bg-gray-100 text-gray-800')}>{app.status}</Badge>
                 </TableCell>
                 <TableCell>{app.lastUpdated}</TableCell>
             </TableRow>
