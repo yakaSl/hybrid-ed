@@ -1880,6 +1880,61 @@
         "totalAmount",
         "status"
       ]
+    },
+    "Refund": {
+      "title": "Refund",
+      "type": "object",
+      "description": "Represents a refund transaction.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Refund."
+        },
+        "invoiceId": {
+          "type": "string",
+          "description": "The ID of the invoice this refund is associated with."
+        },
+        "refundDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the refund was processed."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount refunded."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for the refund."
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "Cash",
+            "Bank Transfer",
+            "Card",
+            "Online"
+          ],
+          "description": "The method used for the refund."
+        },
+        "referenceNumber": {
+          "type": "string",
+          "description": "A transaction or reference number for the refund."
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "The ID of the staff member who approved the refund."
+        }
+      },
+      "required": [
+        "id",
+        "invoiceId",
+        "refundDate",
+        "amount",
+        "reason",
+        "method",
+        "approvedBy"
+      ]
     }
   },
   "auth": {
@@ -2318,6 +2373,26 @@
             {
               "name": "invoiceId",
               "description": "The unique identifier for the invoice."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/invoices/{invoiceId}/refunds/{refundId}",
+        "definition": {
+          "entityName": "Refund",
+          "schema": {
+            "$ref": "#/backend/entities/Refund"
+          },
+          "description": "Stores refund transactions for a specific invoice.",
+          "params": [
+            {
+              "name": "invoiceId",
+              "description": "The unique ID of the parent invoice."
+            },
+            {
+              "name": "refundId",
+              "description": "The unique ID for the refund."
             }
           ]
         }

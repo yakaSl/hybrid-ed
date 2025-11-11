@@ -370,6 +370,15 @@ service cloud.firestore {
         allow read, list: if isAdmin() || isStudentOwner(resource.data.studentId) || isAssignedConsultant(resource.data.studentId);
         allow create, update: if isAdmin() || isAssignedConsultant(request.resource.data.studentId);
         allow delete: if isAdmin();
+
+        /**
+         * @description Rules for refunds associated with an invoice.
+         * @path /invoices/{invoiceId}/refunds/{refundId}
+         */
+        match /refunds/{refundId} {
+            allow read, list: if isAdmin() || isStudentOwner(get(/databases/$(database)/documents/invoices/$(invoiceId)).data.studentId) || isAssignedConsultant(get(/databases/$(database)/documents/invoices/$(invoiceId)).data.studentId);
+            allow create, update, delete: if isAdmin();
+        }
     }
   }
 }
