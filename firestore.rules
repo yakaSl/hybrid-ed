@@ -28,11 +28,13 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read, write: if isStaff() || request.auth.uid == userId;
+      allow get, write: if isStaff() || request.auth.uid == userId;
+      allow list: if isStaff();
     }
 
     match /roles/{userId} {
-      allow read: if request.auth.uid == userId || isStaff();
+      allow get: if request.auth.uid == userId || isStaff();
+      allow list: if isStaff();
       allow write: if isStaff(); // Only staff can change roles
     }
 
@@ -58,7 +60,6 @@ service cloud.firestore {
         return isOwner() && resource != null;
       }
       allow read: if isOwner() || isStaff();
-      allow list: if isOwner() || isStaff();
       allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
       allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
       allow delete: if isStaff() || isExistingOwner();
@@ -72,7 +73,6 @@ service cloud.firestore {
         return isOwner() && resource != null;
       }
       allow read: if isOwner() || isStaff();
-      allow list: if isOwner() || isStaff();
       allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
       allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
       allow delete: if isStaff() || isExistingOwner();
@@ -86,7 +86,6 @@ service cloud.firestore {
         return isOwner() && resource != null;
       }
       allow read: if isOwner() || isStaff();
-      allow list: if isOwner() || isStaff();
       allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
       allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
       allow delete: if isStaff() || isExistingOwner();
@@ -97,7 +96,6 @@ service cloud.firestore {
         return request.auth != null && request.auth.uid == studentId;
       }
       allow read: if isOwner() || isStaff();
-      allow list: if isOwner() || isStaff();
       allow create, update, delete: if isStaff();
     }
     
@@ -125,7 +123,6 @@ service cloud.firestore {
         return isOwner() && resource != null;
       }
       allow read: if isOwner() || isStaff();
-      allow list: if isOwner() || isStaff();
       allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
       allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
       allow delete: if isStaff() || isExistingOwner();
