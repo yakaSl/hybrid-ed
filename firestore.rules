@@ -20,6 +20,7 @@
  * - /tasks/{taskId}: Stores tasks for users.
  * - /followUps/{followUpId}: Stores follow-up reminders.
  * - /payments/{paymentId}: Stores payment information.
+ * - /emailTemplates/{templateId}: Stores email templates.
  *
  * Key Security Decisions:
  * - User data is strictly controlled by the owning user.
@@ -294,6 +295,16 @@ service cloud.firestore {
         allow read, list: if isAdmin() || isStudentOwner(resource.data.studentId) || isAssignedConsultant(resource.data.studentId);
         allow create, update: if isAdmin() || isAssignedConsultant(request.resource.data.studentId);
         allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for email templates.
+     * @path /emailTemplates/{templateId}
+     */
+    match /emailTemplates/{templateId} {
+      allow read: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
     }
 
     /**
