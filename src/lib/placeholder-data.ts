@@ -1,4 +1,5 @@
 
+
 export interface Note {
     content: string;
     createdBy: string;
@@ -150,10 +151,9 @@ export interface User {
 export const users: User[] = [
   { id: 'user-1', fullName: 'Super Admin', email: 'super.admin@studyflow.com', role: 'Super Admin' },
   { id: 'user-2', fullName: 'Admin User', email: 'admin@studyflow.com', role: 'Admin' },
-  { id: 'user-3', fullName: 'Consultant User', email: 'consultant@studyflow.com', role: 'Consultant' },
+  { id: 'consultant-1', fullName: 'Alice', email: 'consultant@studyflow.com', role: 'Consultant' },
+  { id: 'consultant-2', fullName: 'Bob', email: 'consultant2@studyflow.com', role: 'Consultant' },
   { id: 'user-4', fullName: 'Document Officer', email: 'doc.officer@studyflow.com', role: 'Document Officer' },
   { id: 'user-5', fullName: 'Finance Officer', email: 'finance.officer@studyflow.com', role: 'Finance Officer' },
   { id: 'user-6', fullName: 'Student User', email: 'student@studyflow.com', role: 'Client (Student)' },
 ];
-
-    

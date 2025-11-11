@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { students, applications, Task, tasks, Application, ApplicationStatus, Note, payments } from "@/lib/placeholder-data";
+import { students, applications, Task, tasks, Application, ApplicationStatus, Note, payments, users as allUsers } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown, PlusCircle, Search, Paperclip, Send } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
@@ -113,6 +113,9 @@ function StudentProfilePage() {
     const router = useRouter();
     const params = useParams();
     const studentId = params.studentId as string;
+    
+    const [student, setStudent] = useState(() => students.find((s) => s.id === studentId));
+    
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [uploadingDoc, setUploadingDoc] = useState<DocumentChecklistItem | null>(null);
     const [rejectionReason, setRejectionReason] = useState("");
@@ -120,9 +123,10 @@ function StudentProfilePage() {
     const [noteSearch, setNoteSearch] = useState("");
     const [noteTagFilter, setNoteTagFilter] = useState("all");
     const [noteCreatorFilter, setNoteCreatorFilter] = useState("all");
+    const [isReassignDialogOpen, setReassignDialogOpen] = useState(false);
+    const [selectedConsultant, setSelectedConsultant] = useState(student?.assignedConsultantId || "");
 
-
-    const student = students.find((s) => s.id === studentId);
+    
     const studentPayments = payments.filter(p => p.studentId === studentId);
     
     const countryChecklist = documentTemplates.find(template => template.country === student?.preferredCountry);
@@ -195,12 +199,8 @@ function StudentProfilePage() {
   };
 
   const getConsultantName = (consultantId: string) => {
-    // In a real app, you'd fetch this from your users data
-    const consultants: {[key: string]: string} = {
-        'consultant-1': 'Alice',
-        'consultant-2': 'Bob'
-    }
-    return consultants[consultantId] || 'Unassigned';
+    const consultant = allUsers.find(u => u.id === consultantId);
+    return consultant?.fullName || 'Unassigned';
   }
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -274,6 +274,23 @@ function StudentProfilePage() {
     setRejectionReason("");
     setVerifyingDoc(null);
   };
+
+  const handleReassign = () => {
+    if (student) {
+        // In a real app, this would be an API call.
+        // Here, we just update the local state.
+        const updatedStudent = { ...student, assignedConsultantId: selectedConsultant };
+        setStudent(updatedStudent);
+        // Also update the main students array for consistency across the app
+        const studentIndex = students.findIndex(s => s.id === student.id);
+        if (studentIndex !== -1) {
+            students[studentIndex] = updatedStudent;
+        }
+        setReassignDialogOpen(false);
+    }
+  };
+
+  const consultants = allUsers.filter(u => u.role === 'Consultant');
   
   return (
     <AppLayout>
@@ -323,10 +340,38 @@ function StudentProfilePage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <CardTitle>Consultant</CardTitle>
-                        <Button variant="outline" size="sm">
-                            <UserCheck className="mr-2 h-4 w-4" />
-                            Re-assign
-                        </Button>
+                        <Dialog open={isReassignDialogOpen} onOpenChange={setReassignDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" size="sm">
+                                    <UserCheck className="mr-2 h-4 w-4" />
+                                    Re-assign
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Re-assign Consultant</DialogTitle>
+                                    <DialogDescription>
+                                        Assign a new consultant to {student.fullName}. The new consultant will be notified.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="py-4">
+                                    <Select value={selectedConsultant} onValueChange={setSelectedConsultant}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select a consultant" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {consultants.map(c => (
+                                                <SelectItem key={c.id} value={c.id}>{c.fullName}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <DialogFooter>
+                                    <Button variant="outline" onClick={() => setReassignDialogOpen(false)}>Cancel</Button>
+                                    <Button onClick={handleReassign}>Save & Notify</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
                     </CardHeader>
                     <CardContent>
                        <p className="text-sm font-medium">{getConsultantName(student.assignedConsultantId)}</p>
