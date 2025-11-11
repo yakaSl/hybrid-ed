@@ -43,6 +43,16 @@
           "type": "object",
           "description": "User's preferences for receiving notifications.",
           "properties": {
+            "channels": {
+              "type": "object",
+              "description": "Preferred delivery channels for notifications.",
+              "properties": {
+                "email": { "type": "boolean", "default": true },
+                "inApp": { "type": "boolean", "default": true },
+                "sms": { "type": "boolean", "default": false },
+                "desktop": { "type": "boolean", "default": false }
+              }
+            },
             "taskAssigned": {
               "type": "boolean",
               "description": "Notify when a task is assigned."
