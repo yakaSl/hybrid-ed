@@ -1,0 +1,135 @@
+/**
+ * @fileoverview Firestore Security Rules for StudyFlow application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles,
+ * combined with role-based access control for admin privileges.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profile data.  Access is restricted to the
+ *   owning user and admins.
+ * - /login_attempts/{loginAttemptId}: Stores login attempts for auditing.
+ *   Accessible to the user associated with the attempt and admins.
+ * - /roles_admin/{userId}: Indicates admin status via document existence.
+ *
+ * Key Security Decisions:
+ * - User data is strictly controlled by the owning user.
+ * - Admin privileges are determined by presence in the `/roles_admin` collection.
+ * - The login_attempts collection can only be written to.
+ * - User listing is not permitted due to privacy concerns.
+ *
+ * Denormalization for Authorization:
+ * - Admin status is determined by the existence of a document in `/roles_admin/{userId}`
+ *   which matches the request's auth UID, avoiding costly `get()` calls to determine
+ *   admin privileges.
+ *
+ * Structural Segregation:
+ * - Admin roles are stored in a separate collection (/roles_admin) rather than
+ *   being embedded within the user document. This separation simplifies security
+ *   rules and improves performance.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the user is signed in.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Verifies user authentication.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user ID matches the provided user ID.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Enforces ownership based on user ID.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is an admin.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Checks for admin role via document existence.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Checks if the authenticated user is the owner and if the document exists.
+     * @path N/A
+     * @allow N/A
+     * @deny N/A
+     * @principle Checks for both ownership and document existence.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rules for user profile documents.
+     * @path /users/{userId}
+     * @allow (get) User 'user123' can read their own profile.
+     * @allow (create) User 'user123' can create their own profile if the ID matches.
+     * @allow (update) User 'user123' can update their own profile.
+     * @allow (delete) User 'user123' can delete their own profile.
+     * @deny (get) User 'user456' cannot read user 'user123' profile.
+     * @deny (create) User 'user123' cannot create user 'user456' profile.
+     * @principle Enforces document ownership for read/write operations and allows admins access.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false; // Listing users is disallowed.
+
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id || isAdmin();
+      allow delete: if isExistingOwner(userId) || isAdmin();
+    }
+
+    /**
+     * @description Rules for login attempt documents.
+     * @path /login_attempts/{loginAttemptId}
+     * @allow (create) Any signed-in user can create a login attempt log with their user ID.
+     * @deny (get) Regular user cannot read another user's login attempts.
+     * @deny (update) Regular user cannot update login attempts.
+     * @deny (delete) Regular user cannot delete login attempts.
+     * @principle Restricts read access to admins, enforces user association on create.
+     */
+    match /login_attempts/{loginAttemptId} {
+      allow get: if isAdmin();
+      allow list: if false; // Listing login attempts is disallowed for non-admins.
+
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid || isAdmin();
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for admin role assignment.
+     * @path /roles_admin/{userId}
+     * @allow (get) Any signed-in user can check if they are an admin by reading this document.
+     * @allow (create) Only admins can assign admin roles.
+     * @allow (delete) Only admins can revoke admin roles.
+     * @deny (update) No updates allowed in the roles_admin collection.
+     * @principle Role assignment based on document existence, restricted to admins.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin() || isOwner(userId);
+      allow list: if false; // Listing admins is disallowed.
+
+      allow create: if isAdmin();
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+  }
+}
