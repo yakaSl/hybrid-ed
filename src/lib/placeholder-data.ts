@@ -162,7 +162,7 @@ export interface User {
   role: UserRole;
 }
 
-export const users: User[] = [
+export let users: User[] = [
   { id: 'user-1', fullName: 'Super Admin', email: 'super.admin@studyflow.com', role: 'Super Admin' },
   { id: 'user-2', fullName: 'Admin User', email: 'admin@studyflow.com', role: 'Admin' },
   { id: 'consultant-1', fullName: 'Alice', email: 'consultant@studyflow.com', role: 'Consultant' },
@@ -171,6 +171,12 @@ export const users: User[] = [
   { id: 'user-5', fullName: 'Finance Officer', email: 'finance.officer@studyflow.com', role: 'Finance Officer' },
   { id: 'user-6', fullName: 'Student User', email: 'student@studyflow.com', role: 'Client (Student)' },
 ];
+
+export const addUser = (userData: User) => {
+    if (!users.find(u => u.id === userData.id)) {
+        users.push(userData);
+    }
+}
 
 export type AppointmentStatus = "Scheduled" | "Completed" | "Rescheduled" | "Cancelled";
 

@@ -14,10 +14,13 @@ import { Label } from "@/components/ui/label";
 import { useAuth, useUser } from "@/firebase";
 import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
 import { useToast } from "@/hooks/use-toast";
+import { addUser } from "@/lib/placeholder-data";
 import { GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { doc, setDoc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
@@ -25,6 +28,7 @@ export default function RegisterPage() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
@@ -36,18 +40,53 @@ export default function RegisterPage() {
     }
   }, [user, isUserLoading, router]);
 
-  const handleRegister = () => {
-    // In a real app, you would also handle creating the 'User' and 'Student' documents in Firestore.
-    // For now, this creates the auth user and sets their display name.
-    initiateEmailSignUp(auth, email, password, fullName)
-      .catch((error) => {
-        console.error("Sign up error:", error.message);
-        toast({
-            variant: "destructive",
-            title: "Registration Failed",
-            description: error.message,
-        });
+  const handleRegister = async () => {
+    try {
+      const userCredential = await initiateEmailSignUp(auth, email, password, fullName);
+      const newUser = userCredential.user;
+
+      // Now create the associated Firestore documents
+      // In a real app, you would use Firestore transactions for this to ensure data consistency
+      const userDocRef = doc(firestore, 'users', newUser.uid);
+      await setDoc(userDocRef, {
+        id: newUser.uid,
+        fullName: fullName,
+        email: email,
+        role: 'Client (Student)',
+        contactNumber: phone,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       });
+      
+      const roleDocRef = doc(firestore, 'roles', newUser.uid);
+      await setDoc(roleDocRef, {
+        role: 'Client (Student)'
+      });
+
+      // This is a local placeholder update, in a real app this would be handled by your state management
+      addUser({
+        id: newUser.uid,
+        fullName,
+        email,
+        role: 'Client (Student)',
+      });
+
+      toast({
+        title: "Registration Successful",
+        description: "Your account has been created.",
+      });
+      
+      // The onAuthStateChanged listener in the provider will handle the redirect
+      // router.push('/'); // This is handled globally
+
+    } catch (error: any) {
+      console.error("Sign up error:", error.message);
+      toast({
+          variant: "destructive",
+          title: "Registration Failed",
+          description: error.code === 'auth/email-already-in-use' ? 'This email is already registered.' : error.message,
+      });
+    }
   };
 
   if (isUserLoading) {

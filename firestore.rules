@@ -122,7 +122,8 @@ service cloud.firestore {
      * @path /users/{userId}
      */
     match /users/{userId} {
-      allow read, write: if isOwner(userId) || isSuperAdmin();
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId) || isSuperAdmin();
       allow create: if isOwner(userId); // Any user can create their own profile.
       allow list: if isAdmin();
     }
@@ -134,7 +135,8 @@ service cloud.firestore {
     match /students/{studentId} {
       allow read: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
       allow list: if canManageStudents();
-      allow create: if isSuperAdmin() || isAdmin() || isConsultant();
+      // Allow a user to create their own student profile, or an admin/consultant to create one.
+      allow create: if isOwner(request.resource.data.userId) || canManageStudents();
       allow update: if isSuperAdmin() || isAdmin() || isAssignedConsultant(studentId);
       allow delete: if isSuperAdmin() || isAdmin();
 
@@ -350,7 +352,10 @@ service cloud.firestore {
     match /roles/{userId} {
       allow read: if isSignedIn();
       allow list: if isSuperAdmin();
-      allow create, update, delete: if isSuperAdmin();
+      // Allow a user to create their own role document, but only to set themselves as a "Client (Student)".
+      allow create: if isOwner(userId) && request.resource.data.role == 'Client (Student)';
+      // Only a Super Admin can change roles.
+      allow update, delete: if isSuperAdmin();
     }
 
     /**

@@ -5,7 +5,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   updateProfile,
-  // Assume getAuth and app are initialized elsewhere
+  UserCredential
 } from 'firebase/auth';
 
 /** Initiate anonymous sign-in (non-blocking). */
@@ -19,7 +19,7 @@ export function initiateAnonymousSignIn(authInstance: Auth): void {
 }
 
 /** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, displayName?: string): Promise<void> {
+export function initiateEmailSignUp(authInstance: Auth, email: string, password: string, displayName?: string): Promise<UserCredential> {
   // CRITICAL: Call createUserWithEmailAndPassword directly.
   return createUserWithEmailAndPassword(authInstance, email, password)
   .then((userCredential) => {
@@ -27,8 +27,9 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
     if (userCredential.user && displayName) {
       return updateProfile(userCredential.user, {
         displayName: displayName,
-      });
+      }).then(() => userCredential); // Pass the credential through
     }
+    return userCredential;
   });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
