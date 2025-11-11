@@ -83,6 +83,14 @@ service cloud.firestore {
     function isAssignedConsultant(studentId) {
         return request.auth.uid == get(/databases/$(database)/documents/students/$(studentId)).data.assignedConsultantId;
     }
+    
+    /**
+     * @description Checks if the user is the student themselves.
+     */
+    function isStudentOwner(studentId) {
+      let studentUserId = get(/databases/$(database)/documents/students/$(studentId)).data.userId;
+      return isOwner(studentUserId);
+    }
 
     /**
      * @description Checks if the user has permission to manage students.
@@ -106,10 +114,20 @@ service cloud.firestore {
      * @path /students/{studentId}
      */
     match /students/{studentId} {
-      allow read, list: if isSignedIn(); // More specific reads can be handled in client logic
+      allow read: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
+      allow list: if isSignedIn(); // More specific reads can be handled in client logic
       allow create: if isSuperAdmin() || isAdmin() || isConsultant();
       allow update: if isSuperAdmin() || isAdmin() || isAssignedConsultant(studentId);
       allow delete: if isSuperAdmin() || isAdmin();
+
+      /**
+       * @description Rules for student documents.
+       * @path /students/{studentId}/documents/{documentId}
+       */
+      match /documents/{documentId} {
+        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
+        allow create, update, delete: if isAssignedConsultant(studentId) || isAdmin();
+      }
     }
 
     /**
@@ -145,3 +163,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

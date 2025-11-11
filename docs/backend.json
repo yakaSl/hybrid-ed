@@ -52,11 +52,15 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Student",
       "type": "object",
-      "description": "Represents a student profile in the StudyFlow system.",
+      "description": "Represents a student profile in the StudyFlow system. A student is also a 'Client (Student)' user.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the Student entity (e.g., S001)."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The corresponding user ID from the users collection."
         },
         "fullName": {
           "type": "string",
@@ -132,6 +136,7 @@
       },
       "required": [
         "id",
+        "userId",
         "fullName",
         "email",
         "phoneNumber",
