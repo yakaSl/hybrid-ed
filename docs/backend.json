@@ -222,6 +222,45 @@
       },
       "required": ["id", "studentId", "fileName", "fileUrl", "documentType", "status", "uploadedBy"]
     },
+    "DocumentType": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Document Type",
+      "type": "object",
+      "description": "Defines a type of document required for an application checklist.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the document type (e.g., 'Passport')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the document."
+        },
+        "isRequired": {
+          "type": "boolean",
+          "description": "Whether this document is required or optional."
+        },
+        "country": {
+          "type": "string",
+          "description": "The country this document type applies to (e.g., 'Germany', 'USA')."
+        },
+        "expiryTracking": {
+          "type": "boolean",
+          "description": "Whether to track the expiry date for this document type."
+        },
+        "allowedFormats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of allowed file formats (e.g., 'pdf', 'jpg')."
+        }
+      },
+      "required": ["id", "name", "isRequired", "country"]
+    },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "LoginAttempt",
@@ -352,6 +391,22 @@
         }
       },
       {
+        "path": "/documentTypes/{documentTypeId}",
+        "definition": {
+          "entityName": "DocumentType",
+          "schema": {
+            "$ref": "#/backend/entities/DocumentType"
+          },
+          "description": "Stores the definitions for different types of documents that can be uploaded.",
+          "params": [
+            {
+              "name": "documentTypeId",
+              "description": "The unique identifier for the document type."
+            }
+          ]
+        }
+      },
+      {
         "path": "/login_attempts/{loginAttemptId}",
         "definition": {
           "entityName": "LoginAttempt",
@@ -384,6 +439,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for efficient role-based access control without needing to read user documents for every permission check."
+    "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for efficient role-based access control without needing to read user documents for every permission check. A new /documentTypes collection is added to allow admins to dynamically manage document checklists."
   }
 }

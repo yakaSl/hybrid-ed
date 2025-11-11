@@ -12,6 +12,7 @@
  *   Accessible to the user associated with the attempt and admins.
  * - /roles/{userId}: Stores the role for a given user, enabling role-based access control.
  * - /students/{studentId}: Stores student profile data with role-based access.
+ * - /documentTypes/{documentTypeId}: Stores document checklist templates.
  *
  * Key Security Decisions:
  * - User data is strictly controlled by the owning user.
@@ -109,6 +110,16 @@ service cloud.firestore {
       allow create: if isSuperAdmin() || isAdmin() || isConsultant();
       allow update: if isSuperAdmin() || isAdmin() || isAssignedConsultant(studentId);
       allow delete: if isSuperAdmin() || isAdmin();
+    }
+
+    /**
+     * @description Rules for document type definitions.
+     * @path /documentTypes/{documentTypeId}
+     */
+    match /documentTypes/{documentTypeId} {
+      allow read: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
     }
 
     /**
