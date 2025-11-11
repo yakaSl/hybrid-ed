@@ -530,7 +530,10 @@ function StudentProfilePage() {
                                                     <>
                                                     <DialogHeader>
                                                         <DialogTitle>Upload: {uploadingDoc?.name}</DialogTitle>
-                                                        <DialogDescription>{uploadingDoc?.description}</DialogDescription>
+                                                        <DialogDescription>
+                                                            {uploadingDoc?.description}
+                                                            <p className="text-xs text-muted-foreground mt-2">Supported formats: PDF, JPG, PNG, DOCX (max. 50MB)</p>
+                                                        </DialogDescription>
                                                     </DialogHeader>
                                                     <div className="space-y-4 py-4">
                                                         <div 

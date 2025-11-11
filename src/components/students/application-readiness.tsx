@@ -21,7 +21,8 @@ export function ApplicationReadiness({ checklist, documentStates }: ApplicationR
             verifiedCount: 0,
             pendingCount: 0,
             notUploadedCount: 0,
-            rejectedOrExpiredCount: 0
+            rejectedOrExpiredCount: 0,
+            totalDocs: 0
         };
     }
 
