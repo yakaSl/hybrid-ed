@@ -13,6 +13,7 @@
  * - /roles/{userId}: Stores the role for a given user, enabling role-based access control.
  * - /students/{studentId}: Stores student profile data with role-based access.
  * - /documentTypes/{documentTypeId}: Stores document checklist templates.
+ * - /universities/{universityId}: Stores master data for universities.
  *
  * Key Security Decisions:
  * - User data is strictly controlled by the owning user.
@@ -126,7 +127,7 @@ service cloud.firestore {
        */
       match /documents/{documentId} {
         allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-        allow create, update, delete: if isAssignedConsultant(studentId) || isAdmin();
+        allow create, update, delete: if isAssignedConsultant(studentId) || isAdmin() || isStudentOwner(studentId);
       }
     }
 
@@ -135,6 +136,16 @@ service cloud.firestore {
      * @path /documentTypes/{documentTypeId}
      */
     match /documentTypes/{documentTypeId} {
+      allow read: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for university master data.
+     * @path /universities/{universityId}
+     */
+    match /universities/{universityId} {
       allow read: if isSignedIn();
       allow list: if isSignedIn();
       allow create, update, delete: if isAdmin();

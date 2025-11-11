@@ -279,6 +279,78 @@
       },
       "required": ["id", "name", "isRequired", "country", "expiryTracking"]
     },
+    "University": {
+      "title": "University",
+      "type": "object",
+      "description": "Represents a university in the master database.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the University."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the university."
+        },
+        "country": {
+          "type": "string",
+          "description": "The country where the university is located."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city where the university is located."
+        },
+        "applicationType": {
+          "type": "string",
+          "enum": ["Direct", "Uni-Assist", "Other"],
+          "description": "The type of application process."
+        },
+        "websiteUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The official website of the university."
+        },
+        "applicationPortalUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL for the application portal."
+        },
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Contact email for the university admissions office."
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "Contact phone number for admissions."
+        },
+        "applicationFee": {
+          "type": "number",
+          "description": "The application fee."
+        },
+        "processingTime": {
+          "type": "string",
+          "description": "Average application processing time (e.g., '4-6 weeks')."
+        },
+        "requiredDocuments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of required document types."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Inactive"],
+          "description": "The status of the university in the system."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Internal notes about the university."
+        }
+      },
+      "required": ["id", "name", "country", "status"]
+    },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "LoginAttempt",
@@ -424,6 +496,22 @@
           ]
         }
       },
+       {
+        "path": "/universities/{universityId}",
+        "definition": {
+          "entityName": "University",
+          "schema": {
+            "$ref": "#/backend/entities/University"
+          },
+          "description": "Stores master data for universities.",
+          "params": [
+            {
+              "name": "universityId",
+              "description": "The unique identifier for the university."
+            }
+          ]
+        }
+      },
       {
         "path": "/login_attempts/{loginAttemptId}",
         "definition": {
@@ -457,7 +545,7 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for efficient role-based access control without needing to read user documents for every permission check. A new /documentTypes collection is added to allow admins to dynamically manage document checklists."
+    "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for efficient role-based access control without needing to read user documents for every permission check. New collections for /documentTypes and /universities have been added to allow admins to dynamically manage document checklists and university master data."
   }
 }
 
