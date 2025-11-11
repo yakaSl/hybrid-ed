@@ -1402,39 +1402,75 @@
     "Payment": {
       "title": "Payment",
       "type": "object",
-      "description": "Represents a payment to be made.",
+      "description": "Represents a payment transaction or a scheduled payment.",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "Unique identifier for the payment record."
         },
         "studentId": {
-          "type": "string"
+          "type": "string",
+          "description": "The ID of the student making the payment."
         },
         "amount": {
-          "type": "number"
+          "type": "number",
+          "description": "The amount of the payment."
         },
         "dueDate": {
           "type": "string",
-          "format": "date"
+          "format": "date",
+          "description": "The date the payment is due."
+        },
+        "paymentDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The actual date the payment was made."
         },
         "status": {
           "type": "string",
           "enum": [
             "Pending",
             "Paid",
-            "Overdue"
-          ]
+            "Overdue",
+            "Cancelled"
+          ],
+          "description": "The current status of the payment."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": [
+            "Cash",
+            "Bank Transfer",
+            "Card",
+            "Online"
+          ],
+          "description": "The method used for payment."
         },
         "description": {
           "type": "string",
-          "description": "What the payment is for."
+          "description": "A description of what the payment is for."
+        },
+        "referenceNumber": {
+          "type": "string",
+          "description": "A transaction or reference number from the payment provider."
+        },
+        "receiptNumber": {
+          "type": "string",
+          "description": "The internally generated receipt number."
+        },
+        "receivedBy": {
+          "type": "string",
+          "description": "The ID of the staff member who recorded the payment."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Internal notes related to the payment."
         }
       },
       "required": [
         "id",
         "studentId",
         "amount",
-        "dueDate",
         "status"
       ]
     },
@@ -2154,3 +2190,4 @@
     "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for role-based access control without needing to read user documents for every permission check. New collections for /documentTypes and /universities have been added to allow admins to dynamically manage document checklists and university master data."
   }
 }
+    
