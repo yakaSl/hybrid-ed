@@ -32,22 +32,24 @@ export default function DashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
-      return;
+    // This effect handles redirection based on user and role states.
+    // It's crucial that this only runs *after* the initial loading is complete.
+    if (isUserLoading || isRoleLoading) {
+      return; // Wait until loading is done
     }
 
-    if (!isRoleLoading && role && user) {
-        if (role === 'Client (Student)') {
-            // In a real app, you would look up the student record associated with the userId.
-            // For now, we'll redirect to a hardcoded student ID.
-            const studentId = '1';
-            router.push(`/students/${studentId}`);
-        }
+    if (!user) {
+      router.push('/login');
+    } else if (role === 'Client (Student)') {
+      // In a real app, you would look up the student record associated with the userId.
+      // For now, we'll redirect to a hardcoded student ID.
+      const studentId = '1';
+      router.push(`/students/${studentId}`);
     }
   }, [user, isUserLoading, role, isRoleLoading, router]);
 
   if (isUserLoading || isRoleLoading || !user || role === 'Client (Student)') {
+    // While loading or if the user is a student who will be redirected, show a loading indicator.
     return <div>Loading...</div>; // Or a proper loading spinner
   }
 
