@@ -255,18 +255,32 @@
     "Communication": {
       "title": "Communication",
       "type": "object",
-      "description": "Represents a correspondence related to an application.",
+      "description": "Represents a correspondence (e.g., email, note) related to an application.",
       "properties": {
         "id": { "type": "string" },
         "applicationId": { "type": "string" },
+        "type": { "type": "string", "enum": ["Email", "Phone", "Note"], "description": "The type of communication." },
+        "direction": { "type": "string", "enum": ["Incoming", "Outgoing"], "description": "The direction of the communication." },
+        "from": { "type": "string", "format": "email", "description": "The sender's email address." },
+        "to": { "type": "string", "format": "email", "description": "The recipient's email address." },
+        "cc": { "type": "array", "items": { "type": "string", "format": "email" } },
         "subject": { "type": "string" },
+        "body": { "type": "string", "description": "The content of the communication." },
         "date": { "type": "string", "format": "date-time" },
-        "summary": { "type": "string" },
         "attachments": { "type": "array", "items": { "type": "string" } },
         "responseRequired": { "type": "boolean" },
-        "responseDeadline": { "type": "string", "format": "date" }
+        "responseDeadline": { "type": "string", "format": "date" },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Sent", "Delivered", "Opened", "Bounced", "Failed"],
+          "description": "The delivery status of the communication, if applicable."
+        },
+        "templateId": {
+          "type": "string",
+          "description": "The ID of the email template used, if any."
+        }
       },
-      "required": ["id", "applicationId", "subject", "date", "summary"]
+      "required": ["id", "applicationId", "type", "direction", "subject", "body", "date"]
     },
     "Document": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1195,4 +1209,3 @@
     "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for role-based access control without needing to read user documents for every permission check. New collections for /documentTypes and /universities have been added to allow admins to dynamically manage document checklists and university master data."
   }
 }
-    
