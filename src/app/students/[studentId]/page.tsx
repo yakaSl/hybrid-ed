@@ -9,9 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { students, applications, Task, tasks } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File, X, History } from "lucide-react";
+import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
@@ -36,6 +37,8 @@ interface DocumentVersion {
     fileName?: string;
     fileSize?: number;
     uploadDate?: string;
+    uploadedBy?: string;
+    rejectionReason?: string;
 }
 
 interface DocumentState {
@@ -49,6 +52,9 @@ function StudentProfilePage() {
     const studentId = params.studentId as string;
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [uploadingDoc, setUploadingDoc] = useState<DocumentChecklistItem | null>(null);
+    const [rejectionReason, setRejectionReason] = useState("");
+    const [verifyingDoc, setVerifyingDoc] = useState<{ docId: string; version: number } | null>(null);
+
 
     const student = students.find((s) => s.id === studentId);
     
@@ -117,6 +123,7 @@ function StudentProfilePage() {
             fileName: newFileName,
             fileSize: selectedFile.size,
             uploadDate: new Date().toLocaleDateString(),
+            uploadedBy: user?.displayName || 'Consultant'
         };
 
         setDocumentStates(prev => ({
@@ -129,7 +136,6 @@ function StudentProfilePage() {
 
         setSelectedFile(null);
         setUploadingDoc(null);
-        // This would be inside a DialogClose, so it closes automatically.
     }
   }
   
@@ -143,6 +149,29 @@ function StudentProfilePage() {
     };
     return <Badge className={`${styles[status]} hover:${styles[status]}`}>{status}</Badge>;
   }
+
+  const handleVerification = (docId: string, version: number, newStatus: "Verified" | "Rejected") => {
+    setDocumentStates(prev => {
+        const docState = prev[docId];
+        const updatedVersions = docState.versions.map(v => {
+            if (v.version === version) {
+                const updatedVersion = { ...v, status: newStatus };
+                if (newStatus === "Rejected") {
+                    updatedVersion.rejectionReason = rejectionReason;
+                }
+                return updatedVersion;
+            }
+            return v;
+        });
+        return {
+            ...prev,
+            [docId]: { ...docState, versions: updatedVersions }
+        };
+    });
+    setRejectionReason("");
+    setVerifyingDoc(null);
+  };
+
 
   return (
     <AppLayout>
@@ -244,7 +273,8 @@ function StudentProfilePage() {
                                 <CardDescription>Required documents for {student.preferredCountry}.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                            <Dialog onOpenChange={() => setSelectedFile(null)}>
+                            <Dialog>
+                                <Dialog onOpenChange={(isOpen) => !isOpen && setVerifyingDoc(null)}>
                                 {countryChecklist ? (
                                     countryChecklist.items.map(item => {
                                         const docState = documentStates[item.id];
@@ -257,7 +287,13 @@ function StudentProfilePage() {
                                                 <p className="font-medium">{item.name}</p>
                                                 <p className="text-sm text-muted-foreground">{item.description}</p>
                                                 {latestVersion && (
-                                                    <p className="text-xs text-blue-500 mt-1">{latestVersion.fileName} (v{latestVersion.version})</p>
+                                                    <div className="text-xs text-muted-foreground mt-1 space-y-1">
+                                                        <p><span className="font-medium text-blue-500">{latestVersion.fileName}</span> (v{latestVersion.version})</p>
+                                                        <p>Uploaded by {latestVersion.uploadedBy} on {latestVersion.uploadDate}</p>
+                                                        {latestVersion.status === "Rejected" && latestVersion.rejectionReason && (
+                                                            <p className="text-red-500">Reason: {latestVersion.rejectionReason}</p>
+                                                        )}
+                                                    </div>
                                                 )}
                                             </div>
                                             <div className="flex items-center gap-2">
@@ -267,54 +303,102 @@ function StudentProfilePage() {
                                                         <History className="h-4 w-4" />
                                                     </Button>
                                                 )}
+
+                                                {status === "Uploaded - Pending Verification" && (
+                                                    <>
+                                                     <Button variant="outline" size="sm" className="h-8 border-green-500 text-green-500 hover:bg-green-50 hover:text-green-600" onClick={() => handleVerification(item.id, latestVersion!.version, "Verified")}>
+                                                        <ThumbsUp className="mr-2 h-4 w-4" />
+                                                        Verify
+                                                     </Button>
+                                                     <DialogTrigger asChild>
+                                                        <Button variant="outline" size="sm" className="h-8 border-red-500 text-red-500 hover:bg-red-50 hover:text-red-600" onClick={() => setVerifyingDoc({docId: item.id, version: latestVersion!.version })}>
+                                                           <ThumbsDown className="mr-2 h-4 w-4" />
+                                                           Reject
+                                                        </Button>
+                                                     </DialogTrigger>
+                                                    </>
+                                                )}
+                                                
+                                                {(status === "Not Uploaded" || status === "Rejected" || status === "Verified") && (
                                                 <DialogTrigger asChild>
-                                                    <Button variant="outline" size="sm" onClick={() => setUploadingDoc(item)}>
+                                                    <Button variant="outline" size="sm" onClick={() => { setUploadingDoc(item); setSelectedFile(null); }}>
                                                         {latestVersion ? 'Upload New Version' : 'Upload'}
                                                     </Button>
                                                 </DialogTrigger>
+                                                )}
                                             </div>
                                         </div>
                                     )})
                                 ) : (
                                     <p>No document checklist found for {student.preferredCountry}.</p>
                                 )}
-                                <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>Upload: {uploadingDoc?.name}</DialogTitle>
-                                        <DialogDescription>{uploadingDoc?.description}</DialogDescription>
-                                    </DialogHeader>
-                                    <div className="space-y-4 py-4">
-                                        {!selectedFile ? (
-                                            <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                                                <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
-                                                <p className="mt-2 text-sm text-muted-foreground">Drag & drop a file here, or click to select a file</p>
-                                                <Input id="file-upload" type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleFileSelect}/>
-                                            </div>
-                                        ) : (
-                                            <div className="relative rounded-lg border p-4 flex items-center justify-between">
-                                                <div className="flex items-center gap-3">
-                                                    <File className="h-6 w-6 text-primary" />
-                                                    <div>
-                                                        <p className="text-sm font-medium">{selectedFile.name}</p>
-                                                        <p className="text-xs text-muted-foreground">{(selectedFile.size / 1024).toFixed(2)} KB</p>
-                                                    </div>
-                                                </div>
-                                                <Button variant="ghost" size="icon" onClick={() => setSelectedFile(null)}>
-                                                    <X className="h-4 w-4" />
+                                <DialogContent className="sm:max-w-[425px]">
+                                    {verifyingDoc ? (
+                                        <>
+                                        <DialogHeader>
+                                            <DialogTitle>Reject Document</DialogTitle>
+                                            <DialogDescription>
+                                            Please provide a reason for rejecting this document. This will be visible to the uploader.
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <div className="py-4">
+                                            <Textarea 
+                                                placeholder="e.g., Document is blurry, incorrect document type..."
+                                                value={rejectionReason}
+                                                onChange={(e) => setRejectionReason(e.target.value)}
+                                            />
+                                        </div>
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button type="button" variant="outline">Cancel</Button>
+                                            </DialogClose>
+                                            <DialogClose asChild>
+                                                <Button variant="destructive" onClick={() => handleVerification(verifyingDoc.docId, verifyingDoc.version, "Rejected")} disabled={!rejectionReason}>
+                                                    Confirm Rejection
                                                 </Button>
-                                            </div>
-                                        )}
-                                    </div>
-                                    <DialogFooter>
-                                        <DialogClose asChild>
-                                            <Button type="button" variant="outline">Cancel</Button>
-                                        </DialogClose>
-                                        <DialogClose asChild>
-                                            <Button onClick={handleUpload} disabled={!selectedFile}>Upload & Save</Button>
-                                        </DialogClose>
-                                    </DialogFooter>
+                                            </DialogClose>
+                                        </DialogFooter>
+                                        </>
+                                    ) : (
+                                        <>
+                                        <DialogHeader>
+                                            <DialogTitle>Upload: {uploadingDoc?.name}</DialogTitle>
+                                            <DialogDescription>{uploadingDoc?.description}</DialogDescription>
+                                        </DialogHeader>
+                                        <div className="space-y-4 py-4">
+                                            {!selectedFile ? (
+                                                <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                                                    <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
+                                                    <p className="mt-2 text-sm text-muted-foreground">Drag & drop a file here, or click to select a file</p>
+                                                    <Input id="file-upload" type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleFileSelect}/>
+                                                </div>
+                                            ) : (
+                                                <div className="relative rounded-lg border p-4 flex items-center justify-between">
+                                                    <div className="flex items-center gap-3">
+                                                        <FileIcon className="h-6 w-6 text-primary" />
+                                                        <div>
+                                                            <p className="text-sm font-medium">{selectedFile.name}</p>
+                                                            <p className="text-xs text-muted-foreground">{(selectedFile.size / 1024).toFixed(2)} KB</p>
+                                                        </div>
+                                                    </div>
+                                                    <Button variant="ghost" size="icon" onClick={() => setSelectedFile(null)}>
+                                                        <X className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button type="button" variant="outline">Cancel</Button>
+                                            </DialogClose>
+                                            <DialogClose asChild>
+                                                <Button onClick={handleUpload} disabled={!selectedFile}>Upload & Save</Button>
+                                            </DialogClose>
+                                        </DialogFooter>
+                                        </>
+                                    )}
                                 </DialogContent>
-                            </Dialog>
+                                </Dialog>
                             </CardContent>
                         </Card>
                     </TabsContent>
@@ -373,5 +457,3 @@ const ApplicationsTable = ({ applications, showStudent = true }: { applications:
     </Table>
   );
 };
-
-    
