@@ -499,7 +499,7 @@ function StudentProfilePage() {
                                                     )}
                                                 </div>
                                             </div>
-                                            <DialogContent className="sm:max-w-[425px]">
+                                            <DialogContent className="sm:max-w-md">
                                                 {verifyingDoc && verifyingDoc.docId === item.id ? (
                                                     <>
                                                     <DialogHeader>
@@ -533,19 +533,28 @@ function StudentProfilePage() {
                                                         <DialogDescription>{uploadingDoc?.description}</DialogDescription>
                                                     </DialogHeader>
                                                     <div className="space-y-4 py-4">
-                                                        {!selectedFile ? (
-                                                            <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                                                                <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
-                                                                <p className="mt-2 text-sm text-muted-foreground">Drag & drop a file here, or click to select a file</p>
-                                                                <Input id="file-upload" type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleFileSelect}/>
-                                                            </div>
-                                                        ) : (
+                                                        <div 
+                                                            className="relative flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+                                                            onDragOver={(e) => e.preventDefault()}
+                                                            onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files) setSelectedFile(e.dataTransfer.files[0]); }}
+                                                        >
+                                                            <UploadCloud className="w-10 h-10 text-gray-500" />
+                                                            <p className="mt-2 text-sm text-muted-foreground">
+                                                                <span className="font-semibold">Click to upload</span> or drag and drop
+                                                            </p>
+                                                            <p className="text-xs text-muted-foreground">
+                                                                PDF, JPG, PNG, DOCX (max. 50MB)
+                                                            </p>
+                                                            <Input id="file-upload" type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleFileSelect} accept=".pdf,.jpg,.jpeg,.png,.docx"/>
+                                                        </div>
+                                                        
+                                                        {selectedFile && (
                                                             <div className="relative rounded-lg border p-4 flex items-center justify-between">
                                                                 <div className="flex items-center gap-3">
                                                                     <FileIcon className="h-6 w-6 text-primary" />
                                                                     <div>
                                                                         <p className="text-sm font-medium">{selectedFile.name}</p>
-                                                                        <p className="text-xs text-muted-foreground">{(selectedFile.size / 1024).toFixed(2)} KB</p>
+                                                                        <p className="text-xs text-muted-foreground">{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
                                                                     </div>
                                                                 </div>
                                                                 <Button variant="ghost" size="icon" onClick={() => setSelectedFile(null)}>
@@ -770,5 +779,7 @@ function StudentProfilePage() {
 }
 
 export default StudentProfilePage;
+
+    
 
     
