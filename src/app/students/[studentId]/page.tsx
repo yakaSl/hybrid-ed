@@ -6,13 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { students, applications, Task, tasks } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle } from "lucide-react";
+import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File, X } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
     Table,
     TableHeader,
@@ -21,16 +24,37 @@ import {
     TableBody,
     TableCell,
   } from "@/components/ui/table";
-import { documentTemplates } from "@/lib/document-templates";
+import { documentTemplates, DocumentChecklistItem } from "@/lib/document-templates";
+import { Badge } from "@/components/ui/badge";
+
+
+type DocumentStatus = "Not Uploaded" | "Uploaded - Pending Verification" | "Verified" | "Rejected" | "Expired";
+
+interface DocumentState {
+    status: DocumentStatus;
+    fileName?: string;
+    fileSize?: number;
+    uploadDate?: string;
+}
 
 function StudentProfilePage() {
     const { user, isUserLoading } = useUser();
     const router = useRouter();
     const params = useParams();
     const studentId = params.studentId as string;
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [uploadingDoc, setUploadingDoc] = useState<DocumentChecklistItem | null>(null);
 
     const student = students.find((s) => s.id === studentId);
     
+    const countryChecklist = documentTemplates.find(template => template.country === student?.preferredCountry);
+    const initialDocStates = countryChecklist?.items.reduce((acc, item) => {
+        acc[item.id] = { status: "Not Uploaded" };
+        return acc;
+    }, {} as Record<string, DocumentState>) || {};
+
+    const [documentStates, setDocumentStates] = useState<Record<string, DocumentState>>(initialDocStates);
+
     useEffect(() => {
         if (!isUserLoading && !user) {
         router.push('/login');
@@ -47,7 +71,6 @@ function StudentProfilePage() {
 
     const studentApplications = applications.filter(app => app.studentId === student.id);
     const studentTasks = tasks.filter(task => task.assignedTo === student.id || task.title.includes(student.fullName.split(' ')[0]));
-    const countryChecklist = documentTemplates.find(template => template.country === student.preferredCountry);
 
 
   const getStudentAvatar = (avatarId: string) => {
@@ -64,6 +87,46 @@ function StudentProfilePage() {
         'consultant-2': 'Bob'
     }
     return consultants[consultantId] || 'Unassigned';
+  }
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+        setSelectedFile(e.target.files[0]);
+    }
+  }
+
+  const handleUpload = () => {
+    if (selectedFile && uploadingDoc) {
+        const studentIdFormatted = student.id.padStart(4, '0');
+        const docTypeFormatted = uploadingDoc.name.replace(/\s+/g, '');
+        const dateFormatted = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        const extension = selectedFile.name.split('.').pop();
+        const newFileName = `${studentIdFormatted}_${docTypeFormatted}_${dateFormatted}_v1.${extension}`;
+
+        setDocumentStates(prev => ({
+            ...prev,
+            [uploadingDoc.id]: {
+                status: 'Uploaded - Pending Verification',
+                fileName: newFileName,
+                fileSize: selectedFile.size,
+                uploadDate: new Date().toLocaleDateString(),
+            }
+        }));
+        setSelectedFile(null);
+        setUploadingDoc(null);
+        // This would be inside a DialogClose, so it closes automatically.
+    }
+  }
+  
+  const getStatusBadge = (status: DocumentStatus) => {
+    const styles: Record<DocumentStatus, string> = {
+        "Not Uploaded": "bg-gray-100 text-gray-800",
+        "Uploaded - Pending Verification": "bg-yellow-100 text-yellow-800",
+        "Verified": "bg-green-100 text-green-800",
+        "Rejected": "bg-red-100 text-red-800",
+        "Expired": "bg-orange-100 text-orange-800",
+    };
+    return <Badge className={styles[status]}>{status}</Badge>;
   }
 
   return (
@@ -138,7 +201,7 @@ function StudentProfilePage() {
 
             {/* Right Column - Tabs for details */}
             <div className="md:col-span-2 space-y-4">
-                 <Tabs defaultValue="applications">
+                 <Tabs defaultValue="documents">
                     <TabsList>
                         <TabsTrigger value="applications">Applications</TabsTrigger>
                         <TabsTrigger value="documents">Documents</TabsTrigger>
@@ -166,23 +229,65 @@ function StudentProfilePage() {
                                 <CardDescription>Required documents for {student.preferredCountry}.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
+                            <Dialog onOpenChange={() => setSelectedFile(null)}>
                                 {countryChecklist ? (
                                     countryChecklist.items.map(item => (
                                         <div key={item.id} className="flex justify-between items-center p-3 rounded-md border bg-card">
                                             <div>
                                                 <p className="font-medium">{item.name}</p>
                                                 <p className="text-sm text-muted-foreground">{item.description}</p>
+                                                {documentStates[item.id]?.status !== 'Not Uploaded' && (
+                                                    <p className="text-xs text-blue-500 mt-1">{documentStates[item.id].fileName}</p>
+                                                )}
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                {/* Placeholder for status */}
-                                                <span className="text-sm text-gray-500">Not Uploaded</span> 
-                                                <Button variant="outline" size="sm">Upload</Button>
+                                                {getStatusBadge(documentStates[item.id]?.status || "Not Uploaded")}
+                                                <DialogTrigger asChild>
+                                                    <Button variant="outline" size="sm" onClick={() => setUploadingDoc(item)}>Upload</Button>
+                                                </DialogTrigger>
                                             </div>
                                         </div>
                                     ))
                                 ) : (
                                     <p>No document checklist found for {student.preferredCountry}.</p>
                                 )}
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Upload: {uploadingDoc?.name}</DialogTitle>
+                                        <DialogDescription>{uploadingDoc?.description}</DialogDescription>
+                                    </DialogHeader>
+                                    <div className="space-y-4 py-4">
+                                        {!selectedFile ? (
+                                            <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                                                <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
+                                                <p className="mt-2 text-sm text-muted-foreground">Drag & drop a file here, or click to select a file</p>
+                                                <Input id="file-upload" type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleFileSelect}/>
+                                            </div>
+                                        ) : (
+                                            <div className="relative rounded-lg border p-4 flex items-center justify-between">
+                                                <div className="flex items-center gap-3">
+                                                    <File className="h-6 w-6 text-primary" />
+                                                    <div>
+                                                        <p className="text-sm font-medium">{selectedFile.name}</p>
+                                                        <p className="text-xs text-muted-foreground">{(selectedFile.size / 1024).toFixed(2)} KB</p>
+                                                    </div>
+                                                </div>
+                                                <Button variant="ghost" size="icon" onClick={() => setSelectedFile(null)}>
+                                                    <X className="h-4 w-4" />
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button type="button" variant="outline">Cancel</Button>
+                                        </DialogClose>
+                                        <DialogClose asChild>
+                                            <Button onClick={handleUpload} disabled={!selectedFile}>Upload & Save</Button>
+                                        </DialogClose>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
                             </CardContent>
                         </Card>
                     </TabsContent>
