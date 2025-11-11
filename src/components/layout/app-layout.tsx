@@ -6,7 +6,7 @@ import { GraduationCap } from "lucide-react";
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar collapsible="icon" variant="inset">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <div className="bg-primary text-primary-foreground p-2 rounded-lg">
@@ -22,14 +22,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <UserNav />
         </SidebarFooter>
       </Sidebar>
-      <SidebarRail />
       <SidebarInset>
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6 sticky top-0 bg-background/95 backdrop-blur z-10">
-          <div className="md:hidden">
-            <SidebarTrigger />
-          </div>
-          <div className="flex-1" />
-          <SidebarTrigger className="hidden md:flex" />
+          <SidebarTrigger />
         </div>
         {children}
       </SidebarInset>
