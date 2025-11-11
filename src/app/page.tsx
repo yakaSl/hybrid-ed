@@ -7,7 +7,7 @@
 import { AppLayout } from "@/components/layout/app-layout";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Users, FileText, CheckCircle, Clock } from "lucide-react";
+import { PlusCircle, Users, FileText, CheckCircle } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { applications, students } from "@/lib/placeholder-data";
@@ -16,6 +16,7 @@ import { RecentApplicationsTable } from "@/components/dashboard/recent-applicati
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { UpcomingDeadlinesCard } from "@/components/dashboard/upcoming-deadlines-card";
 
 /**
  * Renders the main dashboard page.
@@ -67,12 +68,7 @@ export default function DashboardPage() {
             icon={<CheckCircle className="h-4 w-4 text-muted-foreground" />}
             description="Successfully accepted applications"
           />
-          <StatCard
-            title="Upcoming Deadlines"
-            value="3"
-            icon={<Clock className="h-4 w-4 text-muted-foreground" />}
-            description="Tasks and deadlines due this week"
-          />
+          <UpcomingDeadlinesCard />
         </div>
 
         {/* Main Dashboard Content */}

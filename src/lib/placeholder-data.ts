@@ -38,6 +38,7 @@ export interface Application {
   program: string;
   status: ApplicationStatus;
   lastUpdated: string;
+  deadline: string;
 }
 
 export const students: Student[] = [
@@ -48,14 +49,18 @@ export const students: Student[] = [
   { id: "5", fullName: "Ava Jones", email: "ava@example.com", avatarId: "avatar5", phoneNumber: '202-555-0105', passportNumber: 'A56789012', dateOfBirth: '1999-12-05', nationality: 'New Zealander', preferredCountry: 'Canada', assignedConsultantId: 'consultant-1', notes: 'Has a strong portfolio for design programs.' },
 ];
 
+const d = new Date();
+const getFutureDate = (days: number) => new Date(d.getTime() + days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+
 export const applications: Application[] = [
-  { id: "app-1", studentId: "1", university: "University of Toronto", program: "Computer Science", status: "Offer Accepted", lastUpdated: "2 days ago" },
-  { id: "app-2", studentId: "2", university: "McGill University", program: "Mechanical Engineering", status: "Submitted", lastUpdated: "1 day ago" },
-  { id: "app-3", studentId: "3", university: "University of British Columbia", program: "Business Administration", status: "Document Collection", lastUpdated: "5 hours ago" },
-  { id: "app-4", studentId: "4", university: "University of Alberta", program: "Medicine", status: "Rejected", lastUpdated: "3 days ago" },
-  { id: "app-5", studentId: "5", university: "University of Waterloo", program: "Software Engineering", status: "Ready to Submit", lastUpdated: "1 week ago" },
-  { id: "app-6", studentId: "1", university: "Stanford University", program: "Data Science", status: "Under Review", lastUpdated: "4 days ago" },
-  { id: "app-7", studentId: "2", university: "Harvard University", program: "Law", status: "Additional Documents Requested", lastUpdated: "6 days ago" },
+  { id: "app-1", studentId: "1", university: "University of Toronto", program: "Computer Science", status: "Offer Accepted", lastUpdated: "2 days ago", deadline: getFutureDate(5) },
+  { id: "app-2", studentId: "2", university: "McGill University", program: "Mechanical Engineering", status: "Submitted", lastUpdated: "1 day ago", deadline: getFutureDate(12) },
+  { id: "app-3", studentId: "3", university: "University of British Columbia", program: "Business Administration", status: "Document Collection", lastUpdated: "5 hours ago", deadline: getFutureDate(25) },
+  { id: "app-4", studentId: "4", university: "University of Alberta", program: "Medicine", status: "Rejected", lastUpdated: "3 days ago", deadline: getFutureDate(-10) },
+  { id: "app-5", studentId: "5", university: "University of Waterloo", program: "Software Engineering", status: "Ready to Submit", lastUpdated: "1 week ago", deadline: getFutureDate(45) },
+  { id: "app-6", studentId: "1", university: "Stanford University", program: "Data Science", status: "Under Review", lastUpdated: "4 days ago", deadline: getFutureDate(80) },
+  { id: "app-7", studentId: "2", university: "Harvard University", program: "Law", status: "Additional Documents Requested", lastUpdated: "6 days ago", deadline: getFutureDate(3) },
 ];
 
 export interface Task {
