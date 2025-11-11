@@ -1,3 +1,4 @@
+
 'use client';
 
 import { AppLayout } from "@/components/layout/app-layout";
@@ -27,7 +28,7 @@ export default function ReportsPage() {
 
     return (
         <AppLayout>
-            <PageHeader title="Financial Reports" description="Generate and view financial reports.">
+            <PageHeader title="Reports & Analytics" description="Analyze operational and financial performance.">
                 <div className="flex items-center gap-4">
                     <div>
                         <Label htmlFor="date-range" className="text-sm font-normal">Date Range</Label>
@@ -49,44 +50,107 @@ export default function ReportsPage() {
                     </Button>
                 </div>
             </PageHeader>
-            <main className="flex-1 space-y-6 p-4 pt-6 md:p-8">
-                <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Revenue Report</CardTitle>
-                            <CardDescription>Breakdown of revenue streams.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-muted-foreground">Revenue reporting components will be displayed here.</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Outstanding Payments</CardTitle>
-                            <CardDescription>Analysis of pending and overdue payments.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-muted-foreground">Outstanding payments and aging analysis will be displayed here.</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Payment Collection Report</CardTitle>
-                            <CardDescription>Summary of collected payments.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-muted-foreground">Payment collection data will be displayed here.</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Commission Report</CardTitle>
-                            <CardDescription>Consultant commission earnings.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-muted-foreground">Commission reports will be displayed here.</p>
-                        </CardContent>
-                    </Card>
+            <main className="flex-1 space-y-8 p-4 pt-6 md:p-8">
+                {/* Student Reports */}
+                <div>
+                    <h3 className="text-2xl font-semibold tracking-tight mb-4">Student Reports</h3>
+                    <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Active Students</CardTitle>
+                                <CardDescription>All active students by status, consultant, and country.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Active student report components will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Student Pipeline</CardTitle>
+                                <CardDescription>From inquiry to enrollment, including drop-off analysis.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Student pipeline funnel chart will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Document Status</CardTitle>
+                                <CardDescription>Pending, verified, and expired document metrics.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Document status report will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+
+                {/* Application Reports */}
+                <div>
+                    <h3 className="text-2xl font-semibold tracking-tight mb-4">Application Reports</h3>
+                    <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Application Status</CardTitle>
+                                <CardDescription>Breakdown by status, university, and intake period.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Application status charts will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Application Success Rate</CardTitle>
+                                <CardDescription>Acceptance rates, rejection analysis, and processing times.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Success rate analytics will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Deadline Compliance</CardTitle>
+                                <CardDescription>Analysis of on-time, late, and missed application deadlines.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Deadline compliance data will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+
+                {/* Financial Reports */}
+                <div>
+                    <h3 className="text-2xl font-semibold tracking-tight mb-4">Financial Reports</h3>
+                    <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Revenue Report</CardTitle>
+                                <CardDescription>Breakdown of revenue streams by period, consultant, and country.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Revenue reporting components will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Outstanding Payments</CardTitle>
+                                <CardDescription>Pending, overdue, and aging analysis of payments.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Outstanding payments report will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader>
+                                <CardTitle>Payment Collection</CardTitle>
+                                <CardDescription>Summary of collected payments by method and consultant.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Payment collection data will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                    </div>
                 </div>
             </main>
         </AppLayout>

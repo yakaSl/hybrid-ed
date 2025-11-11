@@ -47,7 +47,7 @@ const mainNavGroups = [
   {
     label: "Analysis",
     items: [
-      { href: "/reports", label: "Reports", icon: LineChart },
+      { href: "/reports", label: "Analytics", icon: LineChart },
       { href: "/payments", label: "Payments", icon: Wallet },
     ],
   },
