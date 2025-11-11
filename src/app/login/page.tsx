@@ -11,22 +11,41 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "@/firebase";
+import { useAuth, useUser } from "@/firebase";
 import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
 import { GraduationCap } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const auth = useAuth();
   const router = useRouter();
+  const { user, isUserLoading } = useUser();
+
+  useEffect(() => {
+    // If user is loaded and logged in, redirect to dashboard
+    if (!isUserLoading && user) {
+      router.push('/');
+    }
+  }, [user, isUserLoading, router]);
+
 
   const handleLogin = () => {
     initiateEmailSignIn(auth, email, password);
-    router.push('/');
   };
+
+  // While checking user auth state, show a loading message
+  if (isUserLoading) {
+    return <div>Loading...</div>;
+  }
+  
+  // If user is already logged in, they will be redirected by the useEffect. 
+  // This prevents the login form from flashing while the redirect happens.
+  if (user) {
+    return null;
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
