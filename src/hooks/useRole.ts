@@ -3,15 +3,14 @@
 
 import { useState, useEffect } from 'react';
 import { doc } from 'firebase/firestore';
-import { useDoc, useFirestore, useUser } from '@/firebase';
+import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import type { UserRole } from '@/lib/placeholder-data';
-import { useMemo } from 'react';
 
 export function useRole(userId: string | undefined) {
     const firestore = useFirestore();
 
-    const roleRef = useMemo(() => {
-        if (!userId) return null;
+    const roleRef = useMemoFirebase(() => {
+        if (!firestore || !userId) return null;
         return doc(firestore, 'roles', userId);
     }, [firestore, userId]);
     

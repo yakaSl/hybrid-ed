@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
 import { UpcomingDeadlinesCard } from "@/components/dashboard/upcoming-deadlines-card";
 import Link from "next/link";
-import { collection, query, where } from "firebase/firestore";
+import { collection, query, where, collectionGroup } from "firebase/firestore";
 import { useRole } from "@/hooks/useRole";
 
 export default function DashboardPage() {
@@ -31,7 +31,7 @@ export default function DashboardPage() {
     return query(collection(firestore, 'tasks'), where('assignedTo', '==', user.uid));
   }, [firestore, user]);
   
-  const applicationsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'applications') : null, [firestore]);
+  const applicationsQuery = useMemoFirebase(() => firestore ? collectionGroup(firestore, 'applications') : null, [firestore]);
 
   const { data: students, isLoading: studentsLoading } = useCollection(studentsQuery);
   const { data: tasks, isLoading: tasksLoading } = useCollection(tasksQuery);
