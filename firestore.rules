@@ -361,6 +361,16 @@ service cloud.firestore {
         allow list: if isSignedIn();
         allow create, update, delete: if isAdmin();
     }
+
+    /**
+     * @description Rules for invoices.
+     * @path /invoices/{invoiceId}
+     */
+    match /invoices/{invoiceId} {
+        allow read, list: if isAdmin() || isStudentOwner(resource.data.studentId) || isAssignedConsultant(resource.data.studentId);
+        allow create, update: if isAdmin() || isAssignedConsultant(request.resource.data.studentId);
+        allow delete: if isAdmin();
+    }
   }
 }
     

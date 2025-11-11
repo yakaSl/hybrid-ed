@@ -1760,6 +1760,126 @@
         "studentId",
         "finalAmount"
       ]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "type": "object",
+      "description": "Represents an invoice for services rendered to a student.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Invoice."
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "description": "The auto-generated, sequential invoice number."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "The ID of the student being invoiced."
+        },
+        "invoiceDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the invoice was issued."
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the payment is due."
+        },
+        "lineItems": {
+          "type": "array",
+          "description": "A list of services or products being invoiced.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "number"
+              },
+              "unitPrice": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "description",
+              "quantity",
+              "unitPrice",
+              "total"
+            ]
+          }
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "The total amount before taxes."
+        },
+        "taxDetails": {
+          "type": "object",
+          "properties": {
+            "taxRate": {
+              "type": "number",
+              "description": "The tax rate applied (e.g., 15 for 15%)."
+            },
+            "taxAmount": {
+              "type": "number",
+              "description": "The total tax amount."
+            }
+          }
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The final amount due (subtotal + tax)."
+        },
+        "amountPaid": {
+          "type": "number",
+          "description": "The amount that has been paid so far."
+        },
+        "balanceDue": {
+          "type": "number",
+          "description": "The remaining balance."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Draft",
+            "Sent",
+            "Paid",
+            "Partially Paid",
+            "Overdue",
+            "Void"
+          ],
+          "description": "The current status of the invoice."
+        },
+        "paymentInstructions": {
+          "type": "string",
+          "description": "Instructions for how the student can make a payment."
+        },
+        "termsAndConditions": {
+          "type": "string",
+          "description": "The terms and conditions of the invoice."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Internal notes for the invoice."
+        }
+      },
+      "required": [
+        "id",
+        "invoiceNumber",
+        "studentId",
+        "invoiceDate",
+        "dueDate",
+        "lineItems",
+        "subtotal",
+        "totalAmount",
+        "status"
+      ]
     }
   },
   "auth": {
@@ -2182,6 +2302,22 @@
             {
               "name": "packageId",
               "description": "The unique ID for the assigned package."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/invoices/{invoiceId}",
+        "definition": {
+          "entityName": "Invoice",
+          "schema": {
+            "$ref": "#/backend/entities/Invoice"
+          },
+          "description": "Stores invoice information for students.",
+          "params": [
+            {
+              "name": "invoiceId",
+              "description": "The unique identifier for the invoice."
             }
           ]
         }
