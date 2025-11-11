@@ -1,3 +1,4 @@
+
 'use client';
 
 /**
@@ -19,6 +20,7 @@ import { useEffect } from "react";
 import { UpcomingDeadlinesCard } from "@/components/dashboard/upcoming-deadlines-card";
 import Link from "next/link";
 import { isAfter, parseISO } from "date-fns";
+import { useRole } from "@/hooks/useRole";
 
 /**
  * Renders the main dashboard page.
@@ -26,15 +28,26 @@ import { isAfter, parseISO } from "date-fns";
  */
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
+  const { role, isRoleLoading } = useRole(user?.uid);
   const router = useRouter();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
+      return;
     }
-  }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user) {
+    if (!isRoleLoading && role && user) {
+        if (role === 'Client (Student)') {
+            // In a real app, you would look up the student record associated with the userId.
+            // For now, we'll redirect to a hardcoded student ID.
+            const studentId = '1';
+            router.push(`/students/${studentId}`);
+        }
+    }
+  }, [user, isUserLoading, role, isRoleLoading, router]);
+
+  if (isUserLoading || isRoleLoading || !user || role === 'Client (Student)') {
     return <div>Loading...</div>; // Or a proper loading spinner
   }
 
