@@ -621,6 +621,71 @@
         "updatedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "Approved",
+            "Rejected",
+            "Pending - Additional Documents Requested",
+            "Interview Required",
+            "Visa Issued",
+            "Visa Collected"
+          ],
+          "description": "The final decision on the visa application."
+        },
+        "decisionDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the final decision was made."
+        },
+        "visaNumber": {
+          "type": "string",
+          "description": "The visa number, if approved."
+        },
+        "visaIssueDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the visa was issued."
+        },
+        "visaExpiryDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The expiry date of the visa."
+        },
+        "visaType": {
+          "type": "string",
+          "description": "The type of visa issued."
+        },
+        "visaDuration": {
+          "type": "string",
+          "description": "The duration of the visa's validity."
+        },
+        "visaRestrictions": {
+          "type": "string",
+          "description": "Any restrictions associated with the visa."
+        },
+        "visaCollectionDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The date the visa was collected."
+        },
+        "rejectionReason": {
+          "type": "string",
+          "description": "The reason for visa rejection, if applicable."
+        },
+        "appealOption": {
+          "type": "boolean",
+          "description": "Indicates if an appeal is possible for a rejected application."
+        },
+        "appealDeadline": {
+          "type": "string",
+          "format": "date",
+          "description": "The deadline to appeal a rejection."
+        },
+        "alternativeOptions": {
+          "type": "string",
+          "description": "Suggested alternative options after a rejection."
         }
       },
       "required": ["id", "studentId", "country", "status"]
