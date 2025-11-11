@@ -21,6 +21,8 @@ import { PlusCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { collection, query, where } from "firebase/firestore";
 import { Task } from "@/lib/placeholder-data";
+import { useRole } from "@/hooks/useRole";
+
 
 const priorityStyles = {
     'critical': 'bg-red-500 text-white',
@@ -78,6 +80,7 @@ const TaskTable = ({ tasks }: { tasks: Task[] }) => {
 
 export default function TasksPage() {
     const { user, isUserLoading } = useUser();
+    const { role, isRoleLoading } = useRole(user?.uid);
     const router = useRouter();
     const firestore = useFirestore();
 
@@ -86,25 +89,33 @@ export default function TasksPage() {
             router.push('/login');
         }
     }, [user, isUserLoading, router]);
-
-    const tasksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
-    const { data: tasks, isLoading: tasksLoading } = useCollection<Task>(tasksQuery);
+    
+    // Scoped query: fetch all tasks if staff, otherwise only user's tasks
+    const tasksQuery = useMemoFirebase(() => {
+      if (!firestore || !user || isRoleLoading) return null;
+      if (role === 'Admin' || role === 'Super Admin' || role === 'Consultant') {
+        return collection(firestore, 'tasks');
+      }
+      return query(collection(firestore, 'tasks'), where('assignedTo', '==', user.uid));
+    }, [firestore, user, role, isRoleLoading]);
+    
+    const { data: allTasks, isLoading: tasksLoading } = useCollection<Task>(tasksQuery);
 
     const myTasks = useMemo(() => {
-        if (!tasks || !user) return [];
-        return tasks.filter(task => (task as any).assignedTo === user.uid);
-    }, [tasks, user]);
+        if (!allTasks || !user) return [];
+        return allTasks.filter(task => (task as any).assignedTo === user.uid);
+    }, [allTasks, user]);
 
     const overdueTasks = useMemo(() => {
-        if (!tasks) return [];
+        if (!allTasks) return [];
         const today = new Date();
-        return tasks.filter(task => {
+        return allTasks.filter(task => {
             const dueDate = task.dueDate ? new Date((task.dueDate as any).seconds * 1000) : new Date();
             return dueDate < today && task.status !== 'completed';
         });
-    }, [tasks]);
+    }, [allTasks]);
     
-    if (isUserLoading || !user || tasksLoading) {
+    if (isUserLoading || !user || tasksLoading || isRoleLoading) {
         return <div>Loading...</div>;
     }
 
@@ -133,7 +144,7 @@ export default function TasksPage() {
                     <TabsContent value="all-tasks">
                         <Card>
                             <CardContent className="pt-6">
-                                <TaskTable tasks={tasks || []} />
+                                <TaskTable tasks={allTasks || []} />
                             </CardContent>
                         </Card>
                     </TabsContent>
