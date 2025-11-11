@@ -1,49 +1,22 @@
+/**
+ * @file The main dashboard page for the application.
+ * @exports DashboardPage
+ */
 import { AppLayout } from "@/components/layout/app-layout";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Users, FileText, CheckCircle, Clock } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  applications,
-  ApplicationStatus,
-  students,
-} from "@/lib/placeholder-data";
+import { applications, students } from "@/lib/placeholder-data";
 import { ApplicationStatusChart } from "@/components/dashboard/application-status-chart";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { RecentApplicationsTable } from "@/components/dashboard/recent-applications-table";
 
-const statusStyles: { [key in ApplicationStatus]: string } = {
-  "In Progress": "bg-blue-100 text-blue-800",
-  "Submitted": "bg-yellow-100 text-yellow-800",
-  "Accepted": "bg-green-100 text-green-800",
-  "Rejected": "bg-red-100 text-red-800",
-};
-
+/**
+ * Renders the main dashboard page.
+ * @returns {JSX.Element} The dashboard page component.
+ */
 export default function DashboardPage() {
-  const recentApplications = applications.slice(0, 5);
-
-  const getStudentAvatar = (studentId: string) => {
-    const student = students.find((s) => s.id === studentId);
-    return (
-      PlaceHolderImages.find((img) => img.id === student?.avatarId)?.imageUrl ??
-      `https://picsum.photos/seed/${studentId}/40/40`
-    );
-  };
-
-  const getStudentName = (studentId: string) => {
-    return students.find((s) => s.id === studentId)?.name ?? "Unknown";
-  };
-
   return (
     <AppLayout>
       <PageHeader
@@ -56,6 +29,7 @@ export default function DashboardPage() {
         </Button>
       </PageHeader>
       <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+        {/* Statistics Cards */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatCard
             title="Total Students"
@@ -82,56 +56,15 @@ export default function DashboardPage() {
             description="Tasks and deadlines due this week"
           />
         </div>
+
+        {/* Main Dashboard Content */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
           <Card className="lg:col-span-4">
             <CardHeader>
               <CardTitle>Recent Application Updates</CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Student</TableHead>
-                    <TableHead>University</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Last Updated</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recentApplications.map((app) => (
-                    <TableRow key={app.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-9 w-9">
-                            <AvatarImage
-                              src={getStudentAvatar(app.studentId)}
-                              alt={getStudentName(app.studentId)}
-                            />
-                            <AvatarFallback>
-                              {getStudentName(app.studentId)
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="font-medium">{getStudentName(app.studentId)}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>{app.university}</TableCell>
-                      <TableCell>
-                        <Badge
-                          className={`font-medium ${
-                            statusStyles[app.status]
-                          }`}
-                        >
-                          {app.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{app.lastUpdated}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <RecentApplicationsTable />
             </CardContent>
           </Card>
           <Card className="lg:col-span-3">

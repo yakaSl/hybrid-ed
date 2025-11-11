@@ -1,0 +1,105 @@
+/**
+ * @file Renders a table of recent student applications.
+ * @exports RecentApplicationsTable
+ */
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  applications,
+  ApplicationStatus,
+  students,
+} from "@/lib/placeholder-data";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+
+// Styles for different application statuses
+const statusStyles: { [key in ApplicationStatus]: string } = {
+  "In Progress": "bg-blue-100 text-blue-800",
+  "Submitted": "bg-yellow-100 text-yellow-800",
+  "Accepted": "bg-green-100 text-green-800",
+  "Rejected": "bg-red-100 text-red-800",
+};
+
+/**
+ * Renders the table displaying recent applications.
+ * @returns {JSX.Element} The recent applications table component.
+ */
+export function RecentApplicationsTable() {
+  const recentApplications = applications.slice(0, 5);
+
+  /**
+   * Retrieves the avatar URL for a given student.
+   * @param {string} studentId - The ID of the student.
+   * @returns {string} The URL of the student's avatar.
+   */
+  const getStudentAvatar = (studentId: string) => {
+    const student = students.find((s) => s.id === studentId);
+    return (
+      PlaceHolderImages.find((img) => img.id === student?.avatarId)?.imageUrl ??
+      `https://picsum.photos/seed/${studentId}/40/40`
+    );
+  };
+
+  /**
+   * Retrieves the name of a student.
+   * @param {string} studentId - The ID of the student.
+   * @returns {string} The name of the student.
+   */
+  const getStudentName = (studentId: string) => {
+    return students.find((s) => s.id === studentId)?.name ?? "Unknown";
+  };
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Student</TableHead>
+          <TableHead className="hidden sm:table-cell">University</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="hidden md:table-cell">Last Updated</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {recentApplications.map((app) => (
+          <TableRow key={app.id}>
+            <TableCell>
+              <div className="flex items-center gap-3">
+                <Avatar className="h-9 w-9">
+                  <AvatarImage
+                    src={getStudentAvatar(app.studentId)}
+                    alt={getStudentName(app.studentId)}
+                  />
+                  <AvatarFallback>
+                    {getStudentName(app.studentId)
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="font-medium">{getStudentName(app.studentId)}</div>
+              </div>
+            </TableCell>
+            <TableCell className="hidden sm:table-cell">{app.university}</TableCell>
+            <TableCell>
+              <Badge
+                className={`font-medium ${
+                  statusStyles[app.status]
+                }`}
+              >
+                {app.status}
+              </Badge>
+            </TableCell>
+            <TableCell className="hidden md:table-cell">{app.lastUpdated}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
