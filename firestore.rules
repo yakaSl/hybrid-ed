@@ -28,8 +28,9 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow get, write: if isStaff() || request.auth.uid == userId;
+      allow get: if isStaff() || request.auth.uid == userId;
       allow list: if isStaff();
+      allow write: if isStaff() || request.auth.uid == userId;
     }
 
     match /roles/{userId} {
@@ -59,7 +60,7 @@ service cloud.firestore {
       function isExistingOwner() {
         return isOwner() && resource != null;
       }
-      allow read: if isOwner() || isStaff();
+      allow read: if isOwner() || isStaff(); // Read includes get and list. Students can list their own docs.
       allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
       allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
       allow delete: if isStaff() || isExistingOwner();
@@ -72,7 +73,7 @@ service cloud.firestore {
       function isExistingOwner() {
         return isOwner() && resource != null;
       }
-      allow read: if isOwner() || isStaff();
+      allow read: if isOwner() || isStaff(); // Students can list their own applications.
       allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
       allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
       allow delete: if isStaff() || isExistingOwner();
@@ -85,7 +86,7 @@ service cloud.firestore {
       function isExistingOwner() {
         return isOwner() && resource != null;
       }
-      allow read: if isOwner() || isStaff();
+      allow read: if isOwner() || isStaff(); // Students can list their own visa applications.
       allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
       allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
       allow delete: if isStaff() || isExistingOwner();
@@ -108,10 +109,12 @@ service cloud.firestore {
     }
 
     match /tasks/{taskId} {
+      // Allow read/write for staff. More granular rules could check assignedTo.
       allow read, write: if isStaff();
     }
     
     match /applications/{applicationId} {
+        // Top-level applications collection access for staff.
         allow read, write: if isStaff();
     }
 
