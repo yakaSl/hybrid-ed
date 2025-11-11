@@ -19,11 +19,13 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { students } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { PlusCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PlusCircle, Search } from "lucide-react";
 import Link from "next/link";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 /**
  * Renders the page that displays a list of all students.
@@ -32,12 +34,36 @@ import { useEffect } from "react";
 export default function StudentsPage() {
     const { user, isUserLoading } = useUser();
     const router = useRouter();
+    const [searchTerm, setSearchTerm] = useState("");
+    const [countryFilter, setCountryFilter] = useState("all");
   
     useEffect(() => {
       if (!isUserLoading && !user) {
         router.push('/login');
       }
     }, [user, isUserLoading, router]);
+
+    const filteredStudents = useMemo(() => {
+        let filtered = students;
+
+        if (countryFilter !== "all") {
+            filtered = filtered.filter(student => student.preferredCountry === countryFilter);
+        }
+
+        if (searchTerm) {
+            filtered = filtered.filter(student => 
+                student.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                student.passportNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                student.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                student.phoneNumber.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+        }
+
+        return filtered;
+    }, [searchTerm, countryFilter]);
+
+    const uniqueCountries = useMemo(() => ["all", ...Array.from(new Set(students.map(s => s.preferredCountry)))], []);
   
     if (isUserLoading || !user) {
       return <div>Loading...</div>; // Or a proper loading spinner
@@ -65,49 +91,77 @@ export default function StudentsPage() {
       </PageHeader>
       <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
         <Card>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Preferred Country</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {students.map((student) => (
-                  <TableRow key={student.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-9 w-9">
-                          <AvatarImage
-                            src={getStudentAvatar(student.avatarId)}
-                            alt={student.fullName}
-                          />
-                          <AvatarFallback>
-                            {student.fullName
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")}
-                          </AvatarFallback>
-                        </Avatar>
-                        <Link href={`/students/${student.id}`} className="font-medium hover:underline">
-                          {student.fullName}
-                        </Link>
-                      </div>
-                    </TableCell>
-                    <TableCell>{student.email}</TableCell>
-                    <TableCell>{student.preferredCountry}</TableCell>
-                    <TableCell>
-                      <Button variant="outline" size="sm" asChild>
-                        <Link href={`/students/${student.id}`}>View</Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <CardContent className="pt-6">
+                 <div className="flex items-center gap-4 mb-4">
+                    <div className="relative w-full md:w-1/3">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input 
+                            placeholder="Search by name, email, passport..." 
+                            className="pl-10"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                    <Select value={countryFilter} onValueChange={setCountryFilter}>
+                        <SelectTrigger className="w-full md:w-[180px]">
+                            <SelectValue placeholder="Filter by country" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {uniqueCountries.map(country => (
+                                <SelectItem key={country} value={country}>
+                                    {country === "all" ? "All Countries" : country}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Preferred Country</TableHead>
+                    <TableHead>Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {filteredStudents.map((student) => (
+                    <TableRow key={student.id}>
+                        <TableCell>
+                        <div className="flex items-center gap-3">
+                            <Avatar className="h-9 w-9">
+                            <AvatarImage
+                                src={getStudentAvatar(student.avatarId)}
+                                alt={student.fullName}
+                            />
+                            <AvatarFallback>
+                                {student.fullName
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")}
+                            </AvatarFallback>
+                            </Avatar>
+                            <Link href={`/students/${student.id}`} className="font-medium hover:underline">
+                            {student.fullName}
+                            </Link>
+                        </div>
+                        </TableCell>
+                        <TableCell>{student.email}</TableCell>
+                        <TableCell>{student.preferredCountry}</TableCell>
+                        <TableCell>
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={`/students/${student.id}`}>View</Link>
+                        </Button>
+                        </TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+                {filteredStudents.length === 0 && (
+                    <div className="text-center py-10">
+                        <p>No students found.</p>
+                    </div>
+                )}
           </CardContent>
         </Card>
       </main>
