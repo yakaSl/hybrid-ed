@@ -1,3 +1,4 @@
+
 'use client';
 
 /**
@@ -51,12 +52,13 @@ export default function StudentsPage() {
         }
 
         if (searchTerm) {
+            const lowercasedTerm = searchTerm.toLowerCase();
             filtered = filtered.filter(student => 
-                student.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                student.passportNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                student.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                student.phoneNumber.toLowerCase().includes(searchTerm.toLowerCase())
+                student.fullName.toLowerCase().includes(lowercasedTerm) ||
+                student.email.toLowerCase().includes(lowercasedTerm) ||
+                student.passportNumber.toLowerCase().includes(lowercasedTerm) ||
+                student.id.toLowerCase().includes(lowercasedTerm) ||
+                student.phoneNumber.replace(/\D/g, '').includes(lowercasedTerm.replace(/\D/g, ''))
             );
         }
 
@@ -96,7 +98,7 @@ export default function StudentsPage() {
                     <div className="relative w-full md:w-1/3">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input 
-                            placeholder="Search by name, email, passport..." 
+                            placeholder="Search by ID, name, email, phone, passport..." 
                             className="pl-10"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -119,7 +121,8 @@ export default function StudentsPage() {
                 <TableHeader>
                     <TableRow>
                     <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
+                    <TableHead>Student ID</TableHead>
+                    <TableHead>Email & Phone</TableHead>
                     <TableHead>Preferred Country</TableHead>
                     <TableHead>Actions</TableHead>
                     </TableRow>
@@ -146,7 +149,11 @@ export default function StudentsPage() {
                             </Link>
                         </div>
                         </TableCell>
-                        <TableCell>{student.email}</TableCell>
+                        <TableCell>S{student.id.padStart(3,'0')}</TableCell>
+                        <TableCell>
+                            <div>{student.email}</div>
+                            <div className="text-muted-foreground">{student.phoneNumber}</div>
+                        </TableCell>
                         <TableCell>{student.preferredCountry}</TableCell>
                         <TableCell>
                         <Button variant="outline" size="sm" asChild>
@@ -159,7 +166,7 @@ export default function StudentsPage() {
                 </Table>
                 {filteredStudents.length === 0 && (
                     <div className="text-center py-10">
-                        <p>No students found.</p>
+                        <p>No students found matching your criteria.</p>
                     </div>
                 )}
           </CardContent>
