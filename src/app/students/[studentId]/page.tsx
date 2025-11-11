@@ -171,7 +171,33 @@ function StudentProfilePage() {
     setRejectionReason("");
     setVerifyingDoc(null);
   };
-
+  
+    const ApplicationsTable = ({ applications, showStudent = true }: { applications: any[], showStudent?: boolean }) => {
+        return (
+            <Table>
+            <TableHeader>
+                <TableRow>
+                {showStudent && <TableHead>Student</TableHead>}
+                <TableHead>University</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Last Updated</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {applications.map((app) => (
+                <TableRow key={app.id}>
+                    {showStudent && <TableCell>{app.studentId}</TableCell>}
+                    <TableCell>{app.university}</TableCell>
+                    <TableCell>
+                    <span className={`px-2 py-1 text-xs rounded-full ${app.status === 'Accepted' ? 'bg-green-100 text-green-800' : app.status === 'Submitted' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}>{app.status}</span>
+                    </TableCell>
+                    <TableCell>{app.lastUpdated}</TableCell>
+                </TableRow>
+                ))}
+            </TableBody>
+            </Table>
+        );
+    };
 
   return (
     <AppLayout>
@@ -429,31 +455,3 @@ function StudentProfilePage() {
 }
 
 export default StudentProfilePage;
-
-
-const ApplicationsTable = ({ applications, showStudent = true }: { applications: any[], showStudent?: boolean }) => {
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          {showStudent && <TableHead>Student</TableHead>}
-          <TableHead>University</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Last Updated</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {applications.map((app) => (
-          <TableRow key={app.id}>
-             {showStudent && <TableCell>{app.studentId}</TableCell>}
-            <TableCell>{app.university}</TableCell>
-            <TableCell>
-              <span className={`px-2 py-1 text-xs rounded-full ${app.status === 'Accepted' ? 'bg-green-100 text-green-800' : app.status === 'Submitted' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}>{app.status}</span>
-            </TableCell>
-            <TableCell>{app.lastUpdated}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
-};
