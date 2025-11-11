@@ -507,6 +507,60 @@
       },
       "required": ["id", "studentId", "bankName", "accountType", "requiredAmount"]
     },
+    "HealthInsurance": {
+      "title": "Health Insurance",
+      "type": "object",
+      "description": "Represents a student's health insurance policy for visa purposes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Health Insurance policy."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "The ID of the student this policy belongs to."
+        },
+        "insuranceCompany": {
+          "type": "string",
+          "description": "Name of the insurance provider."
+        },
+        "policyNumber": {
+          "type": "string",
+          "description": "The policy number."
+        },
+        "applicationDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Date the insurance was applied for."
+        },
+        "coverageStartDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The start date of the insurance coverage."
+        },
+        "coverageEndDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The end date of the insurance coverage."
+        },
+        "policyDocumentUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL to the uploaded policy document."
+        },
+        "confirmationStatus": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Rejected"],
+          "description": "Status of the insurance policy confirmation."
+        },
+        "confirmationDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Date the policy was confirmed."
+        }
+      },
+      "required": ["id", "studentId", "insuranceCompany", "policyNumber", "coverageStartDate", "coverageEndDate", "confirmationStatus"]
+    },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "LoginAttempt",
@@ -629,6 +683,18 @@
             "params": [
                 { "name": "studentId", "description": "The unique ID of the parent student." },
                 { "name": "accountId", "description": "The unique ID for the bank account." }
+            ]
+        }
+      },
+      {
+        "path": "/students/{studentId}/healthInsurances/{insuranceId}",
+        "definition": {
+            "entityName": "HealthInsurance",
+            "schema": { "$ref": "#/backend/entities/HealthInsurance" },
+            "description": "Stores health insurance information for a student's visa application.",
+            "params": [
+                { "name": "studentId", "description": "The unique ID of the parent student." },
+                { "name": "insuranceId", "description": "The unique ID for the health insurance policy." }
             ]
         }
       },

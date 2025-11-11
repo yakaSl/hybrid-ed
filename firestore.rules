@@ -142,6 +142,16 @@ service cloud.firestore {
         allow create, update: if isAssignedConsultant(studentId) || isStudentOwner(studentId) || isAdmin();
         allow delete: if isAdmin();
       }
+
+      /**
+       * @description Rules for student health insurance.
+       * @path /students/{studentId}/healthInsurances/{insuranceId}
+       */
+      match /healthInsurances/{insuranceId} {
+        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
+        allow create, update: if isAssignedConsultant(studentId) || isStudentOwner(studentId) || isAdmin();
+        allow delete: if isAdmin();
+      }
     }
 
     /**
