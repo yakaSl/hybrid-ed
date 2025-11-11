@@ -23,7 +23,7 @@ import {
     TableRow,
     TableHead,
     TableBody,
-    TableCell,
+    TableCell
   } from "@/components/ui/table";
 import { documentTemplates, DocumentChecklistItem } from "@/lib/document-templates";
 import { Badge } from "@/components/ui/badge";
@@ -299,8 +299,7 @@ function StudentProfilePage() {
                                 <CardDescription>Required documents for {student.preferredCountry}.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                            <Dialog>
-                                <Dialog onOpenChange={(isOpen) => !isOpen && setVerifyingDoc(null)}>
+                            <Dialog onOpenChange={(isOpen) => !isOpen && setVerifyingDoc(null)}>
                                 {countryChecklist ? (
                                     countryChecklist.items.map(item => {
                                         const docState = documentStates[item.id];
@@ -424,7 +423,7 @@ function StudentProfilePage() {
                                         </>
                                     )}
                                 </DialogContent>
-                                </Dialog>
+                            </Dialog>
                             </CardContent>
                         </Card>
                     </TabsContent>
