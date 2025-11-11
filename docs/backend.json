@@ -201,6 +201,10 @@
           "format": "date",
           "description": "Application submission deadline."
         },
+        "notes": {
+            "type": "string",
+            "description": "Internal notes specific to this application."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -211,6 +215,22 @@
         }
       },
       "required": ["id", "studentId", "university", "applicationType", "intakePeriod", "status", "deadline"]
+    },
+    "Communication": {
+      "title": "Communication",
+      "type": "object",
+      "description": "Represents a correspondence related to an application.",
+      "properties": {
+        "id": { "type": "string" },
+        "applicationId": { "type": "string" },
+        "subject": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "summary": { "type": "string" },
+        "attachments": { "type": "array", "items": { "type": "string" } },
+        "responseRequired": { "type": "boolean" },
+        "responseDeadline": { "type": "string", "format": "date" }
+      },
+      "required": ["id", "applicationId", "subject", "date", "summary"]
     },
     "Document": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -540,6 +560,18 @@
               "description": "The unique identifier of the application."
             }
           ]
+        }
+      },
+      {
+        "path": "/applications/{applicationId}/communications/{communicationId}",
+        "definition": {
+            "entityName": "Communication",
+            "schema": { "$ref": "#/backend/entities/Communication" },
+            "description": "Stores all correspondence related to a specific application.",
+            "params": [
+                { "name": "applicationId", "description": "The unique ID of the parent application." },
+                { "name": "communicationId", "description": "The unique ID for the communication log." }
+            ]
         }
       },
       {

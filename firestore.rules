@@ -13,6 +13,7 @@
  * - /roles/{userId}: Stores the role for a given user, enabling role-based access control.
  * - /students/{studentId}: Stores student profile data with role-based access.
  * - /applications/{applicationId}: Stores application data with role-based access.
+ * - /applications/{applicationId}/communications/{communicationId}: Stores correspondence for an application.
  * - /documentTypes/{documentTypeId}: Stores document checklist templates.
  * - /universities/{universityId}: Stores master data for universities.
  * - /universities/{universityId}/courses/{courseId}: Stores course data.
@@ -152,6 +153,17 @@ service cloud.firestore {
 
         // Only admins can delete applications.
         allow delete: if isAdmin();
+
+        /**
+         * @description Rules for application communications.
+         * @path /applications/{applicationId}/communications/{communicationId}
+         */
+        match /communications/{communicationId} {
+            // Access mirrors the parent application.
+            allow read, list: if isSignedIn() && (isStudentOwner(get(/databases/$(database)/documents/applications/$(applicationId)).data.studentId) || isAssignedConsultant(get(/databases/$(database)/documents/applications/$(applicationId)).data.studentId) || isAdmin());
+            allow create, update: if isSignedIn() && (isAssignedConsultant(get(/databases/$(database)/documents/applications/$(applicationId)).data.studentId) || isAdmin());
+            allow delete: if isAdmin();
+        }
     }
 
 
