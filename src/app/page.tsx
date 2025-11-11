@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * @file The main dashboard page for the application.
  * @exports DashboardPage
@@ -11,12 +13,28 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { applications, students } from "@/lib/placeholder-data";
 import { ApplicationStatusChart } from "@/components/dashboard/application-status-chart";
 import { RecentApplicationsTable } from "@/components/dashboard/recent-applications-table";
+import { useUser } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 /**
  * Renders the main dashboard page.
  * @returns {JSX.Element} The dashboard page component.
  */
 export default function DashboardPage() {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return <div>Loading...</div>; // Or a proper loading spinner
+  }
+
   return (
     <AppLayout>
       <PageHeader

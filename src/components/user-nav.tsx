@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Avatar,
   AvatarFallback,
@@ -13,27 +15,43 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAuth, useUser } from "@/firebase";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { getAuth, signOut } from "firebase/auth";
 import { LogOut, User, Settings, CreditCard } from "lucide-react";
+import { useRouter } from "next/navigation";
+
 
 export function UserNav() {
-    const userAvatar = PlaceHolderImages.find(img => img.id === 'avatar_generic');
+  const userAvatar = PlaceHolderImages.find(img => img.id === 'avatar_generic');
+  const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    signOut(auth).then(() => {
+      router.push('/login');
+    });
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
-            <AvatarImage src={userAvatar?.imageUrl} alt="User Avatar" data-ai-hint={userAvatar?.imageHint} />
-            <AvatarFallback>UA</AvatarFallback>
+            <AvatarImage src={user?.photoURL || userAvatar?.imageUrl} alt="User Avatar" data-ai-hint={userAvatar?.imageHint} />
+            <AvatarFallback>
+              {user?.email?.charAt(0).toUpperCase() ?? 'U'}
+            </AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Consultant</p>
+            <p className="text-sm font-medium leading-none">{user?.displayName || 'Consultant'}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              consultant@studyflow.com
+              {user?.email || 'consultant@studyflow.com'}
             </p>
           </div>
         </DropdownMenuLabel>
@@ -53,7 +71,7 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>Log out</span>
         </DropdownMenuItem>
