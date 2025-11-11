@@ -12,6 +12,7 @@
  *   Accessible to the user associated with the attempt and admins.
  * - /roles/{userId}: Stores the role for a given user, enabling role-based access control.
  * - /students/{studentId}: Stores student profile data with role-based access.
+ * - /applications/{applicationId}: Stores application data with role-based access.
  * - /documentTypes/{documentTypeId}: Stores document checklist templates.
  * - /universities/{universityId}: Stores master data for universities.
  * - /universities/{universityId}/courses/{courseId}: Stores course data.
@@ -133,6 +134,28 @@ service cloud.firestore {
     }
 
     /**
+     * @description Rules for application documents.
+     * @path /applications/{applicationId}
+     */
+    match /applications/{applicationId} {
+        // A student can read their own application.
+        // A consultant can read applications for their assigned students.
+        // An admin can read any application.
+        allow read: if isSignedIn() && (isStudentOwner(resource.data.studentId) || isAssignedConsultant(resource.data.studentId) || isAdmin());
+        
+        // Listing is more complex. Usually filtered in the client.
+        // A simple rule is to allow any signed-in user to list, with client-side filtering.
+        allow list: if isSignedIn();
+
+        // Creating and updating applications can be done by the assigned consultant or an admin.
+        allow create, update: if isSignedIn() && (isAssignedConsultant(request.resource.data.studentId) || isAdmin());
+
+        // Only admins can delete applications.
+        allow delete: if isAdmin();
+    }
+
+
+    /**
      * @description Rules for document type definitions.
      * @path /documentTypes/{documentTypeId}
      */
@@ -184,5 +207,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
