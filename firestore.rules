@@ -18,6 +18,8 @@
  * - /universities/{universityId}: Stores master data for universities.
  * - /universities/{universityId}/courses/{courseId}: Stores course data.
  * - /tasks/{taskId}: Stores tasks for users.
+ * - /followUps/{followUpId}: Stores follow-up reminders.
+ * - /payments/{paymentId}: Stores payment information.
  *
  * Key Security Decisions:
  * - User data is strictly controlled by the owning user.
@@ -276,6 +278,25 @@ service cloud.firestore {
     }
 
     /**
+     * @description Rules for follow-ups.
+     * @path /followUps/{followUpId}
+     */
+    match /followUps/{followUpId} {
+      allow read, list: if isConsultant() || isAdmin();
+      allow create, update, delete: if isConsultant() || isAdmin();
+    }
+    
+    /**
+     * @description Rules for payments.
+     * @path /payments/{paymentId}
+     */
+    match /payments/{paymentId} {
+        allow read, list: if isAdmin() || isStudentOwner(resource.data.studentId) || isAssignedConsultant(resource.data.studentId);
+        allow create, update: if isAdmin() || isAssignedConsultant(request.resource.data.studentId);
+        allow delete: if isAdmin();
+    }
+
+    /**
      * @description Rules for login attempt documents.
      * @path /login_attempts/{loginAttemptId}
      */
@@ -298,3 +319,4 @@ service cloud.firestore {
     }
   }
 }
+    
