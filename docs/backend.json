@@ -189,76 +189,50 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Document",
       "type": "object",
-      "description": "Represents a document associated with a student's application.",
+      "description": "Represents a collection of versions for a single student document.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the document."
+          "description": "Unique identifier for the document entry (can be the document type ID)."
         },
         "studentId": {
           "type": "string",
           "description": "The ID of the student this document belongs to."
         },
-        "documentType": {
+        "documentTypeId": {
           "type": "string",
-          "description": "The type of document (e.g., 'Passport', 'Transcript'). Links to DocumentType."
+          "description": "Links to the DocumentType that this document fulfills."
         },
-        "status": {
-          "type": "string",
-          "enum": ["Not Uploaded", "Uploaded - Pending Verification", "Verified", "Rejected", "Expired"],
-          "description": "The current status of the document."
-        },
-        "fileName": {
-          "type": "string",
-          "description": "The name of the uploaded file."
-        },
-        "fileUrl": {
-          "type": "string",
-          "format": "uri",
-          "description": "The URL to access the stored file."
-        },
-        "documentNumber": {
-            "type": "string",
-            "description": "An official number on the document, if applicable (e.g., passport number)."
-        },
-        "issueDate": {
-            "type": "string",
-            "format": "date",
-            "description": "The date the document was issued."
-        },
-        "expiryDate": {
-            "type": "string",
-            "format": "date",
-            "description": "The expiry date of the document."
-        },
-        "uploadedBy": {
-          "type": "string",
-          "description": "User ID of the person who uploaded the document."
-        },
-        "uploadDate": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp when the document was uploaded."
-        },
-        "verifiedBy": {
-            "type": "string",
-            "description": "User ID of the person who verified the document."
-        },
-        "verificationDate": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp when the document was verified."
-        },
-        "rejectionReason": {
-            "type": "string",
-            "description": "Reason why the document was rejected."
-        },
-        "notes": {
-            "type": "string",
-            "description": "Internal notes regarding the document."
+        "versions": {
+          "type": "array",
+          "description": "An array holding all versions of this document.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "version": { "type": "number", "description": "The version number, starting at 1." },
+              "status": {
+                "type": "string",
+                "enum": ["Not Uploaded", "Uploaded - Pending Verification", "Verified", "Rejected", "Expired"],
+                "description": "The current status of this document version."
+              },
+              "fileName": { "type": "string" },
+              "fileUrl": { "type": "string", "format": "uri" },
+              "fileSize": { "type": "number" },
+              "documentNumber": { "type": "string" },
+              "issueDate": { "type": "string", "format": "date" },
+              "expiryDate": { "type": "string", "format": "date" },
+              "uploadedBy": { "type": "string" },
+              "uploadDate": { "type": "string", "format": "date-time" },
+              "verifiedBy": { "type": "string" },
+              "verificationDate": { "type": "string", "format": "date-time" },
+              "rejectionReason": { "type": "string" },
+              "notes": { "type": "string" }
+            },
+            "required": ["version", "status", "uploadDate"]
+          }
         }
       },
-      "required": ["id", "studentId", "documentType", "status"]
+      "required": ["id", "studentId", "documentTypeId", "versions"]
     },
     "DocumentType": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -481,4 +455,5 @@
     "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for efficient role-based access control without needing to read user documents for every permission check. A new /documentTypes collection is added to allow admins to dynamically manage document checklists."
   }
 }
+
     

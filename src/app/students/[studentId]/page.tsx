@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { students, applications, Task, tasks } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File, X } from "lucide-react";
+import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File, X, History } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
@@ -30,11 +30,16 @@ import { Badge } from "@/components/ui/badge";
 
 type DocumentStatus = "Not Uploaded" | "Uploaded - Pending Verification" | "Verified" | "Rejected" | "Expired";
 
-interface DocumentState {
+interface DocumentVersion {
+    version: number;
     status: DocumentStatus;
     fileName?: string;
     fileSize?: number;
     uploadDate?: string;
+}
+
+interface DocumentState {
+    versions: DocumentVersion[];
 }
 
 function StudentProfilePage() {
@@ -49,7 +54,7 @@ function StudentProfilePage() {
     
     const countryChecklist = documentTemplates.find(template => template.country === student?.preferredCountry);
     const initialDocStates = countryChecklist?.items.reduce((acc, item) => {
-        acc[item.id] = { status: "Not Uploaded" };
+        acc[item.id] = { versions: [] };
         return acc;
     }, {} as Record<string, DocumentState>) || {};
 
@@ -97,21 +102,31 @@ function StudentProfilePage() {
 
   const handleUpload = () => {
     if (selectedFile && uploadingDoc) {
+        const currentState = documentStates[uploadingDoc.id];
+        const newVersionNumber = (currentState.versions[currentState.versions.length - 1]?.version || 0) + 1;
+        
         const studentIdFormatted = student.id.padStart(4, '0');
         const docTypeFormatted = uploadingDoc.name.replace(/\s+/g, '');
         const dateFormatted = new Date().toISOString().slice(0, 10).replace(/-/g, '');
         const extension = selectedFile.name.split('.').pop();
-        const newFileName = `${studentIdFormatted}_${docTypeFormatted}_${dateFormatted}_v1.${extension}`;
+        const newFileName = `${studentIdFormatted}_${docTypeFormatted}_${dateFormatted}_v${newVersionNumber}.${extension}`;
+
+        const newVersion: DocumentVersion = {
+            version: newVersionNumber,
+            status: 'Uploaded - Pending Verification',
+            fileName: newFileName,
+            fileSize: selectedFile.size,
+            uploadDate: new Date().toLocaleDateString(),
+        };
 
         setDocumentStates(prev => ({
             ...prev,
             [uploadingDoc.id]: {
-                status: 'Uploaded - Pending Verification',
-                fileName: newFileName,
-                fileSize: selectedFile.size,
-                uploadDate: new Date().toLocaleDateString(),
+                ...prev[uploadingDoc.id],
+                versions: [...prev[uploadingDoc.id].versions, newVersion],
             }
         }));
+
         setSelectedFile(null);
         setUploadingDoc(null);
         // This would be inside a DialogClose, so it closes automatically.
@@ -126,7 +141,7 @@ function StudentProfilePage() {
         "Rejected": "bg-red-100 text-red-800",
         "Expired": "bg-orange-100 text-orange-800",
     };
-    return <Badge className={styles[status]}>{status}</Badge>;
+    return <Badge className={`${styles[status]} hover:${styles[status]}`}>{status}</Badge>;
   }
 
   return (
@@ -231,23 +246,35 @@ function StudentProfilePage() {
                             <CardContent className="space-y-4">
                             <Dialog onOpenChange={() => setSelectedFile(null)}>
                                 {countryChecklist ? (
-                                    countryChecklist.items.map(item => (
+                                    countryChecklist.items.map(item => {
+                                        const docState = documentStates[item.id];
+                                        const latestVersion = docState?.versions[docState.versions.length - 1];
+                                        const status = latestVersion?.status || "Not Uploaded";
+
+                                        return (
                                         <div key={item.id} className="flex justify-between items-center p-3 rounded-md border bg-card">
                                             <div>
                                                 <p className="font-medium">{item.name}</p>
                                                 <p className="text-sm text-muted-foreground">{item.description}</p>
-                                                {documentStates[item.id]?.status !== 'Not Uploaded' && (
-                                                    <p className="text-xs text-blue-500 mt-1">{documentStates[item.id].fileName}</p>
+                                                {latestVersion && (
+                                                    <p className="text-xs text-blue-500 mt-1">{latestVersion.fileName} (v{latestVersion.version})</p>
                                                 )}
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                {getStatusBadge(documentStates[item.id]?.status || "Not Uploaded")}
+                                                {getStatusBadge(status)}
+                                                {docState?.versions.length > 0 && (
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                        <History className="h-4 w-4" />
+                                                    </Button>
+                                                )}
                                                 <DialogTrigger asChild>
-                                                    <Button variant="outline" size="sm" onClick={() => setUploadingDoc(item)}>Upload</Button>
+                                                    <Button variant="outline" size="sm" onClick={() => setUploadingDoc(item)}>
+                                                        {latestVersion ? 'Upload New Version' : 'Upload'}
+                                                    </Button>
                                                 </DialogTrigger>
                                             </div>
                                         </div>
-                                    ))
+                                    )})
                                 ) : (
                                     <p>No document checklist found for {student.preferredCountry}.</p>
                                 )}
@@ -346,3 +373,5 @@ const ApplicationsTable = ({ applications, showStudent = true }: { applications:
     </Table>
   );
 };
+
+    
