@@ -2,6 +2,7 @@ import { SidebarProvider, Sidebar, SidebarRail, SidebarInset, SidebarHeader, Sid
 import { SidebarNav } from "./sidebar-nav";
 import { UserNav } from "../user-nav";
 import { GraduationCap } from "lucide-react";
+import { Notifications } from "./notifications";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,6 +26,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6 sticky top-0 bg-background/95 backdrop-blur z-10">
           <SidebarTrigger />
+          <div className="ml-auto flex items-center gap-2">
+            <Notifications />
+            <UserNav />
+          </div>
         </div>
         {children}
       </SidebarInset>
