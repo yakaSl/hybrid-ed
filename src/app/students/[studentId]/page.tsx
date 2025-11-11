@@ -42,10 +42,6 @@ const statusStyles: { [key in ApplicationStatus]: string } = {
     "Offer Declined": "bg-red-100 text-red-800",
     "Rejected": "bg-red-100 text-red-800",
     "Withdrawn": "bg-gray-100 text-gray-800",
-    // Fallbacks for old statuses if they appear
-    "In Progress": "bg-blue-100 text-blue-800",
-    "Accepted": "bg-green-100 text-green-800",
-    "Pending": "bg-gray-100 text-gray-800",
 };
 
 
