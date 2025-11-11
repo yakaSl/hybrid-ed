@@ -14,6 +14,7 @@
  * - /students/{studentId}: Stores student profile data with role-based access.
  * - /documentTypes/{documentTypeId}: Stores document checklist templates.
  * - /universities/{universityId}: Stores master data for universities.
+ * - /universities/{universityId}/courses/{courseId}: Stores course data.
  *
  * Key Security Decisions:
  * - User data is strictly controlled by the owning user.
@@ -149,6 +150,15 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow list: if isSignedIn();
       allow create, update, delete: if isAdmin();
+
+      /**
+       * @description Rules for course data.
+       * @path /universities/{universityId}/courses/{courseId}
+       */
+      match /courses/{courseId} {
+        allow read, list: if isSignedIn();
+        allow create, update, delete: if isAdmin();
+      }
     }
 
     /**

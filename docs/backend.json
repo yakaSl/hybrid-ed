@@ -351,6 +351,66 @@
       },
       "required": ["id", "name", "country", "status"]
     },
+    "Course": {
+      "title": "Course",
+      "type": "object",
+      "description": "Represents a course offered by a university.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Course."
+        },
+        "courseName": {
+          "type": "string",
+          "description": "The name of the course."
+        },
+        "courseCode": {
+          "type": "string",
+          "description": "The unique code for the course."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["Bachelor", "Master", "PhD"],
+          "description": "The academic level of the course."
+        },
+        "duration": {
+          "type": "string",
+          "description": "The duration of the course (e.g., '3 years', '18 months')."
+        },
+        "intakePeriods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of intake periods (e.g., 'Fall 2024', 'Spring 2025')."
+        },
+        "tuitionFee": {
+          "type": "number",
+          "description": "The tuition fee for the course."
+        },
+        "applicationDeadline": {
+          "type": "string",
+          "format": "date",
+          "description": "The application deadline for the course."
+        },
+        "languageRequirements": {
+          "type": "string",
+          "description": "Language proficiency requirements (e.g., 'IELTS 6.5')."
+        },
+        "academicRequirements": {
+          "type": "string",
+          "description": "Academic prerequisites for the course."
+        },
+        "specificDocumentRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of specific documents required for this course."
+        }
+      },
+      "required": ["id", "courseName", "level", "duration"]
+    },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "LoginAttempt",
@@ -508,6 +568,26 @@
             {
               "name": "universityId",
               "description": "The unique identifier for the university."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/universities/{universityId}/courses/{courseId}",
+        "definition": {
+          "entityName": "Course",
+          "schema": {
+            "$ref": "#/backend/entities/Course"
+          },
+          "description": "Stores course details for a specific university.",
+          "params": [
+            {
+              "name": "universityId",
+              "description": "The unique identifier of the university."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique identifier for the course."
             }
           ]
         }
