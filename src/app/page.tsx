@@ -16,7 +16,7 @@ import { ApplicationStatusChart } from "@/components/dashboard/application-statu
 import { RecentApplicationsTable } from "@/components/dashboard/recent-applications-table";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { UpcomingDeadlinesCard } from "@/components/dashboard/upcoming-deadlines-card";
 import Link from "next/link";
 import { isAfter, parseISO } from "date-fns";
@@ -30,20 +30,27 @@ export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
   const { role, isRoleLoading } = useRole(user?.uid);
   const router = useRouter();
+  const hasNavigated = useRef(false);
 
-  useEffect(() => {
-    // This effect handles redirection based on user and role states.
-    // It's crucial that this only runs *after* the initial loading is complete.
+  // This effect handles redirection based on user and role states.
+  // It's crucial that this only runs *after* the initial loading is complete.
+  useLayoutEffect(() => {
     if (isUserLoading || isRoleLoading) {
       return; // Wait until loading is done
     }
 
+    if (hasNavigated.current) {
+        return;
+    }
+
     if (!user) {
+      hasNavigated.current = true;
       router.push('/login');
     } else if (role === 'Client (Student)') {
       // In a real app, you would look up the student record associated with the userId.
       // For now, we'll redirect to a hardcoded student ID.
       const studentId = '1';
+      hasNavigated.current = true;
       router.push(`/students/${studentId}`);
     }
   }, [user, isUserLoading, role, isRoleLoading, router]);

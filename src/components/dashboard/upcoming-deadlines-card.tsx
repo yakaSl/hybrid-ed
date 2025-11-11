@@ -34,7 +34,7 @@ const getDeadlineCategory = (deadline: string) => {
 export function UpcomingDeadlinesCard() {
     const upcomingApplications = applications
         .map(app => ({...app, deadlineInfo: getDeadlineCategory(app.deadline)}))
-        .filter(app => app.deadlineInfo.days >= 0)
+        .filter(app => app.deadlineInfo.days >= 0 && app.status !== 'Offer Accepted' && app.status !== 'Rejected' && app.status !== 'Withdrawn')
         .sort((a,b) => a.deadlineInfo.days - b.deadlineInfo.days)
         .slice(0, 5);
 
