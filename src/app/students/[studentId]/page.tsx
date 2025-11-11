@@ -29,6 +29,7 @@ import { documentTemplates, DocumentChecklistItem } from "@/lib/document-templat
 import { Badge } from "@/components/ui/badge";
 import { ApplicationReadiness } from "@/components/students/application-readiness";
 import { PreVisaChecklist } from "@/components/students/pre-visa-checklist";
+import { VisaDocumentChecklist } from "@/components/students/visa-document-checklist";
 
 const statusStyles: { [key in ApplicationStatus]: string } = {
     "Draft": "bg-gray-100 text-gray-800",
@@ -457,7 +458,7 @@ function StudentProfilePage() {
                             </CardContent>
                         </Card>
                     </TabsContent>
-                    <TabsContent value="visa">
+                    <TabsContent value="visa" className="space-y-4">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Pre-Visa Checklist</CardTitle>
@@ -470,6 +471,7 @@ function StudentProfilePage() {
                                 </div>
                             </CardContent>
                         </Card>
+                        <VisaDocumentChecklist studentCountry={student.preferredCountry} />
                     </TabsContent>
                     <TabsContent value="tasks">
                         <Card>
