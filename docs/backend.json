@@ -31,6 +31,10 @@
             "Client (Student)"
           ]
         },
+        "supervisorId": {
+            "type": "string",
+            "description": "The ID of the user's supervisor, used for task escalations."
+        },
         "contactNumber": {
           "type": "string",
           "description": "The contact number of the user."
