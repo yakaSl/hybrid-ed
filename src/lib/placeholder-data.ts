@@ -55,7 +55,7 @@ const getFutureDate = (days: number) => new Date(d.getTime() + days * 24 * 60 * 
 const getPastDate = (days: number) => new Date(d.getTime() - days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
 
-export const students: Student[] = [
+export let students: Student[] = [
   { id: "1", fullName: "Liam Johnson", email: "liam@example.com", avatarId: "avatar1", phoneNumber: '202-555-0101', passportNumber: 'L12345678', dateOfBirth: '1998-05-15', nationality: 'Canadian', preferredCountry: 'USA', assignedConsultantId: 'consultant-1', notes: [
     { content: 'Initial consultation call. Very interested in AI programs at top-tier US universities. Strong academic background.', createdBy: 'Alice', createdAt: getPastDate(10), tags: ['consultation', 'academics'], visibility: 'Team' },
     { content: 'Followed up with a list of potential universities. Liam seems to favor Stanford and MIT.', createdBy: 'Alice', createdAt: getPastDate(8), tags: ['follow-up', 'university-list'], visibility: 'Team' },
@@ -67,6 +67,20 @@ export const students: Student[] = [
   { id: "4", fullName: "Emma Brown", email: "emma@example.com", avatarId: "avatar4", phoneNumber: '202-555-0104', passportNumber: 'E45678901', dateOfBirth: '2000-02-10', nationality: 'American', preferredCountry: 'Australia', assignedConsultantId: 'consultant-2' },
   { id: "5", fullName: "Ava Jones", email: "ava@example.com", avatarId: "avatar5", phoneNumber: '202-555-0105', passportNumber: 'A56789012', dateOfBirth: '1999-12-05', nationality: 'New Zealander', preferredCountry: 'Canada', assignedConsultantId: 'consultant-1', notes: 'Has a strong portfolio for design programs.' },
 ];
+
+// Function to add a new student (simulated)
+export const addStudent = (studentData: Omit<Student, 'id' | 'assignedConsultantId' | 'avatarId'>): Student => {
+    const newId = (Math.max(...students.map(s => parseInt(s.id))) + 1).toString();
+    const newAvatarId = `avatar${(students.length % 5) + 1}`; // Cycle through avatars
+    const newStudent: Student = {
+        ...studentData,
+        id: newId,
+        assignedConsultantId: 'consultant-1', // Default assignment
+        avatarId: newAvatarId,
+    };
+    students.push(newStudent);
+    return newStudent;
+};
 
 export const applications: Application[] = [
   { id: "app-1", studentId: "1", university: "University of Toronto", program: "Computer Science", status: "Offer Accepted", lastUpdated: "2 days ago", deadline: getFutureDate(5) },
