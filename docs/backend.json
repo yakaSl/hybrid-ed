@@ -653,6 +653,24 @@
       },
       "required": ["id", "visaApplicationId", "embassyLocation", "appointmentDateTime", "status"]
     },
+    "EmbassyCommunication": {
+        "title": "Embassy Communication",
+        "type": "object",
+        "description": "Represents an interaction with an embassy regarding a visa application.",
+        "properties": {
+          "id": { "type": "string" },
+          "visaApplicationId": { "type": "string" },
+          "communicationDate": { "type": "string", "format": "date-time" },
+          "communicationType": { "type": "string", "enum": ["Email", "Phone", "Visit"] },
+          "embassyContactPerson": { "type": "string" },
+          "query": { "type": "string", "description": "The query or issue raised." },
+          "response": { "type": "string", "description": "The response received from the embassy." },
+          "actionRequired": { "type": "string" },
+          "dueDate": { "type": "string", "format": "date" },
+          "status": { "type": "string", "enum": ["Open", "Closed"] }
+        },
+        "required": ["id", "visaApplicationId", "communicationDate", "communicationType", "query", "status"]
+    },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "LoginAttempt",
@@ -812,6 +830,19 @@
                 { "name": "studentId", "description": "The unique ID of the parent student." },
                 { "name": "visaApplicationId", "description": "The unique ID of the parent visa application." },
                 { "name": "appointmentId", "description": "The unique ID for the appointment." }
+            ]
+        }
+      },
+      {
+        "path": "/students/{studentId}/visaApplications/{visaApplicationId}/embassyCommunications/{communicationId}",
+        "definition": {
+            "entityName": "EmbassyCommunication",
+            "schema": { "$ref": "#/backend/entities/EmbassyCommunication" },
+            "description": "Stores all embassy interactions for a specific visa application.",
+            "params": [
+                { "name": "studentId", "description": "The unique ID of the parent student." },
+                { "name": "visaApplicationId", "description": "The unique ID of the parent visa application." },
+                { "name": "communicationId", "description": "The unique ID for the communication log." }
             ]
         }
       },
