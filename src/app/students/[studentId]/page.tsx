@@ -34,6 +34,7 @@ import { PreVisaChecklist } from "@/components/students/pre-visa-checklist";
 import { VisaDocumentChecklist } from "@/components/students/visa-document-checklist";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 const statusStyles: { [key in ApplicationStatus]: string } = {
     "Draft": "bg-gray-100 text-gray-800",
@@ -426,9 +427,17 @@ function StudentProfilePage() {
                     </TabsContent>
                     <TabsContent value="applications">
                         <Card>
-                            <CardHeader>
-                                <CardTitle>Application History</CardTitle>
-                                <CardDescription>All university applications for {student.fullName}.</CardDescription>
+                            <CardHeader className="flex flex-row items-center justify-between">
+                                <div>
+                                    <CardTitle>Application History</CardTitle>
+                                    <CardDescription>All university applications for {student.fullName}.</CardDescription>
+                                </div>
+                                <Button asChild>
+                                    <Link href={`/applications/add?studentId=${student.id}`}>
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Create Application
+                                    </Link>
+                                </Button>
                             </CardHeader>
                             <CardContent>
                                 {studentApplications.length > 0 ? (

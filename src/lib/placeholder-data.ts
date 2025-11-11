@@ -84,7 +84,7 @@ export const addStudent = (studentData: Omit<Student, 'id' | 'assignedConsultant
     return newStudent;
 };
 
-export const applications: Application[] = [
+export let applications: Application[] = [
   { id: "app-1", studentId: "1", university: "University of Toronto", program: "Computer Science", status: "Offer Accepted", lastUpdated: "2 days ago", deadline: getFutureDate(5) },
   { id: "app-2", studentId: "2", university: "McGill University", program: "Mechanical Engineering", status: "Submitted", lastUpdated: "1 day ago", deadline: getFutureDate(12) },
   { id: "app-3", studentId: "3", university: "University of British Columbia", program: "Business Administration", status: "Document Collection", lastUpdated: "5 hours ago", deadline: getFutureDate(25) },
@@ -93,6 +93,20 @@ export const applications: Application[] = [
   { id: "app-6", studentId: "1", university: "Stanford University", program: "Data Science", status: "Under Review", lastUpdated: "4 days ago", deadline: getFutureDate(80) },
   { id: "app-7", studentId: "2", university: "Harvard University", program: "Law", status: "Additional Documents Requested", lastUpdated: "6 days ago", deadline: getFutureDate(3) },
 ];
+
+// Function to add a new application (simulated)
+export const addApplication = (applicationData: Omit<Application, 'id' | 'status' | 'lastUpdated'>): Application => {
+    const newId = `app-${applications.length + 1}`;
+    const newApplication: Application = {
+        ...applicationData,
+        id: newId,
+        status: 'Draft',
+        lastUpdated: 'Just now',
+    };
+    applications.unshift(newApplication); // Add to the top of the list
+    return newApplication;
+};
+
 
 export type TaskPriority = 'Low' | 'Medium' | 'High' | 'Critical';
 export type TaskStatus = 'Open' | 'In Progress' | 'Completed' | 'Cancelled';
