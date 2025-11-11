@@ -17,7 +17,19 @@ export interface Student {
   avatarId: string;
 }
 
-export type ApplicationStatus = "In Progress" | "Submitted" | "Accepted" | "Rejected" | "Pending" | "Withdrawn";
+export type ApplicationStatus =
+  | "Draft"
+  | "Document Collection"
+  | "Ready to Submit"
+  | "Submitted"
+  | "Under Review"
+  | "Additional Documents Requested"
+  | "Interview Scheduled"
+  | "Offer Received"
+  | "Offer Accepted"
+  | "Offer Declined"
+  | "Rejected"
+  | "Withdrawn";
 
 export interface Application {
   id: string;
@@ -37,13 +49,13 @@ export const students: Student[] = [
 ];
 
 export const applications: Application[] = [
-  { id: "app-1", studentId: "1", university: "University of Toronto", program: "Computer Science", status: "Accepted", lastUpdated: "2 days ago" },
+  { id: "app-1", studentId: "1", university: "University of Toronto", program: "Computer Science", status: "Offer Accepted", lastUpdated: "2 days ago" },
   { id: "app-2", studentId: "2", university: "McGill University", program: "Mechanical Engineering", status: "Submitted", lastUpdated: "1 day ago" },
-  { id: "app-3", studentId: "3", university: "University of British Columbia", program: "Business Administration", status: "In Progress", lastUpdated: "5 hours ago" },
+  { id: "app-3", studentId: "3", university: "University of British Columbia", program: "Business Administration", status: "Document Collection", lastUpdated: "5 hours ago" },
   { id: "app-4", studentId: "4", university: "University of Alberta", program: "Medicine", status: "Rejected", lastUpdated: "3 days ago" },
-  { id: "app-5", studentId: "5", university: "University of Waterloo", program: "Software Engineering", status: "In Progress", lastUpdated: "1 week ago" },
-  { id: "app-6", studentId: "1", university: "Stanford University", program: "Data Science", status: "Submitted", lastUpdated: "4 days ago" },
-  { id: "app-7", studentId: "2", university: "Harvard University", program: "Law", status: "In Progress", lastUpdated: "6 days ago" },
+  { id: "app-5", studentId: "5", university: "University of Waterloo", program: "Software Engineering", status: "Ready to Submit", lastUpdated: "1 week ago" },
+  { id: "app-6", studentId: "1", university: "Stanford University", program: "Data Science", status: "Under Review", lastUpdated: "4 days ago" },
+  { id: "app-7", studentId: "2", university: "Harvard University", program: "Law", status: "Additional Documents Requested", lastUpdated: "6 days ago" },
 ];
 
 export interface Task {

@@ -22,11 +22,19 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Link from "next/link";
 
 // Styles for different application statuses
-const statusStyles: { [key in ApplicationStatus]: string } = {
-  "In Progress": "bg-blue-100 text-blue-800",
+const statusStyles: { [key in ApplicationStatus]?: string } = {
+  "Draft": "bg-gray-100 text-gray-800",
+  "Document Collection": "bg-blue-100 text-blue-800",
+  "Ready to Submit": "bg-cyan-100 text-cyan-800",
   "Submitted": "bg-yellow-100 text-yellow-800",
-  "Accepted": "bg-green-100 text-green-800",
+  "Under Review": "bg-yellow-100 text-yellow-800",
+  "Additional Documents Requested": "bg-orange-100 text-orange-800",
+  "Interview Scheduled": "bg-purple-100 text-purple-800",
+  "Offer Received": "bg-green-100 text-green-800",
+  "Offer Accepted": "bg-green-100 text-green-800",
+  "Offer Declined": "bg-red-100 text-red-800",
   "Rejected": "bg-red-100 text-red-800",
+  "Withdrawn": "bg-gray-100 text-gray-800",
 };
 
 interface RecentApplicationsTableProps {
@@ -98,7 +106,7 @@ export function RecentApplicationsTable({ applications = allApplications.slice(0
             <TableCell>
               <Badge
                 className={`font-medium ${
-                  statusStyles[app.status]
+                  statusStyles[app.status] ?? 'bg-gray-100 text-gray-800'
                 }`}
               >
                 {app.status}

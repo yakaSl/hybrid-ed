@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { students, applications, Task, tasks } from "@/lib/placeholder-data";
+import { students, applications, Task, tasks, Application, ApplicationStatus } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
@@ -29,7 +29,27 @@ import { documentTemplates, DocumentChecklistItem } from "@/lib/document-templat
 import { Badge } from "@/components/ui/badge";
 import { ApplicationReadiness } from "@/components/students/application-readiness";
 
-const ApplicationsTable = ({ applications, showStudent = true }: { applications: any[], showStudent?: boolean }) => {
+const statusStyles: { [key in ApplicationStatus]: string } = {
+    "Draft": "bg-gray-100 text-gray-800",
+    "Document Collection": "bg-blue-100 text-blue-800",
+    "Ready to Submit": "bg-cyan-100 text-cyan-800",
+    "Submitted": "bg-yellow-100 text-yellow-800",
+    "Under Review": "bg-yellow-100 text-yellow-800",
+    "Additional Documents Requested": "bg-orange-100 text-orange-800",
+    "Interview Scheduled": "bg-purple-100 text-purple-800",
+    "Offer Received": "bg-green-100 text-green-800",
+    "Offer Accepted": "bg-green-100 text-green-800",
+    "Offer Declined": "bg-red-100 text-red-800",
+    "Rejected": "bg-red-100 text-red-800",
+    "Withdrawn": "bg-gray-100 text-gray-800",
+    // Fallbacks for old statuses if they appear
+    "In Progress": "bg-blue-100 text-blue-800",
+    "Accepted": "bg-green-100 text-green-800",
+    "Pending": "bg-gray-100 text-gray-800",
+};
+
+
+const ApplicationsTable = ({ applications, showStudent = true }: { applications: Application[], showStudent?: boolean }) => {
     return (
         <Table>
         <TableHeader>
@@ -46,7 +66,7 @@ const ApplicationsTable = ({ applications, showStudent = true }: { applications:
                 {showStudent && <TableCell>{app.studentId}</TableCell>}
                 <TableCell>{app.university}</TableCell>
                 <TableCell>
-                <span className={`px-2 py-1 text-xs rounded-full ${app.status === 'Accepted' ? 'bg-green-100 text-green-800' : app.status === 'Submitted' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}>{app.status}</span>
+                    <Badge className={`font-medium ${statusStyles[app.status] ?? 'bg-gray-100 text-gray-800'}`}>{app.status}</Badge>
                 </TableCell>
                 <TableCell>{app.lastUpdated}</TableCell>
             </TableRow>
@@ -346,7 +366,7 @@ function StudentProfilePage() {
                                                         </>
                                                     )}
                                                     
-                                                    {(status === "Not Uploaded" || status === "Rejected" || status === "Verified") && (
+                                                    {(status === "Not Uploaded" || status === "Rejected" || status === "Verified" || status === "Expired") && (
                                                     <DialogTrigger asChild>
                                                         <Button variant="outline" size="sm" onClick={() => { setUploadingDoc(item); setSelectedFile(null); }}>
                                                             {latestVersion ? 'Upload New Version' : 'Upload'}

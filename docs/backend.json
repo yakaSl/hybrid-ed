@@ -180,7 +180,20 @@
         },
         "status": {
           "type": "string",
-          "enum": ["Pending", "In Progress", "Submitted", "Accepted", "Rejected", "Withdrawn"],
+          "enum": [
+            "Draft",
+            "Document Collection",
+            "Ready to Submit",
+            "Submitted",
+            "Under Review",
+            "Additional Documents Requested",
+            "Interview Scheduled",
+            "Offer Received",
+            "Offer Accepted",
+            "Offer Declined",
+            "Rejected",
+            "Withdrawn"
+          ],
           "description": "The current status of the application."
         },
         "deadline": {
@@ -536,7 +549,7 @@
           "schema": {
             "$ref": "#/backend/entities/Document"
           },
-          "description": "Stores documents related to a specific student.",
+          "description": "Stores documents related to a specific student. Access is restricted to the student owner, their assigned consultant, and admins.",
           "params": [
             {
               "name": "studentId",

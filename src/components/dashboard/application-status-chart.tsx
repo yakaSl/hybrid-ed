@@ -10,10 +10,10 @@ import { CardDescription } from "../ui/card";
 
 export function ApplicationStatusChart() {
   const data = [
-    { name: "In Progress", value: applications.filter((app) => app.status === "In Progress").length, fill: "var(--color-inProgress)" },
+    { name: "In Progress", value: applications.filter((app) => ["Draft", "Document Collection", "Ready to Submit", "Under Review", "Additional Documents Requested", "Interview Scheduled", "In Progress"].includes(app.status)).length, fill: "var(--color-inProgress)" },
     { name: "Submitted", value: applications.filter((app) => app.status === "Submitted").length, fill: "var(--color-submitted)" },
-    { name: "Accepted", value: applications.filter((app) => app.status === "Accepted").length, fill: "var(--color-accepted)" },
-    { name: "Rejected", value: applications.filter((app) => app.status === "Rejected").length, fill: "var(--color-rejected)" },
+    { name: "Offer", value: applications.filter((app) => ["Offer Received", "Offer Accepted"].includes(app.status)).length, fill: "var(--color-accepted)" },
+    { name: "Closed", value: applications.filter((app) => ["Rejected", "Withdrawn", "Offer Declined"].includes(app.status)).length, fill: "var(--color-rejected)" },
   ];
 
   const chartConfig = {
@@ -29,11 +29,11 @@ export function ApplicationStatusChart() {
       color: "hsl(var(--chart-2))",
     },
     accepted: {
-      label: "Accepted",
+      label: "Offer",
       color: "hsl(var(--chart-3))",
     },
     rejected: {
-        label: "Rejected",
+        label: "Closed",
         color: "hsl(var(--chart-4))",
       },
   }

@@ -57,13 +57,13 @@ export default function DashboardPage() {
           />
           <StatCard
             title="Applications in Progress"
-            value={applications.filter(app => app.status === 'In Progress').length.toString()}
+            value={applications.filter(app => ["Draft", "Document Collection", "Ready to Submit", "Under Review", "Additional Documents Requested", "Interview Scheduled", "In Progress"].includes(app.status)).length.toString()}
             icon={<FileText className="h-4 w-4 text-muted-foreground" />}
             description="Active university and visa applications"
           />
           <StatCard
-            title="Completed Applications"
-            value={applications.filter(app => app.status === 'Accepted').length.toString()}
+            title="Offers Accepted"
+            value={applications.filter(app => app.status === 'Offer Accepted').length.toString()}
             icon={<CheckCircle className="h-4 w-4 text-muted-foreground" />}
             description="Successfully accepted applications"
           />
