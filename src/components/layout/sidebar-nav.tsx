@@ -29,6 +29,8 @@ import {
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useRole } from "@/hooks/useRole";
+import { useUser } from "@/firebase";
 
 const mainNavGroups = [
   {
@@ -38,27 +40,67 @@ const mainNavGroups = [
         href: "/",
         label: "Dashboard",
         icon: LayoutDashboard,
+        allowedRoles: ["Super Admin", "Admin", "Consultant"],
       },
-      { href: "/students", label: "Students", icon: Users },
-      { href: "/applications", label: "Applications", icon: FileText },
-      { href: "/tasks", label: "Tasks", icon: ClipboardCheck },
+      { 
+        href: "/students", 
+        label: "Students", 
+        icon: Users,
+        allowedRoles: ["Super Admin", "Admin", "Consultant"],
+      },
+      { 
+        href: "/applications", 
+        label: "Applications", 
+        icon: FileText,
+        allowedRoles: ["Super Admin", "Admin", "Consultant"],
+       },
+      { 
+        href: "/tasks", 
+        label: "Tasks", 
+        icon: ClipboardCheck,
+        allowedRoles: ["Super Admin", "Admin", "Consultant"],
+       },
     ],
   },
   {
     label: "Analysis",
     items: [
-      { href: "/reports", label: "Analytics", icon: LineChart },
-      { href: "/payments", label: "Payments", icon: Wallet },
+      { 
+        href: "/reports", 
+        label: "Analytics", 
+        icon: LineChart,
+        allowedRoles: ["Super Admin", "Admin"],
+      },
+      { 
+        href: "/payments", 
+        label: "Payments", 
+        icon: Wallet,
+        allowedRoles: ["Super Admin", "Admin", "Finance Officer"],
+      },
     ],
   },
 ];
 
-const settingsNavItem = { href: "/settings", label: "Settings", icon: Settings };
+const settingsNavItem = { 
+    href: "/settings", 
+    label: "Settings", 
+    icon: Settings,
+    allowedRoles: ["Super Admin", "Admin"],
+};
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const { user } = useUser();
+  const { role, isRoleLoading } = useRole(user?.uid);
 
   const renderNavItem = (item: any) => {
+    if (isRoleLoading) {
+      return null;
+    }
+    if (item.allowedRoles && !item.allowedRoles.includes(role!)) {
+        return null;
+    }
+    
     const isActive =
       item.href === "/"
         ? pathname === item.href
@@ -120,6 +162,46 @@ export function SidebarNav() {
       </SidebarMenuItem>
     );
   };
+  
+  if (isRoleLoading) {
+    return <p>Loading navigation...</p>
+  }
+  
+  if(role === 'Client (Student)') {
+    // For students, you might want to show a different, simplified navigation
+    // or nothing at all if their main view is just their profile page.
+    return (
+        <SidebarGroup>
+            <SidebarMenu>
+                {/* Example: A student might only have access to their profile and messages */}
+                 <SidebarMenuItem>
+                    <SidebarMenuButton
+                    asChild
+                    isActive={pathname.startsWith(`/students/`)}
+                    tooltip="My Profile"
+                    >
+                    <a href={`/students/1`}>
+                        <Users />
+                        <span>My Profile</span>
+                    </a>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
+                    <SidebarMenuButton
+                    asChild
+                    isActive={pathname === '/settings'}
+                    tooltip={"Settings"}
+                    >
+                    <a href={'/settings'}>
+                        <Settings />
+                        <span>Settings</span>
+                    </a>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+        </SidebarGroup>
+    )
+  }
 
   return (
     <>
@@ -134,18 +216,7 @@ export function SidebarNav() {
 
       <SidebarGroup>
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname === settingsNavItem.href}
-              tooltip={settingsNavItem.label}
-            >
-              <a href={settingsNavItem.href}>
-                <settingsNavItem.icon />
-                <span>{settingsNavItem.label}</span>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {settingsNavItem.allowedRoles.includes(role!) && renderNavItem(settingsNavItem)}
         </SidebarMenu>
       </SidebarGroup>
     </>

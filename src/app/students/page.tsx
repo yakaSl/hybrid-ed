@@ -27,6 +27,7 @@ import Link from "next/link";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { useRole } from "@/hooks/useRole";
 
 const getConsultantName = (consultantId: string) => {
     // In a real app, you'd fetch this from your users data
@@ -43,6 +44,7 @@ const getConsultantName = (consultantId: string) => {
  */
 export default function StudentsPage() {
     const { user, isUserLoading } = useUser();
+    const { role, isRoleLoading } = useRole(user?.uid);
     const router = useRouter();
     const [searchTerm, setSearchTerm] = useState("");
     const [countryFilter, setCountryFilter] = useState("all");
@@ -51,8 +53,12 @@ export default function StudentsPage() {
     useEffect(() => {
       if (!isUserLoading && !user) {
         router.push('/login');
+      } else if (!isRoleLoading && role === 'Client (Student)') {
+        // Redirect students away from the all-students list to their own page.
+        // Assuming student ID is '1' for the logged-in student for now.
+        router.push('/students/1');
       }
-    }, [user, isUserLoading, router]);
+    }, [user, isUserLoading, role, isRoleLoading, router]);
 
     const uniqueCountries = useMemo(() => ["all", ...Array.from(new Set(students.map(s => s.preferredCountry)))], []);
     const uniqueConsultants = useMemo(() => {
@@ -80,7 +86,7 @@ export default function StudentsPage() {
             });
     }, [searchTerm, countryFilter, consultantFilter]);
   
-    if (isUserLoading || !user) {
+    if (isUserLoading || isRoleLoading || !user || role === 'Client (Student)') {
       return <div>Loading...</div>; // Or a proper loading spinner
     }
 

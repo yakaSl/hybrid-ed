@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Firestore Security Rules for StudyFlow application.
  *
@@ -132,7 +133,7 @@ service cloud.firestore {
      */
     match /students/{studentId} {
       allow read: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
-      allow list: if isSignedIn(); // More specific reads can be handled in client logic
+      allow list: if canManageStudents();
       allow create: if isSuperAdmin() || isAdmin() || isConsultant();
       allow update: if isSuperAdmin() || isAdmin() || isAssignedConsultant(studentId);
       allow delete: if isSuperAdmin() || isAdmin();
@@ -229,7 +230,7 @@ service cloud.firestore {
         
         // Listing is more complex. Usually filtered in the client.
         // A simple rule is to allow any signed-in user to list, with client-side filtering.
-        allow list: if isSignedIn();
+        allow list: if canManageStudents();
 
         // Creating and updating applications can be done by the assigned consultant or an admin.
         allow create, update: if isSignedIn() && (isAssignedConsultant(request.resource.data.studentId) || isAdmin());
@@ -382,4 +383,3 @@ service cloud.firestore {
     }
   }
 }
-    

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { AppLayout } from "@/components/layout/app-layout";
@@ -13,9 +14,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { students, applications, Task, tasks, Application, ApplicationStatus, Note, payments, users as allUsers } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown, PlusCircle, Search, Paperclip, Send } from "lucide-react";
-import { notFound, useParams } from "next/navigation";
+import { notFound, useParams, useRouter } from "next/navigation";
 import { useUser } from "@/firebase";
-import { useRouter } from "next/navigation";
+import { useRole } from "@/hooks/useRole";
 import { useEffect, useMemo, useState } from "react";
 import {
     Table,
@@ -109,6 +110,7 @@ export interface DocumentState {
 
 function StudentProfilePage() {
     const { user, isUserLoading } = useUser();
+    const { role, isRoleLoading } = useRole(user?.uid);
     const router = useRouter();
     const params = useParams();
     const studentId = params.studentId as string;
@@ -175,11 +177,20 @@ function StudentProfilePage() {
 
     useEffect(() => {
         if (!isUserLoading && !user) {
-        router.push('/login');
+            router.push('/login');
+            return;
         }
-    }, [user, isUserLoading, router]);
+        if (!isRoleLoading && role === 'Client (Student)') {
+            // For now, assuming student ID '1' is the logged-in student.
+            // In a real app, you would fetch the student record linked to the user.uid.
+            const loggedInStudentId = '1'; 
+            if (studentId !== loggedInStudentId) {
+                router.push(`/students/${loggedInStudentId}`);
+            }
+        }
+    }, [user, isUserLoading, role, isRoleLoading, studentId, router]);
 
-    if (isUserLoading || !user) {
+    if (isUserLoading || isRoleLoading || !user) {
         return <div>Loading...</div>; // Or a proper loading spinner
     }
 
