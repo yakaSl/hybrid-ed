@@ -22,6 +22,7 @@
  * - /payments/{paymentId}: Stores payment information.
  * - /emailTemplates/{templateId}: Stores email templates.
  * - /messages/{messageId}: Stores message threads between students and consultants.
+ * - /servicePackages/{packageId}: Stores master service package definitions.
  *
  * Key Security Decisions:
  * - User data is strictly controlled by the owning user.
@@ -204,6 +205,16 @@ service cloud.firestore {
         allow create, update: if isAssignedConsultant(studentId) || isAdmin();
         allow delete: if isAdmin();
       }
+      
+      /**
+       * @description Rules for student service packages.
+       * @path /students/{studentId}/assignedPackages/{packageId}
+       */
+      match /assignedPackages/{packageId} {
+        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
+        allow create, update: if isAssignedConsultant(studentId) || isAdmin();
+        allow delete: if isAdmin();
+      }
     }
 
     /**
@@ -339,6 +350,16 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow list: if isSuperAdmin();
       allow create, update, delete: if isSuperAdmin();
+    }
+
+    /**
+     * @description Rules for service packages.
+     * @path /servicePackages/{packageId}
+     */
+    match /servicePackages/{packageId} {
+        allow read: if isSignedIn();
+        allow list: if isSignedIn();
+        allow create, update, delete: if isAdmin();
     }
   }
 }

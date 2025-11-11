@@ -1628,6 +1628,102 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "ServicePackage": {
+      "title": "Service Package",
+      "type": "object",
+      "description": "Defines a service package offered to students.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Service Package."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the service package (e.g., 'Study in Germany - Premium')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the package."
+        },
+        "servicesIncluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of services included in the package."
+        },
+        "basePrice": {
+          "type": "number",
+          "description": "The standard price for the package."
+        },
+        "applicableCountries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of countries this package is applicable for."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Active",
+            "Inactive"
+          ],
+          "description": "The current status of the package."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "basePrice",
+        "status"
+      ]
+    },
+    "StudentPackage": {
+      "title": "Student Package",
+      "type": "object",
+      "description": "Represents a service package assigned to a student with custom pricing.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for this specific student-package assignment."
+        },
+        "packageId": {
+          "type": "string",
+          "description": "Reference to the master ServicePackage."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the Student."
+        },
+        "customPrice": {
+          "type": "number",
+          "description": "A custom price for this student, if different from the base price."
+        },
+        "discount": {
+          "type": "number",
+          "description": "Any discount applied to the package price."
+        },
+        "tax": {
+          "type": "number",
+          "description": "Applicable taxes."
+        },
+        "finalAmount": {
+          "type": "number",
+          "description": "The final calculated amount to be paid by the student."
+        },
+        "paymentTerms": {
+          "type": "string",
+          "description": "Description of the payment terms (e.g., '50% upfront, 50% upon visa')."
+        }
+      },
+      "required": [
+        "id",
+        "packageId",
+        "studentId",
+        "finalAmount"
+      ]
     }
   },
   "auth": {
@@ -2014,6 +2110,42 @@
             {
               "name": "messageId",
               "description": "The unique identifier for the message thread."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/servicePackages/{packageId}",
+        "definition": {
+          "entityName": "ServicePackage",
+          "schema": {
+            "$ref": "#/backend/entities/ServicePackage"
+          },
+          "description": "Stores master data for service packages.",
+          "params": [
+            {
+              "name": "packageId",
+              "description": "The unique identifier for the service package."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/students/{studentId}/assignedPackages/{packageId}",
+        "definition": {
+          "entityName": "StudentPackage",
+          "schema": {
+            "$ref": "#/backend/entities/StudentPackage"
+          },
+          "description": "Stores service packages assigned to a specific student.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique ID of the parent student."
+            },
+            {
+              "name": "packageId",
+              "description": "The unique ID for the assigned package."
             }
           ]
         }
