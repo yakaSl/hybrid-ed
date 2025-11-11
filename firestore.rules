@@ -152,6 +152,16 @@ service cloud.firestore {
         allow create, update: if isAssignedConsultant(studentId) || isStudentOwner(studentId) || isAdmin();
         allow delete: if isAdmin();
       }
+
+      /**
+       * @description Rules for student visa applications.
+       * @path /students/{studentId}/visaApplications/{visaApplicationId}
+       */
+      match /visaApplications/{visaApplicationId} {
+        allow read, list: if isStudentOwner(studentId) || isAssignedConsultant(studentId) || isAdmin();
+        allow create, update: if isAssignedConsultant(studentId) || isAdmin() || isStudentOwner(studentId);
+        allow delete: if isAdmin();
+      }
     }
 
     /**
@@ -239,5 +249,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
