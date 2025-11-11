@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -7,25 +8,17 @@
       "properties": {
         "email": {
           "type": "string",
-          "format": "email",
-          "description": "The user's unique email address."
-        },
-        "passwordHash": {
-          "type": "string",
-          "description": "The user's hashed password (for storage)."
+          "format": "email"
         },
         "fullName": {
-          "type": "string",
-          "description": "The full name of the user."
+          "type": "string"
         },
         "role": {
           "type": "string",
-          "enum": ["super_admin", "admin", "consultant", "doc_officer", "finance", "student"],
-          "description": "The user's role within the system."
+          "enum": ["super_admin", "admin", "consultant", "doc_officer", "finance", "student"]
         },
         "phone": {
-          "type": ["string", "null"],
-          "description": "The user's contact phone number."
+          "type": ["string", "null"]
         },
         "isActive": {
           "type": "boolean",
@@ -35,38 +28,40 @@
           "type": ["string", "null"],
           "format": "date-time"
         },
-        "passwordResetToken": {
-          "type": ["string", "null"]
-        },
-        "passwordResetExpires": {
-          "type": ["string", "null"],
-          "format": "date-time"
-        },
         "twoFactorEnabled": {
           "type": "boolean",
           "default": false
         },
-        "twoFactorSecret": {
-          "type": ["string", "null"]
+        "photoURL": {
+            "type": ["string", "null"]
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
+        "permissions": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
         },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "createdBy": {
-          "type": ["string", "null"],
-          "description": "Reference to the creating user's ID."
-        },
-        "updatedBy": {
-          "type": ["string", "null"],
-          "description": "Reference to the last updating user's ID."
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "createdBy": {
+              "type": ["string", "null"]
+            },
+            "updatedBy": {
+              "type": ["string", "null"]
+            }
+          }
         }
       },
-      "required": ["email", "passwordHash", "fullName", "role", "isActive", "twoFactorEnabled", "createdAt", "updatedAt"]
+      "required": ["email", "fullName", "role", "isActive"]
     },
     "Student": {
       "title": "Student",
@@ -74,8 +69,7 @@
       "description": "Represents a student's profile.",
       "properties": {
         "studentId": {
-          "type": "string",
-          "description": "A unique, human-readable ID for the student (e.g., S001)."
+          "type": "string"
         },
         "fullName": {
           "type": "string"
@@ -101,13 +95,22 @@
           "type": "string"
         },
         "address": {
-          "type": ["string", "null"]
+            "type": "object",
+            "properties": {
+                "street": {"type": "string"},
+                "city": {"type": "string"},
+                "state": {"type": "string"},
+                "country": {"type": "string"},
+                "postalCode": {"type": "string"}
+            }
         },
-        "emergencyContactName": {
-          "type": ["string", "null"]
-        },
-        "emergencyContactPhone": {
-          "type": ["string", "null"]
+        "emergencyContact": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "phone": {"type": "string"},
+                "relationship": {"type": "string"}
+            }
         },
         "preferredCountry": {
           "type": ["string", "null"]
@@ -123,11 +126,18 @@
         "assignedConsultantName": {
           "type": ["string", "null"]
         },
-        "assignedConsultantEmail": {
-          "type": ["string", "null"]
-        },
         "educationBackground": {
-          "type": ["object", "null"]
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+                "degree": {"type": "string"},
+                "institution": {"type": "string"},
+                "major": {"type": "string"},
+                "graduationYear": {"type": "number"},
+                "gpa": {"type": "string"}
+            }
+          }
         },
         "notes": {
           "type": ["string", "null"]
@@ -143,181 +153,246 @@
           "type": ["string", "null"],
           "format": "date-time"
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "createdBy": {
-          "type": ["string", "null"]
-        },
-        "updatedBy": {
-          "type": ["string", "null"]
+        "documentCompletionPercentage": {"type": "number"},
+        "applicationCount": {"type": "number"},
+        "totalPaid": {"type": "number"},
+        "totalDue": {"type": "number"},
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" },
+            "createdBy": { "type": ["string", "null"] },
+            "updatedBy": { "type": ["string", "null"] }
+          }
         }
       },
-      "required": ["studentId", "fullName", "email", "phone", "passportNumber", "dateOfBirth", "nationality", "status", "archived", "createdAt", "updatedAt"]
-    },
-    "DocumentType": {
-      "title": "Document Type",
-      "type": "object",
-      "description": "Defines a type of document required for applications.",
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "description": {
-          "type": ["string", "null"]
-        },
-        "category": {
-          "type": "string",
-          "enum": ["academic", "identification", "financial", "visa_specific"]
-        },
-        "countryApplicable": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "isRequired": {
-          "type": "boolean",
-          "default": false
-        },
-        "hasExpiry": {
-          "type": "boolean",
-          "default": false
-        },
-        "allowedFormats": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "maxFileSizeMb": {
-          "type": "number",
-          "default": 50
-        },
-        "isActive": {
-          "type": "boolean",
-          "default": true
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": ["name", "category", "countryApplicable", "isRequired", "hasExpiry", "allowedFormats", "maxFileSizeMb", "isActive", "createdAt", "updatedAt"]
+      "required": ["studentId", "fullName", "email", "phone", "passportNumber", "dateOfBirth", "nationality", "status", "archived"]
     },
     "Document": {
-      "title": "Document",
-      "type": "object",
-      "description": "Represents a single uploaded document.",
-      "properties": {
-        "studentId": {
-          "type": "string"
+        "title": "Document",
+        "type": "object",
+        "description": "Represents a single uploaded document within a student's subcollection.",
+        "properties": {
+          "documentTypeId": {"type": "string"},
+          "documentTypeName": {"type": "string"},
+          "fileName": {"type": "string"},
+          "originalFileName": {"type": "string"},
+          "filePath": {"type": "string"},
+          "storageUrl": {"type": "string"},
+          "downloadUrl": {"type": "string"},
+          "fileSizeBytes": {"type": "number"},
+          "fileFormat": {"type": "string"},
+          "version": {"type": "number", "default": 1},
+          "status": {"type": "string", "enum": ["pending", "verified", "rejected", "expired"], "default": "pending"},
+          "verificationNotes": {"type": ["string", "null"]},
+          "documentNumber": {"type": ["string", "null"]},
+          "issueDate": {"type": ["string", "null"], "format": "date-time"},
+          "expiryDate": {"type": ["string", "null"], "format": "date-time"},
+          "uploadedBy": {"type": ["string", "null"]},
+          "uploadedByName": {"type": ["string", "null"]},
+          "uploadedAt": {"type": "string", "format": "date-time"},
+          "verifiedBy": {"type": ["string", "null"]},
+          "verifiedByName": {"type": ["string", "null"]},
+          "verifiedAt": {"type": ["string", "null"], "format": "date-time"},
+          "rejectionReason": {"type": ["string", "null"]},
+          "isDeleted": {"type": "boolean", "default": false},
+          "deletedAt": {"type": ["string", "null"], "format": "date-time"},
+          "deletedBy": {"type": ["string", "null"]},
+          "parentDocumentId": {"type": ["string", "null"]},
+          "metadata": {"type": "object"}
         },
-        "studentName": {
-          "type": "string"
+        "required": ["documentTypeId", "documentTypeName", "fileName", "originalFileName", "filePath", "storageUrl", "fileSizeBytes", "fileFormat", "version", "status", "uploadedAt", "isDeleted"]
+    },
+    "Application": {
+        "title": "Application",
+        "type": "object",
+        "description": "Represents a university application within a student's subcollection.",
+        "properties": {
+          "universityId": {"type": "string"},
+          "universityName": {"type": "string"},
+          "universityCountry": {"type": "string"},
+          "courseId": {"type": ["string", "null"]},
+          "courseName": {"type": ["string", "null"]},
+          "applicationType": {"type": "string", "enum": ["direct", "uni_assist"]},
+          "intakePeriod": {"type": ["string", "null"]},
+          "intakeYear": {"type": ["number", "null"]},
+          "applicationDeadline": {"type": "string", "format": "date-time"},
+          "status": {"type": "string", "enum": ["draft", "document_collection", "ready_to_submit", "submitted", "under_review", "additional_docs_requested", "interview_scheduled", "offer_received", "offer_accepted", "offer_declined", "rejected", "withdrawn"], "default": "draft"},
+          "statusChangedAt": {"type": ["string", "null"], "format": "date-time"},
+          "statusHistory": {
+              "type": "array",
+              "items": {
+                  "type": "object",
+                  "properties": {
+                      "status": {"type": "string"},
+                      "timestamp": {"type": "string", "format": "date-time"},
+                      "changedBy": {"type": "string"},
+                      "notes": {"type": "string"}
+                  }
+              }
+          },
+          "documentReadinessPercentage": {"type": "number", "default": 0},
+          "applicationReference": {"type": ["string", "null"]},
+          "submissionDate": {"type": ["string", "null"], "format": "date-time"},
+          "expectedResponseDate": {"type": ["string", "null"], "format": "date-time"},
+          "actualResponseDate": {"type": ["string", "null"], "format": "date-time"},
+          "offerDate": {"type": ["string", "null"], "format": "date-time"},
+          "offerType": {"type": ["string", "null"], "enum": ["conditional", "unconditional"]},
+          "offerExpiryDate": {"type": ["string", "null"], "format": "date-time"},
+          "decisionDate": {"type": ["string", "null"], "format": "date-time"},
+          "notes": {"type": ["string", "null"]},
+          "requiredDocumentTypes": {"type": "array", "items": {"type": "string"}},
+          "submittedDocuments": {"type": "array", "items": {"type": "string"}},
+          "metadata": {
+              "type": "object",
+              "properties": {
+                  "createdAt": {"type": "string", "format": "date-time"},
+                  "updatedAt": {"type": "string", "format": "date-time"},
+                  "createdBy": {"type": ["string", "null"]}
+              }
+          }
         },
-        "studentEmail": {
-          "type": "string"
+        "required": ["universityId", "universityName", "universityCountry", "applicationType", "applicationDeadline", "status"]
+    },
+    "ApplicationCommunication": {
+        "title": "Application Communication",
+        "type": "object",
+        "description": "Represents a communication log entry within an application's subcollection.",
+        "properties": {
+            "type": {"type": "string"},
+            "subject": {"type": "string"},
+            "content": {"type": "string"},
+            "direction": {"type": "string"},
+            "sentBy": {"type": "string"},
+            "sentAt": {"type": "string", "format": "date-time"},
+            "attachments": {"type": "array", "items": {"type": "object"}}
         },
-        "documentTypeId": {
-          "type": "string"
+        "required": ["type", "subject", "content", "direction", "sentBy", "sentAt"]
+    },
+    "VisaApplication": {
+        "title": "Visa Application",
+        "type": "object",
+        "description": "Represents a visa application within a student's subcollection.",
+        "properties": {
+            "applicationId": {"type": ["string", "null"]},
+            "country": {"type": "string"},
+            "preVisa": {
+                "type": "object",
+                "properties": {
+                    "bankAccount": {"type": "object", "properties": {"opened": {"type": "boolean"}, "openedDate": {"type": ["string", "null"], "format": "date-time"}, "confirmationReceived": {"type": "boolean"}, "confirmationDate": {"type": ["string", "null"], "format": "date-time"}}},
+                    "insurance": {"type": "object", "properties": {"applied": {"type": "boolean"}, "appliedDate": {"type": ["string", "null"], "format": "date-time"}, "confirmed": {"type": "boolean"}, "confirmedDate": {"type": ["string", "null"], "format": "date-time"}, "policyNumber": {"type": "string"}}}
+                }
+            },
+            "visaForm": {
+                "type": "object",
+                "properties": {
+                    "status": {"type": "string", "enum": ["not_started", "in_progress", "completed", "submitted"]},
+                    "completionPercentage": {"type": "number"},
+                    "applicationReference": {"type": "string"},
+                    "submittedDate": {"type": ["string", "null"], "format": "date-time"}
+                }
+            },
+            "embassy": {
+                "type": "object",
+                "properties": {
+                    "location": {"type": "string"},
+                    "appointmentDate": {"type": ["string", "null"], "format": "date-time"},
+                    "appointmentTime": {"type": "string"},
+                    "confirmationNumber": {"type": "string"},
+                    "status": {"type": "string", "enum": ["scheduled", "completed", "rescheduled", "cancelled"]},
+                    "completedDate": {"type": ["string", "null"], "format": "date-time"},
+                    "notes": {"type": "string"}
+                }
+            },
+            "visa": {
+                "type": "object",
+                "properties": {
+                    "status": {"type": "string", "enum": ["pending", "approved", "rejected", "additional_docs_requested", "interview_required"]},
+                    "visaNumber": {"type": ["string", "null"]},
+                    "issueDate": {"type": ["string", "null"], "format": "date-time"},
+                    "expiryDate": {"type": ["string", "null"], "format": "date-time"},
+                    "type": {"type": "string"},
+                    "durationMonths": {"type": "number"},
+                    "rejectionReason": {"type": ["string", "null"]},
+                    "appealOption": {"type": "boolean"},
+                    "appealDeadline": {"type": ["string", "null"], "format": "date-time"},
+                    "collected": {"type": "boolean"},
+                    "collectedDate": {"type": ["string", "null"], "format": "date-time"}
+                }
+            },
+            "postVisa": {
+                "type": "object",
+                "properties": {
+                    "flightBooked": {"type": "boolean"},
+                    "travelDate": {"type": ["string", "null"], "format": "date-time"},
+                    "preDepartureOrientation": {"type": "boolean"},
+                    "accommodationConfirmed": {"type": "boolean"},
+                    "airportPickupArranged": {"type": "boolean"},
+                    "studentDeparted": {"type": "boolean"},
+                    "departureDate": {"type": ["string", "null"], "format": "date-time"}
+                }
+            },
+            "notes": {"type": ["string", "null"]},
+            "embassyCommunications": {"type": "array", "items": {"type": "object"}},
+            "physicalDocumentsReceived": {"type": "boolean"},
+            "physicalDocumentsLocation": {"type": ["string", "null"]},
+            "checklistItems": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "item": {"type": "string"},
+                        "completed": {"type": "boolean"},
+                        "completedDate": {"type": ["string", "null"], "format": "date-time"}
+                    }
+                }
+            },
+            "metadata": {
+                "type": "object",
+                "properties": {
+                    "createdAt": {"type": "string", "format": "date-time"},
+                    "updatedAt": {"type": "string", "format": "date-time"},
+                    "createdBy": {"type": ["string", "null"]}
+                }
+            }
         },
-        "documentTypeName": {
-          "type": "string"
+        "required": ["country"]
+    },
+    "Payment": {
+        "title": "Payment",
+        "type": "object",
+        "description": "Represents a payment record within a student's subcollection.",
+        "properties": {
+          "amount": {"type": "number"},
+          "paymentDate": {"type": "string", "format": "date-time"},
+          "paymentMethod": {"type": "string", "enum": ["cash", "bank_transfer", "card", "online"]},
+          "referenceNumber": {"type": ["string", "null"]},
+          "receiptNumber": {"type": "string"},
+          "packageId": {"type": ["string", "null"]},
+          "packageName": {"type": ["string", "null"]},
+          "notes": {"type": ["string", "null"]},
+          "receivedBy": {"type": ["string", "null"]},
+          "receivedByName": {"type": ["string", "null"]},
+          "isRefund": {"type": "boolean", "default": false},
+          "refundReason": {"type": ["string", "null"]},
+          "refundOfPaymentId": {"type": ["string", "null"]},
+          "metadata": {
+              "type": "object",
+              "properties": {
+                  "createdAt": {"type": "string", "format": "date-time"},
+                  "createdBy": {"type": ["string", "null"]}
+              }
+          }
         },
-        "documentTypeCategory": {
-          "type": "string"
-        },
-        "fileName": {
-          "type": "string"
-        },
-        "originalFileName": {
-          "type": "string"
-        },
-        "filePath": {
-          "type": "string",
-          "description": "Path in Cloud Storage."
-        },
-        "fileSizeBytes": {
-          "type": "number"
-        },
-        "fileFormat": {
-          "type": "string"
-        },
-        "version": {
-          "type": "number",
-          "default": 1
-        },
-        "status": {
-          "type": "string",
-          "enum": ["pending", "verified", "rejected", "expired"],
-          "default": "pending"
-        },
-        "verificationNotes": {
-          "type": ["string", "null"]
-        },
-        "documentNumber": {
-          "type": ["string", "null"]
-        },
-        "issueDate": {
-          "type": ["string", "null"],
-          "format": "date-time"
-        },
-        "expiryDate": {
-          "type": ["string", "null"],
-          "format": "date-time"
-        },
-        "uploadedBy": {
-          "type": ["string", "null"]
-        },
-        "uploadedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "verifiedBy": {
-          "type": ["string", "null"]
-        },
-        "verifiedAt": {
-          "type": ["string", "null"],
-          "format": "date-time"
-        },
-        "rejectionReason": {
-          "type": ["string", "null"]
-        },
-        "isDeleted": {
-          "type": "boolean",
-          "default": false
-        },
-        "deletedAt": {
-          "type": ["string", "null"],
-          "format": "date-time"
-        },
-        "deletedBy": {
-          "type": ["string", "null"]
-        },
-        "parentDocumentId": {
-          "type": ["string", "null"]
-        },
-        "metadata": {
-          "type": "object"
-        }
-      },
-      "required": ["studentId", "studentName", "studentEmail", "documentTypeId", "documentTypeName", "documentTypeCategory", "fileName", "originalFileName", "filePath", "fileSizeBytes", "fileFormat", "version", "status", "uploadedAt", "isDeleted"]
+        "required": ["amount", "paymentDate", "paymentMethod", "receiptNumber"]
     },
     "University": {
       "title": "University",
       "type": "object",
       "properties": {
         "name": { "type": "string" },
+        "shortName": { "type": ["string", "null"] },
         "country": { "type": "string" },
         "city": { "type": ["string", "null"] },
         "applicationType": { "type": "string", "enum": ["direct", "uni_assist", "other"] },
@@ -326,22 +401,33 @@
         "contactEmail": { "type": ["string", "null"] },
         "contactPhone": { "type": ["string", "null"] },
         "applicationFee": { "type": ["number", "null"] },
+        "currency": { "type": ["string", "null"] },
         "typicalProcessingDays": { "type": ["number", "null"] },
-        "requiredDocuments": { "type": "object" },
         "isActive": { "type": "boolean", "default": true },
+        "logo": { "type": ["string", "null"] },
+        "ranking": {
+            "type": "object",
+            "properties": {
+                "world": {"type": "number"},
+                "national": {"type": "number"}
+            }
+        },
         "notes": { "type": ["string", "null"] },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "metadata": {
+            "type": "object",
+            "properties": {
+                "createdAt": { "type": "string", "format": "date-time" },
+                "updatedAt": { "type": "string", "format": "date-time" }
+            }
+        }
       },
-      "required": ["name", "country", "applicationType", "isActive", "createdAt", "updatedAt"]
+      "required": ["name", "country", "applicationType", "isActive"]
     },
     "UniversityCourse": {
       "title": "University Course",
       "type": "object",
+      "description": "Represents a course within a university's subcollection.",
       "properties": {
-        "universityId": { "type": "string" },
-        "universityName": { "type": "string" },
-        "universityCountry": { "type": "string" },
         "courseName": { "type": "string" },
         "courseCode": { "type": ["string", "null"] },
         "level": { "type": "string", "enum": ["bachelor", "master", "phd"] },
@@ -351,109 +437,42 @@
         "currency": { "type": "string" },
         "languageRequirements": { "type": "object" },
         "academicRequirements": { "type": "object" },
-        "specificDocuments": { "type": "object" },
+        "specificDocuments": { "type": "array", "items": { "type": "string" } },
         "isActive": { "type": "boolean", "default": true },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "metadata": {
+            "type": "object",
+            "properties": {
+                "createdAt": { "type": "string", "format": "date-time" },
+                "updatedAt": { "type": "string", "format": "date-time" }
+            }
+        }
       },
-      "required": ["universityId", "universityName", "universityCountry", "courseName", "level", "isActive", "createdAt", "updatedAt"]
+      "required": ["courseName", "level", "isActive"]
     },
-    "Application": {
-      "title": "Application",
+    "DocumentType": {
+      "title": "Document Type",
       "type": "object",
+      "description": "Defines a type of document required for applications.",
       "properties": {
-        "studentId": { "type": "string" },
-        "studentName": { "type": "string" },
-        "studentEmail": { "type": "string" },
-        "studentPhone": { "type": "string" },
-        "universityId": { "type": "string" },
-        "universityName": { "type": "string" },
-        "universityCountry": { "type": "string" },
-        "courseId": { "type": ["string", "null"] },
-        "courseName": { "type": ["string", "null"] },
-        "courseLevel": { "type": ["string", "null"] },
-        "applicationType": { "type": "string", "enum": ["direct", "uni_assist"] },
-        "intakePeriod": { "type": ["string", "null"] },
-        "intakeYear": { "type": ["number", "null"] },
-        "applicationDeadline": { "type": "string", "format": "date-time" },
-        "status": {
-          "type": "string",
-          "enum": ["draft", "document_collection", "ready_to_submit", "submitted", "under_review", "additional_docs_requested", "interview_scheduled", "offer_received", "offer_accepted", "offer_declined", "rejected", "withdrawn"],
-          "default": "draft"
-        },
-        "statusChangedAt": { "type": ["string", "null"], "format": "date-time" },
-        "documentReadinessPercentage": { "type": "number", "default": 0 },
-        "applicationReference": { "type": ["string", "null"] },
-        "submissionDate": { "type": ["string", "null"], "format": "date-time" },
-        "expectedResponseDate": { "type": ["string", "null"], "format": "date-time" },
-        "actualResponseDate": { "type": ["string", "null"], "format": "date-time" },
-        "offerDate": { "type": ["string", "null"], "format": "date-time" },
-        "offerType": { "type": ["string", "null"], "enum": ["conditional", "unconditional"] },
-        "offerExpiryDate": { "type": ["string", "null"], "format": "date-time" },
-        "decisionDate": { "type": ["string", "null"], "format": "date-time" },
-        "notes": { "type": ["string", "null"] },
-        "communications": { "type": "array", "items": { "type": "object" } },
-        "requiredDocuments": { "type": "array", "items": { "type": "string" } },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" },
-        "createdBy": { "type": ["string", "null"] }
+        "name": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "category": { "type": "string", "enum": ["academic", "identification", "financial", "visa_specific"] },
+        "countryApplicable": { "type": "array", "items": { "type": "string" } },
+        "isRequired": { "type": "boolean", "default": false },
+        "hasExpiry": { "type": "boolean", "default": false },
+        "allowedFormats": { "type": "array", "items": { "type": "string" } },
+        "maxFileSizeMB": { "type": "number", "default": 10 },
+        "isActive": { "type": "boolean", "default": true },
+        "displayOrder": {"type": "number"},
+        "metadata": {
+            "type": "object",
+            "properties": {
+                 "createdAt": { "type": "string", "format": "date-time" },
+                 "updatedAt": { "type": "string", "format": "date-time" }
+            }
+        }
       },
-      "required": ["studentId", "studentName", "studentEmail", "studentPhone", "universityId", "universityName", "universityCountry", "applicationType", "applicationDeadline", "status", "documentReadinessPercentage", "createdAt", "updatedAt"]
-    },
-    "VisaApplication": {
-      "title": "Visa Application",
-      "type": "object",
-      "properties": {
-        "studentId": { "type": "string" },
-        "studentName": { "type": "string" },
-        "studentEmail": { "type": "string" },
-        "studentPhone": { "type": "string" },
-        "applicationId": { "type": ["string", "null"] },
-        "universityName": { "type": ["string", "null"] },
-        "courseName": { "type": ["string", "null"] },
-        "country": { "type": "string" },
-        "bankAccountOpened": { "type": "boolean", "default": false },
-        "bankAccountOpenedDate": { "type": ["string", "null"], "format": "date-time" },
-        "bankConfirmationReceived": { "type": "boolean", "default": false },
-        "bankConfirmationDate": { "type": ["string", "null"], "format": "date-time" },
-        "insuranceApplied": { "type": "boolean", "default": false },
-        "insuranceAppliedDate": { "type": ["string", "null"], "format": "date-time" },
-        "insuranceConfirmed": { "type": "boolean", "default": false },
-        "insuranceConfirmedDate": { "type": ["string", "null"], "format": "date-time" },
-        "insurancePolicyNumber": { "type": ["string", "null"] },
-        "visaFormStatus": { "type": "string", "enum": ["not_started", "in_progress", "completed", "submitted"], "default": "not_started" },
-        "visaApplicationReference": { "type": ["string", "null"] },
-        "embassyLocation": { "type": ["string", "null"] },
-        "appointmentDate": { "type": ["string", "null"], "format": "date-time" },
-        "appointmentConfirmationNumber": { "type": ["string", "null"] },
-        "appointmentStatus": { "type": ["string", "null"], "enum": ["scheduled", "completed", "rescheduled", "cancelled"] },
-        "visaStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "additional_docs_requested", "interview_required"], "default": "pending" },
-        "visaNumber": { "type": ["string", "null"] },
-        "visaIssueDate": { "type": ["string", "null"], "format": "date-time" },
-        "visaExpiryDate": { "type": ["string", "null"], "format": "date-time" },
-        "visaType": { "type": ["string", "null"] },
-        "visaDurationMonths": { "type": ["number", "null"] },
-        "rejectionReason": { "type": ["string", "null"] },
-        "appealOption": { "type": ["boolean", "null"] },
-        "appealDeadline": { "type": ["string", "null"], "format": "date-time" },
-        "visaCollected": { "type": "boolean", "default": false },
-        "visaCollectedDate": { "type": ["string", "null"], "format": "date-time" },
-        "flightBooked": { "type": "boolean", "default": false },
-        "travelDate": { "type": ["string", "null"], "format": "date-time" },
-        "preDepartureOrientation": { "type": "boolean", "default": false },
-        "accommodationConfirmed": { "type": "boolean", "default": false },
-        "airportPickupArranged": { "type": "boolean", "default": false },
-        "studentDeparted": { "type": "boolean", "default": false },
-        "departureDate": { "type": ["string", "null"], "format": "date-time" },
-        "notes": { "type": ["string", "null"] },
-        "embassyCommunications": { "type": "array", "items": { "type": "object" } },
-        "physicalDocumentsReceived": { "type": "boolean", "default": false },
-        "physicalDocumentsLocation": { "type": ["string", "null"] },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" },
-        "createdBy": { "type": ["string", "null"] }
-      },
-      "required": ["studentId", "studentName", "studentEmail", "studentPhone", "country", "bankAccountOpened", "bankConfirmationReceived", "insuranceApplied", "insuranceConfirmed", "visaFormStatus", "visaStatus", "visaCollected", "flightBooked", "preDepartureOrientation", "accommodationConfirmed", "airportPickupArranged", "studentDeparted", "physicalDocumentsReceived", "createdAt", "updatedAt"]
+      "required": ["name", "category", "countryApplicable", "isRequired", "hasExpiry", "allowedFormats", "maxFileSizeMB", "isActive"]
     },
     "Task": {
       "title": "Task",
@@ -463,7 +482,6 @@
         "description": { "type": ["string", "null"] },
         "assignedTo": { "type": "string" },
         "assignedToName": { "type": "string" },
-        "assignedToEmail": { "type": "string" },
         "assignedBy": { "type": ["string", "null"] },
         "assignedByName": { "type": ["string", "null"] },
         "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"], "default": "medium" },
@@ -479,11 +497,15 @@
         "escalated": { "type": "boolean", "default": false },
         "escalatedAt": { "type": ["string", "null"], "format": "date-time" },
         "escalatedTo": { "type": ["string", "null"] },
-        "escalatedToName": { "type": ["string", "null"] },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "metadata": {
+            "type": "object",
+            "properties": {
+                "createdAt": { "type": "string", "format": "date-time" },
+                "updatedAt": { "type": "string", "format": "date-time" }
+            }
+        }
       },
-      "required": ["title", "assignedTo", "assignedToName", "assignedToEmail", "priority", "status", "dueDate", "isAutoGenerated", "escalated", "createdAt", "updatedAt"]
+      "required": ["title", "assignedTo", "assignedToName", "priority", "status", "dueDate"]
     },
     "Communication": {
       "title": "Communication",
@@ -491,7 +513,6 @@
       "properties": {
         "studentId": { "type": "string" },
         "studentName": { "type": "string" },
-        "studentEmail": { "type": "string" },
         "communicationType": { "type": "string", "enum": ["email", "sms", "phone_call", "note", "portal_message"] },
         "direction": { "type": ["string", "null"], "enum": ["incoming", "outgoing"] },
         "subject": { "type": ["string", "null"] },
@@ -506,13 +527,16 @@
         "messageCategory": { "type": ["string", "null"], "enum": ["general", "documents", "application", "payment", "urgent"] },
         "messageStatus": { "type": ["string", "null"], "enum": ["new", "assigned", "in_progress", "resolved", "closed"] },
         "assignedTo": { "type": ["string", "null"] },
-        "assignedToName": { "type": ["string", "null"] },
         "attachments": { "type": "array", "items": { "type": "object" } },
-        "metadata": { "type": "object" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "metadata": {
+            "type": "object",
+            "properties": {
+                 "createdAt": { "type": "string", "format": "date-time" },
+                 "updatedAt": { "type": "string", "format": "date-time" }
+            }
+        }
       },
-      "required": ["studentId", "studentName", "studentEmail", "communicationType", "createdAt", "updatedAt"]
+      "required": ["studentId", "studentName", "communicationType"]
     },
     "ServicePackage": {
       "title": "Service Package",
@@ -520,59 +544,21 @@
       "properties": {
         "name": { "type": "string" },
         "description": { "type": ["string", "null"] },
-        "servicesIncluded": { "type": "object" },
+        "servicesIncluded": { "type": "array", "items": {"type": "string"} },
         "basePrice": { "type": "number" },
         "currency": { "type": "string", "default": "USD" },
         "applicableCountries": { "type": "array", "items": { "type": "string" } },
         "isActive": { "type": "boolean", "default": true },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "displayOrder": {"type": "number"},
+        "metadata": {
+            "type": "object",
+            "properties": {
+                "createdAt": { "type": "string", "format": "date-time" },
+                "updatedAt": { "type": "string", "format": "date-time" }
+            }
+        }
       },
-      "required": ["name", "basePrice", "currency", "isActive", "createdAt", "updatedAt"]
-    },
-    "StudentPackage": {
-      "title": "Student Package",
-      "type": "object",
-      "properties": {
-        "studentId": { "type": "string" },
-        "studentName": { "type": "string" },
-        "studentEmail": { "type": "string" },
-        "packageId": { "type": "string" },
-        "packageName": { "type": "string" },
-        "customPrice": { "type": ["number", "null"] },
-        "discountAmount": { "type": "number", "default": 0 },
-        "taxAmount": { "type": "number", "default": 0 },
-        "finalAmount": { "type": "number" },
-        "paymentTerms": { "type": ["string", "null"] },
-        "assignedAt": { "type": "string", "format": "date-time" },
-        "assignedBy": { "type": ["string", "null"] },
-        "assignedByName": { "type": ["string", "null"] }
-      },
-      "required": ["studentId", "studentName", "studentEmail", "packageId", "packageName", "finalAmount", "assignedAt"]
-    },
-    "Payment": {
-      "title": "Payment",
-      "type": "object",
-      "properties": {
-        "studentId": { "type": "string" },
-        "studentName": { "type": "string" },
-        "studentEmail": { "type": "string" },
-        "studentPackageId": { "type": ["string", "null"] },
-        "amount": { "type": "number" },
-        "paymentDate": { "type": "string", "format": "date-time" },
-        "paymentMethod": { "type": "string", "enum": ["cash", "bank_transfer", "card", "online"] },
-        "referenceNumber": { "type": ["string", "null"] },
-        "receiptNumber": { "type": "string" },
-        "notes": { "type": ["string", "null"] },
-        "receivedBy": { "type": ["string", "null"] },
-        "receivedByName": { "type": ["string", "null"] },
-        "isRefund": { "type": "boolean", "default": false },
-        "refundReason": { "type": ["string", "null"] },
-        "refundOfPaymentId": { "type": ["string", "null"] },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "createdBy": { "type": ["string", "null"] }
-      },
-      "required": ["studentId", "studentName", "studentEmail", "amount", "paymentDate", "paymentMethod", "receiptNumber", "isRefund", "createdAt"]
+      "required": ["name", "basePrice", "currency", "isActive"]
     },
     "Invoice": {
       "title": "Invoice",
@@ -580,8 +566,6 @@
       "properties": {
         "studentId": { "type": "string" },
         "studentName": { "type": "string" },
-        "studentEmail": { "type": "string" },
-        "studentPhone": { "type": "string" },
         "invoiceNumber": { "type": "string" },
         "invoiceDate": { "type": "string", "format": "date-time" },
         "dueDate": { "type": "string", "format": "date-time" },
@@ -593,10 +577,18 @@
         "items": { "type": "array", "items": { "type": "object" } },
         "paymentTerms": { "type": ["string", "null"] },
         "notes": { "type": ["string", "null"] },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "createdBy": { "type": ["string", "null"] }
+        "paidAmount": {"type": "number"},
+        "balanceAmount": {"type": "number"},
+        "paymentIds": {"type": "array", "items": {"type": "string"}},
+        "metadata": {
+            "type": "object",
+            "properties": {
+                 "createdAt": { "type": "string", "format": "date-time" },
+                 "createdBy": { "type": ["string", "null"] }
+            }
+        }
       },
-      "required": ["studentId", "studentName", "studentEmail", "studentPhone", "invoiceNumber", "invoiceDate", "dueDate", "subtotal", "totalAmount", "status", "items", "createdAt"]
+      "required": ["studentId", "studentName", "invoiceNumber", "invoiceDate", "dueDate", "subtotal", "totalAmount", "status", "items"]
     },
     "AuditLog": {
       "title": "Audit Log",
@@ -608,13 +600,14 @@
         "action": { "type": "string" },
         "entityType": { "type": ["string", "null"] },
         "entityId": { "type": ["string", "null"] },
+        "entityName": { "type": ["string", "null"] },
         "oldValues": { "type": ["object", "null"] },
         "newValues": { "type": ["object", "null"] },
         "ipAddress": { "type": ["string", "null"] },
         "userAgent": { "type": ["string", "null"] },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "timestamp": { "type": "string", "format": "date-time" }
       },
-      "required": ["action", "createdAt"]
+      "required": ["action", "timestamp"]
     },
     "SystemSetting": {
       "title": "System Setting",
@@ -624,11 +617,15 @@
         "settingValue": {},
         "settingType": { "type": "string", "enum": ["string", "number", "boolean", "json"] },
         "description": { "type": ["string", "null"] },
-        "updatedAt": { "type": "string", "format": "date-time" },
-        "updatedBy": { "type": ["string", "null"] },
-        "updatedByName": { "type": ["string", "null"] }
+        "metadata": {
+            "type": "object",
+            "properties": {
+                "updatedAt": { "type": "string", "format": "date-time" },
+                "updatedBy": { "type": ["string", "null"] }
+            }
+        }
       },
-      "required": ["settingKey", "settingValue", "settingType", "updatedAt"]
+      "required": ["settingKey", "settingValue", "settingType"]
     }
   },
   "auth": {
@@ -639,118 +636,24 @@
   },
   "firestore": {
     "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/User" },
-          "description": "Stores user profiles and login information."
-        }
-      },
-      {
-        "path": "/students/{studentId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/Student" },
-          "description": "Top-level collection for all student data."
-        }
-      },
-      {
-        "path": "/documentTypes/{typeId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/DocumentType" },
-          "description": "Master list of all possible document types."
-        }
-      },
-      {
-        "path": "/documents/{documentId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/Document" },
-          "description": "Collection for all uploaded documents across all students."
-        }
-      },
-      {
-        "path": "/universities/{universityId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/University" },
-          "description": "Master list of all universities."
-        }
-      },
-      {
-        "path": "/universityCourses/{courseId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/UniversityCourse" },
-          "description": "Collection for all courses across all universities."
-        }
-      },
-      {
-        "path": "/applications/{applicationId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/Application" },
-          "description": "Collection for all university applications."
-        }
-      },
-      {
-        "path": "/visaApplications/{visaAppId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/VisaApplication" },
-          "description": "Collection for all visa applications."
-        }
-      },
-      {
-        "path": "/tasks/{taskId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/Task" },
-          "description": "Collection for all tasks."
-        }
-      },
-      {
-        "path": "/communications/{commId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/Communication" },
-          "description": "Collection for all communication logs."
-        }
-      },
-      {
-        "path": "/servicePackages/{packageId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/ServicePackage" },
-          "description": "Master list of service packages."
-        }
-      },
-      {
-        "path": "/studentPackages/{studentPackageId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/StudentPackage" },
-          "description": "Links students to the service packages they have purchased."
-        }
-      },
-      {
-        "path": "/payments/{paymentId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/Payment" },
-          "description": "Collection for all payment records."
-        }
-      },
-      {
-        "path": "/invoices/{invoiceId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/Invoice" },
-          "description": "Collection for all invoices."
-        }
-      },
-      {
-        "path": "/auditLogs/{logId}",
-        "definition": {
-          "schema": { "$ref": "#/entities/AuditLog" },
-          "description": "Collection for all audit trail events."
-        }
-      },
-      {
-        "path": "/systemSettings/{settingKey}",
-        "definition": {
-          "schema": { "$ref": "#/entities/SystemSetting" },
-          "description": "Collection for system-wide settings."
-        }
-      }
+      {"path": "/users/{userId}", "definition": {"schema": { "$ref": "#/entities/User" }}},
+      {"path": "/students/{studentId}", "definition": {"schema": { "$ref": "#/entities/Student" }}},
+      {"path": "/students/{studentId}/documents/{documentId}", "definition": {"schema": { "$ref": "#/entities/Document" }}},
+      {"path": "/students/{studentId}/applications/{applicationId}", "definition": {"schema": { "$ref": "#/entities/Application" }}},
+      {"path": "/students/{studentId}/applications/{applicationId}/communications/{commId}", "definition": {"schema": { "$ref": "#/entities/ApplicationCommunication" }}},
+      {"path": "/students/{studentId}/visaApplications/{visaId}", "definition": {"schema": { "$ref": "#/entities/VisaApplication" }}},
+      {"path": "/students/{studentId}/payments/{paymentId}", "definition": {"schema": { "$ref": "#/entities/Payment" }}},
+      {"path": "/universities/{universityId}", "definition": {"schema": { "$ref": "#/entities/University" }}},
+      {"path": "/universities/{universityId}/courses/{courseId}", "definition": {"schema": { "$ref": "#/entities/UniversityCourse" }}},
+      {"path": "/documentTypes/{typeId}", "definition": {"schema": { "$ref": "#/entities/DocumentType" }}},
+      {"path": "/tasks/{taskId}", "definition": {"schema": { "$ref": "#/entities/Task" }}},
+      {"path": "/communications/{commId}", "definition": {"schema": { "$ref": "#/entities/Communication" }}},
+      {"path": "/servicePackages/{packageId}", "definition": {"schema": { "$ref": "#/entities/ServicePackage" }}},
+      {"path": "/invoices/{invoiceId}", "definition": {"schema": { "$ref": "#/entities/Invoice" }}},
+      {"path": "/auditLogs/{logId}", "definition": {"schema": { "$ref": "#/entities/AuditLog" }}},
+      {"path": "/systemSettings/{settingKey}", "definition": {"schema": { "$ref": "#/entities/SystemSetting" }}}
     ]
   }
 }
+
+    
