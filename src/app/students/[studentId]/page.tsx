@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { AppLayout } from "@/components/layout/app-layout";
@@ -34,6 +35,7 @@ import { VisaDocumentChecklist } from "@/components/students/visa-document-check
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { EmbassyAppointmentCard } from "@/components/students/embassy-appointment-card";
 
 const statusStyles: { [key in ApplicationStatus]: string } = {
     "Draft": "bg-gray-100 text-gray-800",
@@ -181,7 +183,6 @@ function StudentProfilePage() {
             return;
         }
         if (!isRoleLoading && role === 'Client (Student)') {
-            // For now, assuming student ID '1' is the logged-in student.
             // In a real app, you would fetch the student record linked to the user.uid.
             const loggedInStudentId = '1'; 
             if (studentId !== loggedInStudentId) {
@@ -651,6 +652,7 @@ function StudentProfilePage() {
                                 </div>
                             </CardContent>
                         </Card>
+                        <EmbassyAppointmentCard student={student} />
                         <VisaDocumentChecklist studentCountry={student.preferredCountry} />
                     </TabsContent>
                     <TabsContent value="payments">

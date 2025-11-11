@@ -57,7 +57,7 @@ const getPastDate = (days: number) => new Date(d.getTime() - days * 24 * 60 * 60
 
 
 export let students: Student[] = [
-  { id: "1", fullName: "Liam Johnson", email: "liam@example.com", avatarId: "avatar1", phoneNumber: '202-555-0101', passportNumber: 'L12345678', dateOfBirth: '1998-05-15', nationality: 'Canadian', preferredCountry: 'USA', assignedConsultantId: 'consultant-1', notes: [
+  { id: "1", fullName: "Liam Johnson", email: "liam@example.com", avatarId: "avatar1", phoneNumber: '202-555-0101', passportNumber: 'L12345678', dateOfBirth: '1998-05-15', nationality: 'Canadian', preferredCountry: 'Germany', assignedConsultantId: 'consultant-1', notes: [
     { content: 'Initial consultation call. Very interested in AI programs at top-tier US universities. Strong academic background.', createdBy: 'Alice', createdAt: getPastDate(10), tags: ['consultation', 'academics'], visibility: 'Team' },
     { content: 'Followed up with a list of potential universities. Liam seems to favor Stanford and MIT.', createdBy: 'Alice', createdAt: getPastDate(8), tags: ['follow-up', 'university-list'], visibility: 'Team' },
     { content: 'Liam has started gathering his recommendation letters.', createdBy: 'Liam Johnson', createdAt: getPastDate(5), visibility: 'Private' },
@@ -70,7 +70,7 @@ export let students: Student[] = [
 ];
 
 // Function to add a new student (simulated)
-export const addStudent = (studentData: Omit<Student, 'id' | 'assignedConsultantId' | 'avatarId'>): Student => {
+export const addStudent = (studentData: Omit<Student, 'id' | 'assignedConsultantId' | 'avatarId' | 'notes'>): Student => {
     const newId = (Math.max(...students.map(s => parseInt(s.id))) + 1).toString();
     const newAvatarId = `avatar${(students.length % 5) + 1}`; // Cycle through avatars
     const newStudent: Student = {
@@ -171,3 +171,40 @@ export const users: User[] = [
   { id: 'user-5', fullName: 'Finance Officer', email: 'finance.officer@studyflow.com', role: 'Finance Officer' },
   { id: 'user-6', fullName: 'Student User', email: 'student@studyflow.com', role: 'Client (Student)' },
 ];
+
+export type AppointmentStatus = "Scheduled" | "Completed" | "Rescheduled" | "Cancelled";
+
+export interface EmbassyAppointment {
+  id: string;
+  studentId: string;
+  visaApplicationId: string;
+  embassyLocation: string;
+  appointmentDateTime: string;
+  confirmationNumber?: string;
+  specialInstructions?: string;
+  status: AppointmentStatus;
+}
+
+export const appointments: EmbassyAppointment[] = [
+    {
+        id: "appt-1",
+        studentId: "1",
+        visaApplicationId: "visa-1",
+        embassyLocation: "German Embassy, Ottawa",
+        appointmentDateTime: new Date(new Date().setDate(new Date().getDate() + 20)).toISOString(),
+        confirmationNumber: "DE-OTT-987654",
+        status: "Scheduled",
+        specialInstructions: "Please bring original copies of all uploaded documents. Arrive 15 minutes early."
+    }
+];
+
+export const addAppointment = (appointment: Omit<EmbassyAppointment, 'id'>): EmbassyAppointment => {
+    const newAppointment = { ...appointment, id: `appt-${Date.now()}` };
+    const index = appointments.findIndex(a => a.studentId === appointment.studentId);
+    if (index !== -1) {
+        appointments[index] = newAppointment;
+    } else {
+        appointments.push(newAppointment);
+    }
+    return newAppointment;
+}
