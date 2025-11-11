@@ -331,7 +331,7 @@ function StudentProfilePage() {
                     </TabsList>
                     <TabsContent value="dashboard">
                         <div className="grid gap-6">
-                            <ApplicationReadiness checklist={countryChecklist!} documentStates={documentStates} />
+                            {countryChecklist && <ApplicationReadiness checklist={countryChecklist} documentStates={documentStates} />}
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Next Actions</CardTitle>
