@@ -782,7 +782,3 @@ function StudentProfilePage() {
 }
 
 export default StudentProfilePage;
-
-    
-
-    
