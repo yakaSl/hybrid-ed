@@ -202,6 +202,40 @@ export default function ReportsPage() {
                         </Card>
                     </div>
                 </div>
+
+                {/* Trend Analysis */}
+                <div>
+                    <h3 className="text-2xl font-semibold tracking-tight mb-4">Trend Analysis</h3>
+                    <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Month-over-Month Growth</CardTitle>
+                                <CardDescription>Track growth of students, applications, and revenue over time.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">MoM growth charts will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Success Rate Trends</CardTitle>
+                                <CardDescription>Analyze how application success rates change by season or year.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Success rate trend lines will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Seasonal Patterns</CardTitle>
+                                <CardDescription>Identify peak seasons for inquiries, applications, and enrollments.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">Seasonal pattern analysis will be displayed here.</p>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
             </main>
         </AppLayout>
     )
