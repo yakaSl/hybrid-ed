@@ -752,6 +752,30 @@
       },
       "required": ["id", "studentId", "flightBookingStatus", "status"]
     },
+    "Task": {
+        "title": "Task",
+        "type": "object",
+        "description": "Represents a task for a user to complete.",
+        "properties": {
+          "id": { "type": "string", "description": "Unique identifier for the task." },
+          "title": { "type": "string", "description": "The title of the task." },
+          "description": { "type": "string", "description": "A detailed description of the task." },
+          "assignedTo": { "type": "string", "description": "The ID of the user this task is assigned to." },
+          "relatedTo": {
+            "type": "object",
+            "description": "Reference to the entity this task is related to.",
+            "properties": {
+              "type": { "type": "string", "enum": ["Student", "Application", "Visa"] },
+              "id": { "type": "string" }
+            }
+          },
+          "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+          "dueDate": { "type": "string", "format": "date" },
+          "status": { "type": "string", "enum": ["Open", "In Progress", "Completed", "Cancelled"] },
+          "tags": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["id", "title", "assignedTo", "priority", "dueDate", "status"]
+    },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "LoginAttempt",
@@ -1015,6 +1039,22 @@
             {
               "name": "courseId",
               "description": "The unique identifier for the course."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tasks/{taskId}",
+        "definition": {
+          "entityName": "Task",
+          "schema": {
+            "$ref": "#/backend/entities/Task"
+          },
+          "description": "Stores tasks for users.",
+          "params": [
+            {
+              "name": "taskId",
+              "description": "The unique identifier of the task."
             }
           ]
         }

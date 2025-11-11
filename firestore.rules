@@ -17,6 +17,7 @@
  * - /documentTypes/{documentTypeId}: Stores document checklist templates.
  * - /universities/{universityId}: Stores master data for universities.
  * - /universities/{universityId}/courses/{courseId}: Stores course data.
+ * - /tasks/{taskId}: Stores tasks for users.
  *
  * Key Security Decisions:
  * - User data is strictly controlled by the owning user.
@@ -101,6 +102,13 @@ service cloud.firestore {
      */
     function canManageStudents() {
       return isSuperAdmin() || isAdmin() || isConsultant();
+    }
+    
+    /**
+     * @description Checks if the user is assigned to the task.
+     */
+    function isTaskAssigned() {
+      return request.auth.uid == resource.data.assignedTo;
     }
 
     /**
@@ -254,6 +262,17 @@ service cloud.firestore {
         allow read, list: if isSignedIn();
         allow create, update, delete: if isAdmin();
       }
+    }
+
+    /**
+     * @description Rules for tasks.
+     * @path /tasks/{taskId}
+     */
+    match /tasks/{taskId} {
+      allow read, list: if isTaskAssigned() || isAdmin();
+      allow create: if isConsultant() || isAdmin();
+      allow update: if isTaskAssigned() || isAdmin();
+      allow delete: if isAdmin();
     }
 
     /**
