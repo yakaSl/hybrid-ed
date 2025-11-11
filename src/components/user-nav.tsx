@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useUser } from "@/firebase";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { getAuth, signOut } from "firebase/auth";
+import { signOut } from "firebase/auth";
 import { LogOut, User, Settings, CreditCard } from "lucide-react";
 import { useRouter } from "next/navigation";
 
