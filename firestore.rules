@@ -11,6 +11,7 @@
  * - /login_attempts/{loginAttemptId}: Stores login attempts for auditing.
  *   Accessible to the user associated with the attempt and admins.
  * - /roles/{userId}: Stores the role for a given user, enabling role-based access control.
+ * - /students/{studentId}: Stores student profile data with role-based access.
  *
  * Key Security Decisions:
  * - User data is strictly controlled by the owning user.
@@ -69,6 +70,20 @@ service cloud.firestore {
     }
 
     /**
+     * @description Checks if the user is a Consultant.
+     */
+    function isConsultant() {
+      return isSignedIn() && getRole(request.auth.uid) == 'Consultant';
+    }
+
+    /**
+     * @description Checks if the user has permission to manage students.
+     */
+    function canManageStudents() {
+      return isSuperAdmin() || isAdmin() || isConsultant();
+    }
+
+    /**
      * @description Rules for user profile documents.
      * @path /users/{userId}
      */
@@ -76,6 +91,17 @@ service cloud.firestore {
       allow read, write: if isOwner(userId) || isSuperAdmin();
       allow create: if isOwner(userId); // Any user can create their own profile.
       allow list: if isAdmin();
+    }
+
+    /**
+     * @description Rules for student profile documents.
+     * @path /students/{studentId}
+     */
+    match /students/{studentId} {
+      allow read, list: if isSignedIn(); // More specific reads can be handled in client logic
+      allow create: if canManageStudents();
+      allow update: if canManageStudents();
+      allow delete: if isSuperAdmin() || isAdmin();
     }
 
     /**

@@ -46,13 +46,176 @@
           "format": "date-time"
         }
       },
+      "required": ["id", "fullName", "email", "role", "contactNumber"]
+    },
+    "Student": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Student",
+      "type": "object",
+      "description": "Represents a student profile in the StudyFlow system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Student entity (e.g., S001)."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The full name of the student."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the student.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The contact phone number of the student."
+        },
+        "passportNumber": {
+          "type": "string",
+          "description": "The student's passport number."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "The student's date of birth.",
+          "format": "date"
+        },
+        "nationality": {
+          "type": "string",
+          "description": "The nationality of the student."
+        },
+        "preferredCountry": {
+          "type": "string",
+          "description": "The student's preferred country for studies."
+        },
+        "secondaryContact": {
+          "type": "string",
+          "description": "Secondary contact information."
+        },
+        "address": {
+          "type": "string",
+          "description": "The student's residential address."
+        },
+        "emergencyContact": {
+          "type": "string",
+          "description": "Emergency contact person's details."
+        },
+        "educationBackground": {
+          "type": "string",
+          "description": "Summary of the student's educational background."
+        },
+        "preferredUniversities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of universities the student is interested in."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Internal notes about the student."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the student profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the student profile was last updated.",
+          "format": "date-time"
+        }
+      },
       "required": [
         "id",
         "fullName",
         "email",
-        "role",
-        "contactNumber"
+        "phoneNumber",
+        "passportNumber",
+        "dateOfBirth",
+        "nationality",
+        "preferredCountry"
       ]
+    },
+    "Application": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Application",
+      "type": "object",
+      "description": "Represents a university or visa application for a student.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Application."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the Student this application belongs to."
+        },
+        "university": {
+          "type": "string",
+          "description": "The name of the university for the application."
+        },
+        "program": {
+          "type": "string",
+          "description": "The program/course applied for."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "In Progress", "Submitted", "Accepted", "Rejected", "Withdrawn"],
+          "description": "The current status of the application."
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date",
+          "description": "Application submission deadline."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "studentId", "university", "program", "status"]
+    },
+    "Document": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Document",
+      "type": "object",
+      "description": "Represents a document uploaded by a student or staff.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "studentId": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "fileUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "documentType": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Verified", "Rejected"]
+        },
+        "uploadedBy": {
+          "type": "string",
+          "description": "User ID of the person who uploaded the document."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "studentId", "fileName", "fileUrl", "documentType", "status", "uploadedBy"]
     },
     "LoginAttempt": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -132,6 +295,58 @@
         }
       },
       {
+        "path": "/students/{studentId}",
+        "definition": {
+          "entityName": "Student",
+          "schema": {
+            "$ref": "#/backend/entities/Student"
+          },
+          "description": "Stores student profile information.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique identifier of the student."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/applications/{applicationId}",
+        "definition": {
+          "entityName": "Application",
+          "schema": {
+            "$ref": "#/backend/entities/Application"
+          },
+          "description": "Stores application details for students.",
+          "params": [
+            {
+              "name": "applicationId",
+              "description": "The unique identifier of the application."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/students/{studentId}/documents/{documentId}",
+        "definition": {
+          "entityName": "Document",
+          "schema": {
+            "$ref": "#/backend/entities/Document"
+          },
+          "description": "Stores documents related to a specific student.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique identifier of the student."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique identifier of the document."
+            }
+          ]
+        }
+      },
+      {
         "path": "/login_attempts/{loginAttemptId}",
         "definition": {
           "entityName": "LoginAttempt",
@@ -164,6 +379,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the StudyFlow application's user management and authentication features. The structure prioritizes authorization independence and follows the principles of Structural Segregation. \n\n1.  `/users/{userId}`: This collection stores user data. Authorization is path-based, meaning only the user with the matching `userId` (i.e., `request.auth.uid`) can access their own document. Admins will have a separate collection to determine their role.\n2.  `/login_attempts/{loginAttemptId}`: This collection stores login attempts for security and audit purposes. The `userId` field allows filtering attempts by user. Rules will allow writes to the user who owns the record and admins.\n3. `/roles/{userId}`: This collection stores the role of a user. This allows for checking roles without having to access the user's document, which improves security and performance. Only Super Admins can manage roles."
+    "reasoning": "The Firestore structure is designed to support the StudyFlow application's core features. It separates users, students, applications, and documents into their own collections for clarity and scalable security rules. A dedicated /roles collection allows for efficient role-based access control without needing to read user documents for every permission check."
   }
 }
