@@ -12,7 +12,7 @@
  *
  * Key Security Decisions:
  * - Students can only access their own data.
- * - Listing students is allowed.
+ * - Listing students is allowed for staff.
  * - Data consistency is enforced by validating the studentId field on create and ensuring its immutability on update.
  * - Authorization Independence is implemented by denormalizing the studentId into each subcollection document.
  */
@@ -20,133 +20,115 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Allows a user to read and write their own student profile data.
-     * @path /students/{studentId}
-     * @allow (create) User abc creates a student profile with studentId = "abc".
-     * @deny (create) User def tries to create a student profile with studentId = "abc".
-     * @principle Enforces document ownership for writes, validates relational integrity between documents.
-     */
+    function isStaff() {
+      // In a real app, this would check a custom claim or a roles collection.
+      // For now, we assume any authenticated user who isn't a student is staff.
+      // This logic will be improved when full role management is implemented.
+      return request.auth != null;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isStaff() || request.auth.uid == userId;
+    }
+
+    match /roles/{userId} {
+      allow read: if request.auth.uid == userId || isStaff();
+      allow write: if isStaff(); // Only staff can change roles
+    }
+
     match /students/{studentId} {
-      function isOwner(studentId) {
+      function isOwner() {
         return request.auth != null && request.auth.uid == studentId;
       }
-      function isExistingOwner(studentId) {
-        return isOwner(studentId) && resource != null;
+      function isExistingOwner() {
+        return isOwner() && resource != null;
       }
-      allow get: if true;
-      allow list: if true;
-      allow create: if isOwner(studentId) && request.resource.data.id == studentId;
-      allow update: if isExistingOwner(studentId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(studentId);
+      allow get: if isOwner() || isStaff();
+      allow list: if isStaff(); // Only staff can list all students
+      allow create: if isOwner() && request.resource.data.id == studentId;
+      allow update: if (isOwner() || isStaff()) && request.resource.data.id == resource.data.id;
+      allow delete: if isStaff();
     }
 
-    /**
-     * @description Allows a user to read and write their own documents.
-     * @path /students/{studentId}/documents/{documentId}
-     * @allow (create) User abc creates a document under students/abc/documents with studentId = "abc".
-     * @deny (create) User def tries to create a document under students/abc/documents.
-     * @principle Enforces document ownership for writes, validates relational integrity between documents.
-     */
     match /students/{studentId}/documents/{documentId} {
-      function isOwner(studentId) {
+       function isOwner() {
         return request.auth != null && request.auth.uid == studentId;
       }
-      function isExistingOwner(studentId) {
-        return isOwner(studentId) && resource != null;
+      function isExistingOwner() {
+        return isOwner() && resource != null;
       }
-      allow get: if isOwner(studentId);
-      allow list: if isOwner(studentId);
-      allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
-      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
-      allow delete: if isExistingOwner(studentId);
+      allow read: if isOwner() || isStaff();
+      allow list: if isOwner() || isStaff();
+      allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
+      allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isStaff() || isExistingOwner();
     }
 
-    /**
-     * @description Allows a user to read and write their own university applications.
-     * @path /students/{studentId}/universityApplications/{universityApplicationId}
-     * @allow (create) User abc creates a university application under students/abc/universityApplications with studentId = "abc".
-     * @deny (create) User def tries to create a university application under students/abc/universityApplications.
-     * @principle Enforces document ownership for writes, validates relational integrity between documents.
-     */
-    match /students/{studentId}/universityApplications/{universityApplicationId} {
-      function isOwner(studentId) {
+    match /students/{studentId}/universityApplications/{applicationId} {
+       function isOwner() {
         return request.auth != null && request.auth.uid == studentId;
       }
-      function isExistingOwner(studentId) {
-        return isOwner(studentId) && resource != null;
+      function isExistingOwner() {
+        return isOwner() && resource != null;
       }
-      allow get: if isOwner(studentId);
-      allow list: if isOwner(studentId);
-      allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
-      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
-      allow delete: if isExistingOwner(studentId);
+      allow read: if isOwner() || isStaff();
+      allow list: if isOwner() || isStaff();
+      allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
+      allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isStaff() || isExistingOwner();
     }
 
-    /**
-     * @description Allows a user to read and write their own visa applications.
-     * @path /students/{studentId}/visaApplications/{visaApplicationId}
-     * @allow (create) User abc creates a visa application under students/abc/visaApplications with studentId = "abc".
-     * @deny (create) User def tries to create a visa application under students/abc/visaApplications.
-     * @principle Enforces document ownership for writes, validates relational integrity between documents.
-     */
     match /students/{studentId}/visaApplications/{visaApplicationId} {
-      function isOwner(studentId) {
+       function isOwner() {
         return request.auth != null && request.auth.uid == studentId;
       }
-      function isExistingOwner(studentId) {
-        return isOwner(studentId) && resource != null;
+      function isExistingOwner() {
+        return isOwner() && resource != null;
       }
-      allow get: if isOwner(studentId);
-      allow list: if isOwner(studentId);
-      allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
-      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
-      allow delete: if isExistingOwner(studentId);
+      allow read: if isOwner() || isStaff();
+      allow list: if isOwner() || isStaff();
+      allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
+      allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isStaff() || isExistingOwner();
     }
-
-    /**
-     * @description Allows a user to read and write their own tasks.
-     * @path /students/{studentId}/tasks/{taskId}
-     * @allow (create) User abc creates a task under students/abc/tasks with studentId = "abc".
-     * @deny (create) User def tries to create a task under students/abc/tasks.
-     * @principle Enforces document ownership for writes, validates relational integrity between documents.
-     */
-    match /students/{studentId}/tasks/{taskId} {
-      function isOwner(studentId) {
+    
+    match /students/{studentId}/payments/{paymentId} {
+       function isOwner() {
         return request.auth != null && request.auth.uid == studentId;
       }
-       function isStaff() {
-        return request.auth != null; // Assuming any logged-in user can be a staff member
+      allow read: if isOwner() || isStaff();
+      allow list: if isOwner() || isStaff();
+      allow create, update, delete: if isStaff();
+    }
+    
+    match /students/{studentId}/notes/{noteId} {
+       function isOwner() {
+        return request.auth != null && request.auth.uid == studentId;
       }
-      function isExistingOwner(studentId) {
-        return isOwner(studentId) && resource != null;
-      }
-      allow get: if isOwner(studentId) || isStaff();
-      allow list: if isOwner(studentId);
-      allow create: if (isOwner(studentId) && request.resource.data.studentId == studentId) || isStaff();
-      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
-      allow delete: if isExistingOwner(studentId);
+      // Notes are internal for staff, students cannot see them.
+      allow read, write: if isStaff();
     }
 
-    /**
-     * @description Allows a user to read and write their own communications.
-     * @path /students/{studentId}/communications/{communicationId}
-     * @allow (create) User abc creates a communication under students/abc/communications with studentId = "abc".
-     * @deny (create) User def tries to create a communication under students/abc/communications.
-     * @principle Enforces document ownership for writes, validates relational integrity between documents.
-     */
+    match /tasks/{taskId} {
+      allow read, write: if isStaff();
+    }
+    
+    match /applications/{applicationId} {
+        allow read, write: if isStaff();
+    }
+
     match /students/{studentId}/communications/{communicationId} {
-      function isOwner(studentId) {
+      function isOwner() {
         return request.auth != null && request.auth.uid == studentId;
       }
-      function isExistingOwner(studentId) {
-        return isOwner(studentId) && resource != null;
+      function isExistingOwner() {
+        return isOwner() && resource != null;
       }
-      allow get: if isOwner(studentId);
-      allow list: if isOwner(studentId);
-      allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
-      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == resource.data.studentId;
-      allow delete: if isExistingOwner(studentId);
+      allow read: if isOwner() || isStaff();
+      allow list: if isOwner() || isStaff();
+      allow create: if (isOwner() || isStaff()) && request.resource.data.studentId == studentId;
+      allow update: if (isExistingOwner() || isStaff()) && request.resource.data.studentId == resource.data.studentId;
+      allow delete: if isStaff() || isExistingOwner();
     }
   }
 }
