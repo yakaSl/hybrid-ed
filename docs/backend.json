@@ -829,8 +829,14 @@
             },
             "followUpDate": { "type": "string", "format": "date" },
             "notes": { "type": "string" },
-            "status": { "type": "string", "enum": ["Pending", "Completed"] },
-            "interval": { "type": "string", "description": "e.g., '14 days', '1 month'" }
+            "status": {
+                "type": "string",
+                "enum": ["Pending", "Completed", "Snoozed", "Dismissed"],
+                "description": "The lifecycle status of the reminder."
+            },
+            "interval": { "type": "string", "description": "e.g., '14 days', '1 month'" },
+            "isSnoozed": { "type": "boolean", "description": "Indicates if the reminder is currently snoozed." },
+            "snoozeUntil": { "type": "string", "format": "date-time", "description": "The timestamp until which the reminder is snoozed." }
         },
         "required": ["id", "relatedTo", "followUpDate", "status"]
     },
