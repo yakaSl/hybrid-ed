@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { AppLayout } from "@/components/layout/app-layout";
@@ -12,11 +10,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { students, applications, Task, tasks, Application, ApplicationStatus, Note, payments, users as allUsers } from "@/lib/placeholder-data";
+import { Application, Task, Note, Payment, ApplicationStatus } from "@/lib/placeholder-data";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Building, Calendar, Edit, FileText, Mail, Phone, UserCheck, CheckCircle, UploadCloud, File as FileIcon, X, History, ThumbsUp, ThumbsDown, PlusCircle, Search, Paperclip, Send } from "lucide-react";
 import { notFound, useParams, useRouter } from "next/navigation";
-import { useUser } from "@/firebase";
+import { useUser, useDoc, useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { useRole } from "@/hooks/useRole";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -36,34 +34,35 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { EmbassyAppointmentCard } from "@/components/students/embassy-appointment-card";
+import { collection, doc, query, where } from "firebase/firestore";
 
 const statusStyles: { [key in ApplicationStatus]: string } = {
-    "Draft": "bg-gray-100 text-gray-800",
-    "Document Collection": "bg-blue-100 text-blue-800",
-    "Ready to Submit": "bg-cyan-100 text-cyan-800",
-    "Submitted": "bg-yellow-100 text-yellow-800",
-    "Under Review": "bg-yellow-100 text-yellow-800",
-    "Additional Documents Requested": "bg-orange-100 text-orange-800",
-    "Interview Scheduled": "bg-purple-100 text-purple-800",
-    "Offer Received": "bg-green-100 text-green-800",
-    "Offer Accepted": "bg-green-100 text-green-800",
-    "Offer Declined": "bg-red-100 text-red-800",
-    "Rejected": "bg-red-100 text-red-800",
-    "Withdrawn": "bg-gray-100 text-gray-800",
+    "draft": "bg-gray-100 text-gray-800",
+    "document_collection": "bg-blue-100 text-blue-800",
+    "ready_to_submit": "bg-cyan-100 text-cyan-800",
+    "submitted": "bg-yellow-100 text-yellow-800",
+    "under_review": "bg-yellow-100 text-yellow-800",
+    "additional_docs_requested": "bg-orange-100 text-orange-800",
+    "interview_scheduled": "bg-purple-100 text-purple-800",
+    "offer_received": "bg-green-100 text-green-800",
+    "offer_accepted": "bg-green-100 text-green-800",
+    "offer_declined": "bg-red-100 text-red-800",
+    "rejected": "bg-red-100 text-red-800",
+    "withdrawn": "bg-gray-100 text-gray-800",
 };
 
 const paymentStatusStyles: { [key: string]: string } = {
-    "Paid": "bg-green-100 text-green-800",
-    "Pending": "bg-yellow-100 text-yellow-800",
-    "Overdue": "bg-red-100 text-red-800",
-    "Cancelled": "bg-gray-100 text-gray-800",
+    "paid": "bg-green-100 text-green-800",
+    "pending": "bg-yellow-100 text-yellow-800",
+    "overdue": "bg-red-100 text-red-800",
+    "cancelled": "bg-gray-100 text-gray-800",
 };
 
 const paymentMethodStyles: { [key: string]: string } = {
-    "Bank Transfer": "bg-blue-100 text-blue-800",
-    "Card": "bg-purple-100 text-purple-800",
-    "Cash": "bg-gray-200 text-gray-800",
-    "Online": "bg-indigo-100 text-indigo-800",
+    "bank_transfer": "bg-blue-100 text-blue-800",
+    "card": "bg-purple-100 text-purple-800",
+    "cash": "bg-gray-200 text-gray-800",
+    "online": "bg-indigo-100 text-indigo-800",
 }
 
 
@@ -82,11 +81,11 @@ const ApplicationsTable = ({ applications, showStudent = true }: { applications:
             {applications.map((app) => (
             <TableRow key={app.id}>
                 {showStudent && <TableCell>{app.studentId}</TableCell>}
-                <TableCell>{app.university}</TableCell>
+                <TableCell>{app.universityName}</TableCell>
                 <TableCell>
                     <Badge className={cn('font-medium', statusStyles[app.status] ?? 'bg-gray-100 text-gray-800')}>{app.status}</Badge>
                 </TableCell>
-                <TableCell>{app.lastUpdated}</TableCell>
+                <TableCell>{(app.metadata?.updatedAt as any)?.toDate().toLocaleDateString()}</TableCell>
             </TableRow>
             ))}
         </TableBody>
@@ -116,9 +115,34 @@ function StudentProfilePage() {
     const router = useRouter();
     const params = useParams();
     const studentId = params.studentId as string;
+    const firestore = useFirestore();
     
-    const [student, setStudent] = useState(() => students.find((s) => s.id === studentId));
+    // Fetch student data
+    const studentRef = useMemoFirebase(() => firestore && studentId ? doc(firestore, 'students', studentId) : null, [firestore, studentId]);
+    const { data: student, isLoading: isStudentLoading } = useDoc(studentRef);
+
+    // Fetch sub-collections
+    const applicationsRef = useMemoFirebase(() => firestore && studentId ? collection(firestore, 'students', studentId, 'applications') : null, [firestore, studentId]);
+    const { data: studentApplications, isLoading: applicationsLoading } = useCollection<Application>(applicationsRef);
+
+    const paymentsRef = useMemoFirebase(() => firestore && studentId ? collection(firestore, 'students', studentId, 'payments') : null, [firestore, studentId]);
+    const { data: studentPayments, isLoading: paymentsLoading } = useCollection<Payment>(paymentsRef);
     
+    const notesRef = useMemoFirebase(() => firestore && studentId ? collection(firestore, 'students', studentId, 'notes') : null, [firestore, studentId]);
+    const { data: studentNotes, isLoading: notesLoading } = useCollection<Note>(notesRef);
+
+    const visaApplicationsRef = useMemoFirebase(() => firestore && studentId ? collection(firestore, 'students', studentId, 'visaApplications') : null, [firestore, studentId]);
+    const { data: visaApplications, isLoading: visaApplicationsLoading } = useCollection(visaApplicationsRef);
+    const primaryVisaApplication = useMemo(() => (visaApplications || [])[0], [visaApplications]);
+
+    // Fetch related top-level collections
+    const tasksQuery = useMemoFirebase(() => firestore && studentId ? query(collection(firestore, 'tasks'), where('studentId', '==', studentId)) : null, [firestore, studentId]);
+    const { data: studentTasks, isLoading: tasksLoading } = useCollection<Task>(tasksQuery);
+    
+    const usersCollection = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+    const { data: allUsers, isLoading: usersLoading } = useCollection(usersCollection);
+
+
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [uploadingDoc, setUploadingDoc] = useState<DocumentChecklistItem | null>(null);
     const [rejectionReason, setRejectionReason] = useState("");
@@ -130,9 +154,6 @@ function StudentProfilePage() {
     const [isReassignDialogOpen, setReassignDialogOpen] = useState(false);
     const [selectedConsultant, setSelectedConsultant] = useState(student?.assignedConsultantId || "");
 
-    
-    const studentPayments = payments.filter(p => p.studentId === studentId);
-    
     const countryChecklist = documentTemplates.find(template => template.country === student?.preferredCountry);
     const initialDocStates = countryChecklist?.items.reduce((acc, item) => {
         acc[item.id] = { versions: [] };
@@ -142,39 +163,39 @@ function StudentProfilePage() {
     const [documentStates, setDocumentStates] = useState<Record<string, DocumentState>>(initialDocStates);
 
     const filteredNotes = useMemo(() => {
-        if (!student?.notes) return [];
-        return student.notes
+        if (!studentNotes) return [];
+        return studentNotes
           .filter(note => {
             const searchTermMatch = note.content.toLowerCase().includes(noteSearch.toLowerCase());
             const tagMatch = noteTagFilter === 'all' || (note.tags && note.tags.includes(noteTagFilter));
             const creatorMatch = noteCreatorFilter === 'all' || note.createdBy === noteCreatorFilter;
             return searchTermMatch && tagMatch && creatorMatch;
           })
-          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      }, [student?.notes, noteSearch, noteTagFilter, noteCreatorFilter]);
+          .sort((a, b) => (b.createdAt as any)?.toDate().getTime() - (a.createdAt as any)?.toDate().getTime());
+      }, [studentNotes, noteSearch, noteTagFilter, noteCreatorFilter]);
     
       const allNoteTags = useMemo(() => {
-        if (!student?.notes) return [];
+        if (!studentNotes) return [];
         const tags = new Set<string>();
-        student.notes.forEach(note => note.tags?.forEach(tag => tags.add(tag)));
+        studentNotes.forEach(note => note.tags?.forEach(tag => tags.add(tag)));
         return ['all', ...Array.from(tags)];
-      }, [student?.notes]);
+      }, [studentNotes]);
     
       const allNoteCreators = useMemo(() => {
-        if (!student?.notes) return [];
+        if (!studentNotes) return [];
         const creators = new Set<string>();
-        student.notes.forEach(note => creators.add(note.createdBy));
+        studentNotes.forEach(note => creators.add(note.createdBy));
         return ['all', ...Array.from(creators)];
-      }, [student?.notes]);
+      }, [studentNotes]);
 
 
     // Mock data for pre-visa checklist
     const visaChecklistStatus = {
-        bankAccountOpened: true,
-        bankConfirmationReceived: true,
-        healthInsuranceApplied: true,
-        healthInsuranceConfirmed: false,
-        allDocumentsCollected: false,
+        bankAccountOpened: primaryVisaApplication?.preVisa?.bankAccount?.opened || false,
+        bankConfirmationReceived: primaryVisaApplication?.preVisa?.bankAccount?.confirmationReceived || false,
+        healthInsuranceApplied: primaryVisaApplication?.preVisa?.insurance?.applied || false,
+        healthInsuranceConfirmed: primaryVisaApplication?.preVisa?.insurance?.confirmed || false,
+        allDocumentsCollected: false, // This needs more complex logic based on document states
       };
 
     useEffect(() => {
@@ -182,26 +203,28 @@ function StudentProfilePage() {
             router.push('/login');
             return;
         }
-        if (!isRoleLoading && role === 'Client (Student)') {
-            // In a real app, you would fetch the student record linked to the user.uid.
-            const loggedInStudentId = '1'; 
-            if (studentId !== loggedInStudentId) {
-                router.push(`/students/${loggedInStudentId}`);
+        if (!isRoleLoading && role === 'student') {
+            if (studentId !== user?.uid) {
+                router.push(`/students/${user?.uid}`);
             }
         }
     }, [user, isUserLoading, role, isRoleLoading, studentId, router]);
+    
+    useEffect(() => {
+        if (student) {
+            setSelectedConsultant(student.assignedConsultantId);
+        }
+    }, [student]);
 
-    if (isUserLoading || isRoleLoading || !user) {
+    const isLoading = isUserLoading || isRoleLoading || isStudentLoading || applicationsLoading || paymentsLoading || notesLoading || tasksLoading || usersLoading || visaApplicationsLoading;
+
+    if (isLoading) {
         return <div>Loading...</div>; // Or a proper loading spinner
     }
 
     if (!student) {
         notFound();
     }
-
-    const studentApplications = applications.filter(app => app.studentId === student.id);
-    const studentTasks = tasks.filter(task => task.assignedTo === student.id || task.title.includes(student.fullName.split(' ')[0]));
-
 
   const getStudentAvatar = (avatarId: string) => {
     return (
@@ -211,7 +234,7 @@ function StudentProfilePage() {
   };
 
   const getConsultantName = (consultantId: string) => {
-    const consultant = allUsers.find(u => u.id === consultantId);
+    const consultant = allUsers?.find(u => u.id === consultantId);
     return consultant?.fullName || 'Unassigned';
   }
 
@@ -223,10 +246,11 @@ function StudentProfilePage() {
 
   const handleUpload = () => {
     if (selectedFile && uploadingDoc) {
+        // In a real app, this would upload to Cloud Storage and then create a Firestore doc record
         const currentState = documentStates[uploadingDoc.id];
         const newVersionNumber = (currentState.versions[currentState.versions.length - 1]?.version || 0) + 1;
         
-        const studentIdFormatted = student.id.padStart(4, '0');
+        const studentIdFormatted = student.studentId;
         const docTypeFormatted = uploadingDoc.name.replace(/\s+/g, '');
         const dateFormatted = new Date().toISOString().slice(0, 10).replace(/-/g, '');
         const extension = selectedFile.name.split('.').pop();
@@ -266,11 +290,12 @@ function StudentProfilePage() {
   }
 
   const handleVerification = (docId: string, version: number, newStatus: "Verified" | "Rejected") => {
+    // In a real app, this would update a Firestore document
     setDocumentStates(prev => {
         const docState = prev[docId];
         const updatedVersions = docState.versions.map(v => {
             if (v.version === version) {
-                const updatedVersion = { ...v, status: newStatus };
+                const updatedVersion = { ...v, status: newStatus as DocumentStatus };
                 if (newStatus === "Rejected") {
                     updatedVersion.rejectionReason = rejectionReason;
                 }
@@ -288,27 +313,21 @@ function StudentProfilePage() {
   };
 
   const handleReassign = () => {
-    if (student) {
-        // In a real app, this would be an API call.
-        // Here, we just update the local state.
-        const updatedStudent = { ...student, assignedConsultantId: selectedConsultant };
-        setStudent(updatedStudent);
-        // Also update the main students array for consistency across the app
-        const studentIndex = students.findIndex(s => s.id === student.id);
-        if (studentIndex !== -1) {
-            students[studentIndex] = updatedStudent;
-        }
+    // In a real app, this would be an API call to update Firestore
+    if (studentRef) {
+        // updateDocumentNonBlocking(studentRef, { assignedConsultantId: selectedConsultant });
+        console.log(`Reassigning student ${studentId} to ${selectedConsultant}`);
         setReassignDialogOpen(false);
     }
   };
 
-  const consultants = allUsers.filter(u => u.role === 'Consultant');
+  const consultants = allUsers?.filter(u => u.role === 'consultant') || [];
   
   return (
     <AppLayout>
       <PageHeader
         title={student.fullName}
-        description={`Student ID: ${student.id} | Client Portal`}
+        description={`Student ID: ${student.studentId} | Client Portal`}
       >
         <Button variant="outline">
           <Edit className="mr-2 h-4 w-4" />
@@ -322,7 +341,7 @@ function StudentProfilePage() {
                 <Card>
                     <CardHeader className="flex flex-col items-center text-center gap-4">
                         <Avatar className="h-24 w-24">
-                            <AvatarImage src={getStudentAvatar(student.avatarId)} alt={student.fullName} />
+                            <AvatarImage src={student.photoURL} alt={student.fullName} />
                             <AvatarFallback>{student.fullName.split(" ").map((n) => n[0]).join("")}</AvatarFallback>
                         </Avatar>
                         <div>
@@ -337,7 +356,7 @@ function StudentProfilePage() {
                         </div>
                         <div className="flex items-center gap-2">
                             <Phone className="h-4 w-4 text-muted-foreground" />
-                            <span>{student.phoneNumber}</span>
+                            <span>{student.phone}</span>
                         </div>
                          <div className="flex items-center gap-2">
                             <FileText className="h-4 w-4 text-muted-foreground" />
@@ -345,7 +364,7 @@ function StudentProfilePage() {
                         </div>
                          <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
-                            <span>DOB: {student.dateOfBirth}</span>
+                            <span>DOB: {new Date(student.dateOfBirth.seconds * 1000).toLocaleDateString()}</span>
                         </div>
                     </CardContent>
                 </Card>
@@ -415,7 +434,7 @@ function StudentProfilePage() {
                                 </CardHeader>
                                 <CardContent>
                                     <div className="space-y-2">
-                                        {studentTasks.length > 0 ? studentTasks.map(task => (
+                                        {studentTasks && studentTasks.length > 0 ? studentTasks.map(task => (
                                             <div key={task.id} className="flex justify-between items-center p-2 rounded-md border">
                                                 <p>{task.title}</p>
                                                 <span className={`px-2 py-1 text-xs rounded-full ${task.status === 'Completed' ? 'bg-green-100 text-green-800' : task.status === 'In Progress' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}>{task.status}</span>
@@ -450,7 +469,7 @@ function StudentProfilePage() {
                                 </Button>
                             </CardHeader>
                             <CardContent>
-                                {studentApplications.length > 0 ? (
+                                {studentApplications && studentApplications.length > 0 ? (
                                 <ApplicationsTable applications={studentApplications} showStudent={false} />
                                 ) : (
                                     <p>No applications found for this student.</p>
@@ -652,7 +671,7 @@ function StudentProfilePage() {
                                 </div>
                             </CardContent>
                         </Card>
-                        <EmbassyAppointmentCard student={student} />
+                        <EmbassyAppointmentCard student={student} visaApplication={primaryVisaApplication} />
                         <VisaDocumentChecklist studentCountry={student.preferredCountry} />
                     </TabsContent>
                     <TabsContent value="payments">
@@ -662,7 +681,7 @@ function StudentProfilePage() {
                                 <CardDescription>A record of all financial transactions.</CardDescription>
                             </CardHeader>
                             <CardContent>
-                                {studentPayments.length > 0 ? (
+                                {studentPayments && studentPayments.length > 0 ? (
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -679,7 +698,7 @@ function StudentProfilePage() {
                                                 <TableRow key={p.id}>
                                                     <TableCell>{p.description}</TableCell>
                                                     <TableCell>${p.amount.toFixed(2)}</TableCell>
-                                                    <TableCell>{p.dueDate}</TableCell>
+                                                    <TableCell>{(p.dueDate as any)?.toDate().toLocaleDateString()}</TableCell>
                                                     <TableCell>
                                                         <Badge className={cn(paymentStatusStyles[p.status as keyof typeof paymentStatusStyles])}>{p.status}</Badge>
                                                     </TableCell>
@@ -687,7 +706,7 @@ function StudentProfilePage() {
                                                         {p.paymentMethod && <Badge className={cn(paymentMethodStyles[p.paymentMethod as keyof typeof paymentMethodStyles])}>{p.paymentMethod}</Badge>}
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Button variant="outline" size="sm" disabled={p.status !== 'Paid'}>Download Receipt</Button>
+                                                        <Button variant="outline" size="sm" disabled={p.status !== 'paid'}>Download Receipt</Button>
                                                     </TableCell>
                                                 </TableRow>
                                             ))}
@@ -724,7 +743,7 @@ function StudentProfilePage() {
                                             <p className="text-xs text-primary-foreground/80 mt-1 text-left">1 day ago</p>
                                         </div>
                                         <Avatar className="h-9 w-9">
-                                            <AvatarImage src={getStudentAvatar(student.avatarId)} />
+                                            <AvatarImage src={student.photoURL} />
                                             <AvatarFallback>{student.fullName.split(" ").map(n => n[0]).join("")}</AvatarFallback>
                                         </Avatar>
                                     </div>
@@ -804,7 +823,7 @@ function StudentProfilePage() {
                                     {filteredNotes.length > 0 ? filteredNotes.map((note, index) => (
                                         <div key={index} className="flex gap-3">
                                             <Avatar className="h-9 w-9">
-                                                <AvatarImage src={note.createdBy === 'Alice' ? `https://picsum.photos/seed/consultant/40/40` : getStudentAvatar(student.avatarId)} />
+                                                <AvatarImage src={note.createdBy === 'Alice' ? `https://picsum.photos/seed/consultant/40/40` : student.photoURL} />
                                                 <AvatarFallback>{note.createdBy.charAt(0)}</AvatarFallback>
                                             </Avatar>
                                             <div className="w-full">

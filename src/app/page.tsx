@@ -1,42 +1,39 @@
-
 'use client';
 
-/**
- * @file The main dashboard page for the application.
- * @exports DashboardPage
- */
 import { AppLayout } from "@/components/layout/app-layout";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Users, FileText, CheckCircle, Clock, AlertTriangle } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { applications, students, tasks } from "@/lib/placeholder-data";
 import { ApplicationStatusChart } from "@/components/dashboard/application-status-chart";
 import { RecentApplicationsTable } from "@/components/dashboard/recent-applications-table";
-import { useUser } from "@/firebase";
+import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { UpcomingDeadlinesCard } from "@/components/dashboard/upcoming-deadlines-card";
 import Link from "next/link";
-import { isAfter, parseISO } from "date-fns";
+import { collection } from "firebase/firestore";
 import { useRole } from "@/hooks/useRole";
 
-/**
- * Renders the main dashboard page.
- * @returns {JSX.Element} The dashboard page component.
- */
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
   const { role, isRoleLoading } = useRole(user?.uid);
   const router = useRouter();
+  const firestore = useFirestore();
   const hasNavigated = useRef(false);
 
-  // This effect handles redirection based on user and role states.
-  // It's crucial that this only runs *after* the initial loading is complete.
+  const studentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'students') : null, [firestore]);
+  const tasksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
+  const applicationsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'applications') : null, [firestore]);
+
+  const { data: students, isLoading: studentsLoading } = useCollection(studentsQuery);
+  const { data: tasks, isLoading: tasksLoading } = useCollection(tasksQuery);
+  const { data: applications, isLoading: applicationsLoading } = useCollection(applicationsQuery);
+
   useLayoutEffect(() => {
     if (isUserLoading || isRoleLoading) {
-      return; // Wait until loading is done
+      return;
     }
 
     if (hasNavigated.current) {
@@ -46,23 +43,22 @@ export default function DashboardPage() {
     if (!user) {
       hasNavigated.current = true;
       router.push('/login');
-    } else if (role === 'Client (Student)') {
-      // In a real app, you would look up the student record associated with the userId.
-      // For now, we'll redirect to a hardcoded student ID.
-      const studentId = '1';
+    } else if (role === 'student') {
       hasNavigated.current = true;
-      router.push(`/students/${studentId}`);
+      router.push(`/students/${user.uid}`);
     }
   }, [user, isUserLoading, role, isRoleLoading, router]);
 
-  if (isUserLoading || isRoleLoading || !user || role === 'Client (Student)') {
-    // While loading or if the user is a student who will be redirected, show a loading indicator.
-    return <div>Loading...</div>; // Or a proper loading spinner
+  const isLoading = isUserLoading || isRoleLoading || studentsLoading || tasksLoading || applicationsLoading;
+
+  if (isLoading || !user || role === 'student') {
+    return <div>Loading...</div>;
   }
 
-  const pendingTasksCount = tasks.filter(t => t.status === 'Open' || t.status === 'In Progress').length;
-  const overdueTasksCount = tasks.filter(t => isAfter(new Date(), parseISO(t.dueDate)) && t.status !== 'Completed').length;
-
+  const pendingTasksCount = tasks?.filter(t => (t as any).status === 'open' || (t as any).status === 'in_progress').length ?? 0;
+  const overdueTasksCount = tasks?.filter(t => new Date((t as any).dueDate.seconds * 1000) < new Date() && (t as any).status !== 'completed').length ?? 0;
+  const applicationsInProgressCount = applications?.filter(app => ["draft", "document_collection", "ready_to_submit", "submitted", "under_review", "additional_docs_requested", "interview_scheduled"].includes((app as any).status)).length ?? 0;
+  const offersAcceptedCount = applications?.filter(app => (app as any).status === 'offer_accepted').length ?? 0;
 
   return (
     <AppLayout>
@@ -78,23 +74,22 @@ export default function DashboardPage() {
         </Button>
       </PageHeader>
       <main className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-        {/* Statistics Cards */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
           <StatCard
             title="Total Students"
-            value={students.length.toString()}
+            value={students?.length.toString() ?? '0'}
             icon={<Users className="h-4 w-4 text-muted-foreground" />}
             description="All active students"
           />
           <StatCard
             title="Applications in Progress"
-            value={applications.filter(app => ["Draft", "Document Collection", "Ready to Submit", "Under Review", "Additional Documents Requested", "Interview Scheduled"].includes(app.status)).length.toString()}
+            value={applicationsInProgressCount.toString()}
             icon={<FileText className="h-4 w-4 text-muted-foreground" />}
             description="Active university applications"
           />
           <StatCard
             title="Offers Accepted"
-            value={applications.filter(app => app.status === 'Offer Accepted').length.toString()}
+            value={offersAcceptedCount.toString()}
             icon={<CheckCircle className="h-4 w-4 text-muted-foreground" />}
             description="Successfully accepted offers"
           />
@@ -112,14 +107,13 @@ export default function DashboardPage() {
           />
         </div>
 
-        {/* Main Dashboard Content */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <Card className="lg:col-span-7">
             <CardHeader>
               <CardTitle>Recent Application Updates</CardTitle>
             </CardHeader>
             <CardContent>
-              <RecentApplicationsTable />
+              <RecentApplicationsTable applications={applications?.slice(0, 5) ?? []} />
             </CardContent>
           </Card>
           <div className="lg:col-span-5 grid grid-cols-1 gap-4">
@@ -128,10 +122,10 @@ export default function DashboardPage() {
                 <CardTitle>Application Funnel</CardTitle>
               </CardHeader>
               <CardContent>
-                <ApplicationStatusChart />
+                <ApplicationStatusChart applications={applications ?? []} />
               </CardContent>
             </Card>
-            <UpcomingDeadlinesCard />
+            <UpcomingDeadlinesCard applications={applications ?? []} />
           </div>
         </div>
       </main>

@@ -1,27 +1,22 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { applications, students } from "@/lib/placeholder-data";
 import { differenceInDays, parseISO } from 'date-fns';
 import { AlertTriangle, Bell, CalendarClock, CalendarCheck } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { Application } from "@/lib/placeholder-data";
 
-const getStudentInfo = (studentId: string) => {
-    const student = students.find(s => s.id === studentId);
-    if (!student) return { name: 'Unknown', avatar: '' };
-
-    const avatarUrl = PlaceHolderImages.find((img) => img.id === student.avatarId)?.imageUrl ??
-    `https://picsum.photos/seed/${studentId}/40/40`;
-    
-    return { name: student.fullName, avatar: avatarUrl };
+interface UpcomingDeadlinesCardProps {
+    applications: Application[];
 }
 
-const getDeadlineCategory = (deadline: string) => {
+const getDeadlineCategory = (deadline: string | Date) => {
     const today = new Date();
     today.setHours(0,0,0,0);
-    const deadlineDate = parseISO(deadline);
+    const deadlineDate = typeof deadline === 'string' ? parseISO(deadline) : deadline;
     const daysUntil = differenceInDays(deadlineDate, today);
 
     if (daysUntil < 0) return { label: 'Overdue', days: daysUntil, Icon: AlertTriangle, color: 'text-red-500' };
@@ -31,12 +26,38 @@ const getDeadlineCategory = (deadline: string) => {
     return { label: 'Future', days: daysUntil, Icon: CalendarCheck, color: 'text-gray-500' };
 }
 
-export function UpcomingDeadlinesCard() {
+export function UpcomingDeadlinesCard({ applications }: UpcomingDeadlinesCardProps) {
+    const firestore = useFirestore();
+    const { data: students, isLoading } = useCollection(useMemoFirebase(() => firestore ? collection(firestore, 'students') : null, [firestore]));
+
     const upcomingApplications = applications
-        .map(app => ({...app, deadlineInfo: getDeadlineCategory(app.deadline)}))
-        .filter(app => app.deadlineInfo.days >= 0 && app.status !== 'Offer Accepted' && app.status !== 'Rejected' && app.status !== 'Withdrawn')
+        .map(app => ({...app, deadlineInfo: getDeadlineCategory((app as any).applicationDeadline)}))
+        .filter(app => app.deadlineInfo.days >= 0 && (app as any).status !== 'offer_accepted' && (app as any).status !== 'rejected' && (app as any).status !== 'withdrawn')
         .sort((a,b) => a.deadlineInfo.days - b.deadlineInfo.days)
         .slice(0, 5);
+
+    const getStudentInfo = (studentId: string) => {
+        const student = students?.find(s => s.id === studentId);
+        if (!student) return { name: 'Unknown', avatar: '' };
+    
+        const avatarUrl = (student as any).photoURL ?? `https://picsum.photos/seed/${studentId}/40/40`;
+        
+        return { name: student.fullName, avatar: avatarUrl };
+    }
+
+    if (isLoading) {
+        return (
+             <Card>
+                <CardHeader>
+                    <CardTitle>Upcoming Deadlines</CardTitle>
+                    <CardDescription>Application deadlines approaching soon.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p>Loading...</p>
+                </CardContent>
+            </Card>
+        )
+    }
 
     return (
         <Card>
@@ -60,7 +81,7 @@ export function UpcomingDeadlinesCard() {
                                     </Avatar>
                                     <div className="flex-1">
                                         <Link href={`/students/${app.studentId}`} className="font-medium hover:underline">{student.name}</Link>
-                                        <p className="text-sm text-muted-foreground">{app.university}</p>
+                                        <p className="text-sm text-muted-foreground">{(app as any).universityName}</p>
                                     </div>
                                     <div className={`flex items-center gap-2 text-sm font-medium ${color}`}>
                                         <Icon className="h-4 w-4" />

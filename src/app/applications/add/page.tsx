@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useUser } from "@/firebase";
+import { useFirestore, useUser, addDocumentNonBlocking } from "@/firebase";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
@@ -14,15 +14,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { addApplication } from "@/lib/placeholder-data";
+import { collection, serverTimestamp } from "firebase/firestore";
 
 // Schema for form validation using Zod
 const applicationFormSchema = z.object({
-    university: z.string().min(3, { message: "University name must be at least 3 characters." }),
-    program: z.string().min(2, { message: "Program name is required." }),
+    universityName: z.string().min(3, { message: "University name must be at least 3 characters." }),
+    courseName: z.string().min(2, { message: "Program name is required." }),
     applicationType: z.enum(["Direct", "Uni-Assist", "Other"], { required_error: "Please select an application type."}),
     intakePeriod: z.string().min(4, { message: "Intake period is required (e.g., 'Fall 2024')." }),
-    deadline: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Please enter a valid date." }),
+    applicationDeadline: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Please enter a valid date." }),
 });
 
 type ApplicationFormValues = z.infer<typeof applicationFormSchema>;
@@ -32,6 +32,7 @@ export default function AddApplicationPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { toast } = useToast();
+    const firestore = useFirestore();
 
     // Get studentId from query params
     const studentId = searchParams.get('studentId');
@@ -39,10 +40,10 @@ export default function AddApplicationPage() {
     const form = useForm<ApplicationFormValues>({
         resolver: zodResolver(applicationFormSchema),
         defaultValues: {
-            university: "",
-            program: "",
+            universityName: "",
+            courseName: "",
             intakePeriod: "",
-            deadline: "",
+            applicationDeadline: "",
         },
     });
 
@@ -65,16 +66,24 @@ export default function AddApplicationPage() {
     }
 
     const onSubmit: SubmitHandler<ApplicationFormValues> = (data) => {
-        const newApplicationData = {
+        if (!firestore) return;
+        
+        const applicationsRef = collection(firestore, 'students', studentId, 'applications');
+        
+        addDocumentNonBlocking(applicationsRef, {
             ...data,
             studentId: studentId,
-        };
-        
-        const newApplication = addApplication(newApplicationData);
+            status: "draft",
+            metadata: {
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+                createdBy: user.uid,
+            }
+        });
 
         toast({
             title: "Application Created Successfully",
-            description: `Application for ${data.university} has been created for student ID ${studentId}.`,
+            description: `Application for ${data.universityName} has been created for student ID ${studentId}.`,
         });
 
         setTimeout(() => {
@@ -97,7 +106,7 @@ export default function AddApplicationPage() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <FormField
                                         control={form.control}
-                                        name="university"
+                                        name="universityName"
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel>University</FormLabel>
@@ -110,7 +119,7 @@ export default function AddApplicationPage() {
                                     />
                                     <FormField
                                         control={form.control}
-                                        name="program"
+                                        name="courseName"
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel>Program / Course</FormLabel>
@@ -158,7 +167,7 @@ export default function AddApplicationPage() {
                                     />
                                     <FormField
                                         control={form.control}
-                                        name="deadline"
+                                        name="applicationDeadline"
                                         render={({ field }) => (
                                             <FormItem className="md:col-span-2">
                                                 <FormLabel>Application Deadline</FormLabel>

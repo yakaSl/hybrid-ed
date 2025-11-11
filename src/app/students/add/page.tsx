@@ -5,8 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useUser } from "@/firebase";
+import { useFirestore, useUser, setDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
@@ -14,13 +13,13 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { students, addStudent } from "@/lib/placeholder-data";
+import { doc, serverTimestamp } from "firebase/firestore";
 
 // Schema for form validation using Zod
 const studentFormSchema = z.object({
     fullName: z.string().min(2, { message: "Full name must be at least 2 characters." }),
     email: z.string().email({ message: "Please enter a valid email address." }),
-    phoneNumber: z.string().min(10, { message: "Phone number seems too short." }),
+    phone: z.string().min(10, { message: "Phone number seems too short." }),
     passportNumber: z.string().min(6, { message: "Passport number must be at least 6 characters." }),
     dateOfBirth: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Please enter a valid date." }),
     nationality: z.string().min(2, { message: "Nationality is required." }),
@@ -33,13 +32,14 @@ export default function AddStudentPage() {
     const { user, isUserLoading } = useUser();
     const router = useRouter();
     const { toast } = useToast();
+    const firestore = useFirestore();
 
     const form = useForm<StudentFormValues>({
         resolver: zodResolver(studentFormSchema),
         defaultValues: {
             fullName: "",
             email: "",
-            phoneNumber: "",
+            phone: "",
             passportNumber: "",
             dateOfBirth: "",
             nationality: "",
@@ -53,34 +53,38 @@ export default function AddStudentPage() {
         }
     }, [user, isUserLoading, router]);
 
-    if (isUserLoading || !user) {
+    if (isUserLoading || !user || !firestore) {
         return <div>Loading...</div>; // Or a proper loading spinner
     }
 
     const onSubmit: SubmitHandler<StudentFormValues> = (data) => {
-        // Simulate checking for duplicate passport number
-        if (students.some(s => s.passportNumber.toLowerCase() === data.passportNumber.toLowerCase())) {
-            toast({
-                variant: "destructive",
-                title: "Duplicate Passport Number",
-                description: "A student with this passport number already exists.",
-            });
-            form.setError("passportNumber", {
-                type: "manual",
-                message: "This passport number is already in use.",
-            });
-            return;
-        }
+        
+        // This is a simplified example. In a real app, you'd want to create
+        // an auth user first and then use their UID as the document ID.
+        // For now, we will create a student with a new random ID.
+        const newStudentRef = doc(collection(firestore, "students"));
 
-        // Simulate adding the student and getting a new ID
-        const newStudent = addStudent(data);
+        const newStudentData = {
+            ...data,
+            studentId: `S${Math.floor(1000 + Math.random() * 9000)}`,
+            assignedConsultantId: user.uid,
+            assignedConsultantName: user.displayName,
+            archived: false,
+            status: 'active',
+            metadata: {
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+                createdBy: user.uid
+            }
+        };
 
+        setDocumentNonBlocking(newStudentRef, newStudentData, {});
+        
         toast({
             title: "Student Created Successfully",
-            description: `${newStudent.fullName} has been added with ID: ${newStudent.id}`,
+            description: `${data.fullName} has been added with ID: ${newStudentData.studentId}`,
         });
 
-        // Redirect to the students list page after a short delay
         setTimeout(() => {
             router.push('/students');
         }, 1000);
@@ -127,7 +131,7 @@ export default function AddStudentPage() {
                                     />
                                     <FormField
                                         control={form.control}
-                                        name="phoneNumber"
+                                        name="phone"
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel>Phone Number</FormLabel>

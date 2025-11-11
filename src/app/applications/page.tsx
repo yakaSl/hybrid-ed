@@ -1,9 +1,7 @@
-
 'use client';
 
 import { AppLayout } from "@/components/layout/app-layout";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -14,10 +12,10 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { useUser } from "@/firebase";
+import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
-import { applications, Application, ApplicationStatus, students } from "@/lib/placeholder-data";
+import { Application } from "@/lib/placeholder-data";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -25,35 +23,29 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { collection, query, where, collectionGroup } from "firebase/firestore";
+
+type ApplicationStatus = "draft" | "document_collection" | "ready_to_submit" | "submitted" | "under_review" | "additional_docs_requested" | "interview_scheduled" | "offer_received" | "offer_accepted" | "offer_declined" | "rejected" | "withdrawn";
 
 const statusStyles: { [key in ApplicationStatus]?: string } = {
-    "Draft": "bg-gray-100 text-gray-800",
-    "Document Collection": "bg-blue-100 text-blue-800",
-    "Ready to Submit": "bg-cyan-100 text-cyan-800",
-    "Submitted": "bg-yellow-100 text-yellow-800",
-    "Under Review": "bg-yellow-100 text-yellow-800",
-    "Additional Documents Requested": "bg-orange-100 text-orange-800",
-    "Interview Scheduled": "bg-purple-100 text-purple-800",
-    "Offer Received": "bg-green-100 text-green-800",
-    "Offer Accepted": "bg-green-100 text-green-800",
-    "Offer Declined": "bg-red-100 text-red-800",
-    "Rejected": "bg-red-100 text-red-800",
-    "Withdrawn": "bg-gray-100 text-gray-800",
+    "draft": "bg-gray-100 text-gray-800",
+    "document_collection": "bg-blue-100 text-blue-800",
+    "ready_to_submit": "bg-cyan-100 text-cyan-800",
+    "submitted": "bg-yellow-100 text-yellow-800",
+    "under_review": "bg-yellow-100 text-yellow-800",
+    "additional_docs_requested": "bg-orange-100 text-orange-800",
+    "interview_scheduled": "bg-purple-100 text-purple-800",
+    "offer_received": "bg-green-100 text-green-800",
+    "offer_accepted": "bg-green-100 text-green-800",
+    "offer_declined": "bg-red-100 text-red-800",
+    "rejected": "bg-red-100 text-red-800",
+    "withdrawn": "bg-gray-100 text-gray-800",
 };
-
-const getStudentInfo = (studentId: string) => {
-    const student = students.find(s => s.id === studentId);
-    if (!student) return { name: 'Unknown', avatar: '' };
-
-    const avatarUrl = PlaceHolderImages.find((img) => img.id === student.avatarId)?.imageUrl ??
-    `https://picsum.photos/seed/${studentId}/40/40`;
-    
-    return { name: student.fullName, avatar: avatarUrl };
-}
 
 export default function ApplicationsPage() {
     const { user, isUserLoading } = useUser();
     const router = useRouter();
+    const firestore = useFirestore();
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
 
@@ -63,23 +55,49 @@ export default function ApplicationsPage() {
         }
     }, [user, isUserLoading, router]);
 
-    const filteredApplications = useMemo(() => {
-        return applications
-            .filter(app => {
-                const student = students.find(s => s.id === app.studentId);
-                const searchMatch = searchTerm.toLowerCase() === '' ||
-                    student?.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    app.university.toLowerCase().includes(searchTerm.toLowerCase());
-                
-                const statusMatch = statusFilter === 'all' || app.status === statusFilter;
+    const applicationsQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        
+        let q = query(collectionGroup(firestore, 'applications'));
 
-                return searchMatch && statusMatch;
-            });
-    }, [searchTerm, statusFilter]);
+        if (statusFilter !== 'all') {
+            q = query(q, where('status', '==', statusFilter));
+        }
+        
+        // Note: Firestore doesn't support text search on partial strings efficiently.
+        // The filtering by student name/university will be done client-side for this example.
+        // For production, a search service like Algolia or Elasticsearch would be better.
+
+        return q;
+    }, [firestore, statusFilter]);
+
+    const { data: applications, isLoading } = useCollection<Application>(applicationsQuery);
+    const { data: students } = useCollection(useMemoFirebase(() => firestore ? collection(firestore, 'students') : null, [firestore]));
+
+    const getStudentInfo = (studentId: string) => {
+        const student = students?.find(s => s.id === studentId);
+        if (!student) return { name: 'Unknown', avatar: '' };
+    
+        const avatarUrl = (student as any).photoURL ?? `https://picsum.photos/seed/${studentId}/40/40`;
+        
+        return { name: student.fullName, avatar: avatarUrl };
+    }
+
+    const filteredApplications = useMemo(() => {
+        if (!applications) return [];
+        return applications.filter(app => {
+            const student = students?.find(s => s.id === app.studentId);
+            const searchMatch = searchTerm.toLowerCase() === '' ||
+                student?.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (app as any).universityName?.toLowerCase().includes(searchTerm.toLowerCase());
+            
+            return searchMatch;
+        });
+    }, [applications, students, searchTerm]);
 
     const allStatuses = useMemo(() => ["all", ...Object.keys(statusStyles)], []);
     
-    if (isUserLoading || !user) {
+    if (isUserLoading || !user || isLoading) {
         return <div>Loading...</div>; // Or a proper loading spinner
     }
 
@@ -106,7 +124,7 @@ export default function ApplicationsPage() {
                                 <SelectContent>
                                     {allStatuses.map(status => (
                                         <SelectItem key={status} value={status}>
-                                            {status === 'all' ? 'All Statuses' : status}
+                                            {status === 'all' ? 'All Statuses' : status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -138,12 +156,12 @@ export default function ApplicationsPage() {
                                                     </Link>
                                                 </div>
                                             </TableCell>
-                                            <TableCell>{app.university}</TableCell>
-                                            <TableCell>{app.program}</TableCell>
-                                            <TableCell>{app.deadline}</TableCell>
+                                            <TableCell>{(app as any).universityName}</TableCell>
+                                            <TableCell>{(app as any).courseName}</TableCell>
+                                            <TableCell>{(app as any).applicationDeadline}</TableCell>
                                             <TableCell>
-                                                <Badge className={cn(statusStyles[app.status], 'hover:bg-opacity-80')}>
-                                                    {app.status}
+                                                <Badge className={cn(statusStyles[(app as any).status as ApplicationStatus], 'hover:bg-opacity-80')}>
+                                                    {(app as any).status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                                                 </Badge>
                                             </TableCell>
                                         </TableRow>

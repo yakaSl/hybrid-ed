@@ -9,16 +9,17 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
-import { Bell, CalendarCheck, AlertTriangle, CalendarClock } from "lucide-react";
-import { applications, students } from "@/lib/placeholder-data";
+import { Bell, AlertTriangle, CalendarClock } from "lucide-react";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { differenceInDays, parseISO } from "date-fns";
 import Link from "next/link";
 import { Badge } from "../ui/badge";
+import { collection, collectionGroup } from "firebase/firestore";
 
-const getDeadlineCategory = (deadline: string) => {
+const getDeadlineCategory = (deadline: string | Date) => {
     const today = new Date();
     today.setHours(0,0,0,0);
-    const deadlineDate = parseISO(deadline);
+    const deadlineDate = typeof deadline === 'string' ? parseISO(deadline) : deadline;
     const daysUntil = differenceInDays(deadlineDate, today);
 
     if (daysUntil < 0) return { label: 'Overdue', days: daysUntil, Icon: AlertTriangle, color: 'text-red-500' };
@@ -29,13 +30,27 @@ const getDeadlineCategory = (deadline: string) => {
 }
 
 export function Notifications() {
+    const firestore = useFirestore();
+    const applicationsQuery = useMemoFirebase(() => firestore ? collectionGroup(firestore, 'applications') : null, [firestore]);
+    const { data: applications, isLoading: appsLoading } = useCollection(applicationsQuery);
+    
+    const studentsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'students') : null, [firestore]);
+    const { data: students, isLoading: studentsLoading } = useCollection(studentsQuery);
 
-    const upcomingDeadlines = applications
-        .map(app => ({...app, deadlineInfo: getDeadlineCategory(app.deadline)}))
-        .filter(app => app.deadlineInfo !== null && app.status !== 'Offer Accepted' && app.status !== 'Rejected' && app.status !== 'Withdrawn')
+    const upcomingDeadlines = (applications || [])
+        .map(app => ({...app, deadlineInfo: getDeadlineCategory((app as any).applicationDeadline)}))
+        .filter(app => app.deadlineInfo !== null && (app as any).status !== 'offer_accepted' && (app as any).status !== 'rejected' && (app as any).status !== 'withdrawn')
         .sort((a,b) => a.deadlineInfo!.days - b.deadlineInfo!.days);
     
-    const getStudentName = (studentId: string) => students.find(s => s.id === studentId)?.fullName || 'Unknown Student';
+    const getStudentName = (studentId: string) => students?.find(s => s.id === studentId)?.fullName || 'Unknown Student';
+
+    if (appsLoading || studentsLoading) {
+        return (
+            <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                <Bell className="h-5 w-5" />
+            </Button>
+        )
+    }
 
     return (
         <DropdownMenu>
@@ -68,7 +83,7 @@ export function Notifications() {
                                 <Link href={`/students/${app.studentId}`} className="flex gap-3 items-start p-2 rounded-md hover:bg-muted/50 cursor-pointer">
                                     <div className={`mt-1 ${color}`}><Icon className="h-4 w-4" /></div>
                                     <div className="flex-1">
-                                        <p className="text-sm font-medium">{app.university} Deadline</p>
+                                        <p className="text-sm font-medium">{(app as any).universityName} Deadline</p>
                                         <p className="text-xs text-muted-foreground">{getStudentName(app.studentId)} - {label}</p>
                                     </div>
                                     <div className={`text-xs font-semibold ${color}`}>{daysText}</div>

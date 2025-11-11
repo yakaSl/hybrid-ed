@@ -1,19 +1,22 @@
-"use client";
+'use client';
 
 import { Pie, PieChart, ResponsiveContainer, Cell, Legend } from "recharts";
-import { applications } from "@/lib/placeholder-data";
 import {
   ChartContainer,
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { CardDescription } from "../ui/card";
+import { Application } from "@/lib/placeholder-data";
 
-export function ApplicationStatusChart() {
+interface ApplicationStatusChartProps {
+    applications: Application[];
+}
+
+export function ApplicationStatusChart({ applications }: ApplicationStatusChartProps) {
   const data = [
-    { name: "In Progress", value: applications.filter((app) => ["Draft", "Document Collection", "Ready to Submit", "Under Review", "Additional Documents Requested", "Interview Scheduled"].includes(app.status)).length, fill: "hsl(var(--chart-1))" },
-    { name: "Submitted", value: applications.filter((app) => app.status === "Submitted").length, fill: "hsl(var(--chart-2))" },
-    { name: "Offer", value: applications.filter((app) => ["Offer Received", "Offer Accepted"].includes(app.status)).length, fill: "hsl(var(--chart-3))" },
-    { name: "Closed", value: applications.filter((app) => ["Rejected", "Withdrawn", "Offer Declined"].includes(app.status)).length, fill: "hsl(var(--chart-4))" },
+    { name: "In Progress", value: applications.filter((app) => ["draft", "document_collection", "ready_to_submit", "submitted", "under_review", "additional_docs_requested", "interview_scheduled"].includes((app as any).status)).length, fill: "hsl(var(--chart-1))" },
+    { name: "Offer", value: applications.filter((app) => ["offer_received", "offer_accepted"].includes((app as any).status)).length, fill: "hsl(var(--chart-3))" },
+    { name: "Closed", value: applications.filter((app) => ["rejected", "withdrawn", "offer_declined"].includes((app as any).status)).length, fill: "hsl(var(--chart-4))" },
   ];
 
   const chartConfig = {
@@ -23,10 +26,6 @@ export function ApplicationStatusChart() {
     inProgress: {
       label: "In Progress",
       color: "hsl(var(--chart-1))",
-    },
-    submitted: {
-      label: "Submitted",
-      color: "hsl(var(--chart-2))",
     },
     offer: {
       label: "Offer",

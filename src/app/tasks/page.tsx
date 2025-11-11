@@ -1,4 +1,3 @@
-
 'use client';
 
 import { AppLayout } from "@/components/layout/app-layout";
@@ -15,36 +14,26 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { tasks, students, Task } from "@/lib/placeholder-data";
-import { useUser } from "@/firebase";
+import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { PlusCircle } from "lucide-react";
-import { isAfter, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
+import { collection, query, where } from "firebase/firestore";
+import { Task } from "@/lib/placeholder-data";
 
 const priorityStyles = {
-    'Critical': 'bg-red-500 text-white',
-    'High': 'bg-orange-500 text-white',
-    'Medium': 'bg-yellow-400 text-gray-800',
-    'Low': 'bg-blue-500 text-white'
+    'critical': 'bg-red-500 text-white',
+    'high': 'bg-orange-500 text-white',
+    'medium': 'bg-yellow-400 text-gray-800',
+    'low': 'bg-blue-500 text-white'
 }
 
 const statusStyles = {
-    'Completed': 'bg-green-100 text-green-800',
-    'In Progress': 'bg-yellow-100 text-yellow-800',
-    'Open': 'bg-blue-100 text-blue-800',
-    'Cancelled': 'bg-gray-100 text-gray-800'
-}
-
-// In a real app, this would be fetched from your users collection
-const getAssigneeName = (id: string) => {
-    const userMap: {[key: string]: string} = {
-        'consultant-1': 'Alice',
-        'consultant-2': 'Bob',
-    };
-    const student = students.find(s => s.id === id);
-    return student?.fullName || userMap[id] || 'Unassigned';
+    'completed': 'bg-green-100 text-green-800',
+    'in_progress': 'bg-yellow-100 text-yellow-800',
+    'open': 'bg-blue-100 text-blue-800',
+    'cancelled': 'bg-gray-100 text-gray-800'
 }
 
 const TaskTable = ({ tasks }: { tasks: Task[] }) => {
@@ -61,20 +50,21 @@ const TaskTable = ({ tasks }: { tasks: Task[] }) => {
         </TableHeader>
         <TableBody>
           {tasks.map((task) => {
-            const isOverdue = isAfter(new Date(), parseISO(task.dueDate)) && task.status !== 'Completed';
+            const dueDate = task.dueDate ? new Date((task.dueDate as any).seconds * 1000) : new Date();
+            const isOverdue = dueDate < new Date() && task.status !== 'completed';
             return (
               <TableRow key={task.id} className={cn(isOverdue && 'bg-red-50 text-red-900')}>
                 <TableCell className="font-medium">{task.title}</TableCell>
-                <TableCell>{getAssigneeName(task.assignedTo)}</TableCell>
+                <TableCell>{(task as any).assignedToName}</TableCell>
                 <TableCell>
                   <Badge className={cn(priorityStyles[task.priority as keyof typeof priorityStyles], 'hover:bg-opacity-80')}>
                     {task.priority}
                   </Badge>
                 </TableCell>
-                <TableCell>{task.dueDate}</TableCell>
+                <TableCell>{dueDate.toLocaleDateString()}</TableCell>
                 <TableCell>
                   <Badge className={cn(statusStyles[task.status as keyof typeof statusStyles], 'hover:bg-opacity-80')}>
-                    {task.status}
+                    {task.status.replace('_', ' ')}
                   </Badge>
                 </TableCell>
               </TableRow>
@@ -89,6 +79,7 @@ const TaskTable = ({ tasks }: { tasks: Task[] }) => {
 export default function TasksPage() {
     const { user, isUserLoading } = useUser();
     const router = useRouter();
+    const firestore = useFirestore();
 
     useEffect(() => {
         if (!isUserLoading && !user) {
@@ -96,19 +87,25 @@ export default function TasksPage() {
         }
     }, [user, isUserLoading, router]);
 
+    const tasksQuery = useMemoFirebase(() => firestore ? collection(firestore, 'tasks') : null, [firestore]);
+    const { data: tasks, isLoading: tasksLoading } = useCollection<Task>(tasksQuery);
+
     const myTasks = useMemo(() => {
-        // Assuming the current user is 'consultant-1' for demo purposes
-        const currentUserId = 'consultant-1';
-        return tasks.filter(task => task.assignedTo === currentUserId);
-    }, []);
+        if (!tasks || !user) return [];
+        return tasks.filter(task => (task as any).assignedTo === user.uid);
+    }, [tasks, user]);
 
     const overdueTasks = useMemo(() => {
+        if (!tasks) return [];
         const today = new Date();
-        return tasks.filter(task => isAfter(today, parseISO(task.dueDate)) && task.status !== 'Completed');
-    }, []);
+        return tasks.filter(task => {
+            const dueDate = task.dueDate ? new Date((task.dueDate as any).seconds * 1000) : new Date();
+            return dueDate < today && task.status !== 'completed';
+        });
+    }, [tasks]);
     
-    if (isUserLoading || !user) {
-        return <div>Loading...</div>; // Or a proper loading spinner
+    if (isUserLoading || !user || tasksLoading) {
+        return <div>Loading...</div>;
     }
 
     return (
@@ -136,7 +133,7 @@ export default function TasksPage() {
                     <TabsContent value="all-tasks">
                         <Card>
                             <CardContent className="pt-6">
-                                <TaskTable tasks={tasks} />
+                                <TaskTable tasks={tasks || []} />
                             </CardContent>
                         </Card>
                     </TabsContent>

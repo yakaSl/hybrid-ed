@@ -1,10 +1,5 @@
-
 'use client';
 
-/**
- * @file Students list page.
- * @exports StudentsPage
- */
 import { AppLayout } from "@/components/layout/app-layout";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -18,84 +13,87 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { students } from "@/lib/placeholder-data";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PlusCircle, Search } from "lucide-react";
 import Link from "next/link";
-import { useUser } from "@/firebase";
+import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useRole } from "@/hooks/useRole";
+import { collection, query, where } from "firebase/firestore";
 
-const getConsultantName = (consultantId: string) => {
-    // In a real app, you'd fetch this from your users data
-    const consultants: {[key: string]: string} = {
-        'consultant-1': 'Alice',
-        'consultant-2': 'Bob'
-    }
-    return consultants[consultantId] || 'Unassigned';
-}
-
-/**
- * Renders the page that displays a list of all students.
- * @returns {JSX.Element} The students list page component.
- */
 export default function StudentsPage() {
     const { user, isUserLoading } = useUser();
     const { role, isRoleLoading } = useRole(user?.uid);
     const router = useRouter();
+    const firestore = useFirestore();
     const [searchTerm, setSearchTerm] = useState("");
     const [countryFilter, setCountryFilter] = useState("all");
     const [consultantFilter, setConsultantFilter] = useState("all");
-  
+
     useEffect(() => {
       if (!isUserLoading && !user) {
         router.push('/login');
-      } else if (!isRoleLoading && role === 'Client (Student)') {
-        // Redirect students away from the all-students list to their own page.
-        // Assuming student ID is '1' for the logged-in student for now.
-        router.push('/students/1');
+      } else if (!isRoleLoading && role === 'student') {
+        router.push(`/students/${user?.uid}`);
       }
     }, [user, isUserLoading, role, isRoleLoading, router]);
 
-    const uniqueCountries = useMemo(() => ["all", ...Array.from(new Set(students.map(s => s.preferredCountry)))], []);
+    const studentsQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        let q = query(collection(firestore, 'students'));
+        if (countryFilter !== "all") {
+            q = query(q, where('preferredCountry', '==', countryFilter));
+        }
+        if (consultantFilter !== "all") {
+            q = query(q, where('assignedConsultantId', '==', consultantFilter));
+        }
+        return q;
+    }, [firestore, countryFilter, consultantFilter]);
+
+    const { data: students, isLoading: studentsLoading } = useCollection(studentsQuery);
+    const { data: users, isLoading: usersLoading } = useCollection(useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]));
+
+    const uniqueCountries = useMemo(() => {
+        if (!students) return ["all"];
+        return ["all", ...Array.from(new Set(students.map(s => s.preferredCountry)))]
+    }, [students]);
+
     const uniqueConsultants = useMemo(() => {
-        const consultantIds = Array.from(new Set(students.map(s => s.assignedConsultantId)));
-        return ["all", ...consultantIds];
-    }, []);
+        if (!users) return ["all"];
+        const consultantUsers = users.filter(u => u.role === 'consultant');
+        return ["all", ...consultantUsers.map(c => ({ id: c.id, name: c.fullName }))];
+    }, [users]);
 
     const filteredStudents = useMemo(() => {
-        return students
-            .filter(student => {
-                const countryMatch = countryFilter === "all" || student.preferredCountry === countryFilter;
-                const consultantMatch = consultantFilter === "all" || student.assignedConsultantId === consultantFilter;
-                return countryMatch && consultantMatch;
-            })
-            .filter(student => {
+        if (!students) return [];
+        return students.filter(student => {
                 if (!searchTerm) return true;
                 const lowercasedTerm = searchTerm.toLowerCase();
                 return (
                     student.fullName.toLowerCase().includes(lowercasedTerm) ||
                     student.email.toLowerCase().includes(lowercasedTerm) ||
-                    student.passportNumber.toLowerCase().includes(lowercasedTerm) ||
-                    student.id.toLowerCase().includes(lowercasedTerm) ||
-                    student.phoneNumber.replace(/\D/g, '').includes(lowercasedTerm.replace(/\D/g, ''))
+                    (student.passportNumber && student.passportNumber.toLowerCase().includes(lowercasedTerm)) ||
+                    student.studentId.toLowerCase().includes(lowercasedTerm) ||
+                    (student.phone && student.phone.replace(/\D/g, '').includes(lowercasedTerm.replace(/\D/g, '')))
                 );
             });
-    }, [searchTerm, countryFilter, consultantFilter]);
+    }, [students, searchTerm]);
   
-    if (isUserLoading || isRoleLoading || !user || role === 'Client (Student)') {
-      return <div>Loading...</div>; // Or a proper loading spinner
+    const isLoading = isUserLoading || isRoleLoading || studentsLoading || usersLoading;
+
+    if (isLoading || !user || role === 'student') {
+      return <div>Loading...</div>;
     }
 
-  const getStudentAvatar = (avatarId: string) => {
-    return (
-      PlaceHolderImages.find((img) => img.id === avatarId)?.imageUrl ??
-      `https://picsum.photos/seed/${avatarId}/40/40`
-    );
+  const getStudentAvatar = (student: any) => {
+    return student.photoURL || `https://picsum.photos/seed/${student.id}/40/40`;
   };
+
+  const getConsultantName = (consultantId: string) => {
+    return users?.find(u => u.id === consultantId)?.fullName || 'Unassigned';
+  }
 
   return (
     <AppLayout>
@@ -140,9 +138,9 @@ export default function StudentsPage() {
                             <SelectValue placeholder="Filter by consultant" />
                         </SelectTrigger>
                         <SelectContent>
-                            {uniqueConsultants.map(consultantId => (
-                                <SelectItem key={consultantId} value={consultantId}>
-                                    {consultantId === "all" ? "All Consultants" : getConsultantName(consultantId)}
+                            {uniqueConsultants.map(consultant => (
+                                <SelectItem key={(consultant as any).id || consultant} value={(consultant as any).id || consultant}>
+                                    {consultant === "all" ? "All Consultants" : (consultant as any).name}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -170,7 +168,7 @@ export default function StudentsPage() {
                                 <div className="flex items-center gap-3">
                                     <Avatar className="h-9 w-9">
                                     <AvatarImage
-                                        src={getStudentAvatar(student.avatarId)}
+                                        src={getStudentAvatar(student)}
                                         alt={student.fullName}
                                     />
                                     <AvatarFallback>
@@ -185,10 +183,10 @@ export default function StudentsPage() {
                                     </Link>
                                 </div>
                                 </TableCell>
-                                <TableCell>S{student.id.padStart(3,'0')}</TableCell>
+                                <TableCell>{student.studentId}</TableCell>
                                 <TableCell>
                                     <div>{student.email}</div>
-                                    <div className="text-muted-foreground">{student.phoneNumber}</div>
+                                    <div className="text-muted-foreground">{student.phone}</div>
                                 </TableCell>
                                 <TableCell>{student.preferredCountry}</TableCell>
                                 <TableCell>{getConsultantName(student.assignedConsultantId)}</TableCell>
